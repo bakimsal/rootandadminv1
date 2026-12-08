@@ -1,6 +1,6 @@
 # Spec 0001 — Next.js iskeleti ve araçlar
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0001-plan.md
 Sensitive area: none
@@ -48,20 +48,20 @@ Geliştiriciler (bugün depo sahibi, yakında ekip arkadaşı) temiz bir klondan
 
 ## Acceptance criteria
 
-- [ ] AC-1 — Node 26 ile temiz bir klonda `npm ci` ardından `npm run dev` çalıştırılınca `http://localhost:3000` adresi 200 döner; sayfada `lang="tr"`, tek bir `h1` içinde "rootandadmin" ve yapım aşamasında olduğunu söyleyen Türkçe metin bulunur.
-- [ ] AC-2 — Node 26'nın altındaki bir sürümle `npm ci` çalıştırılınca kurulum sıfır olmayan çıkış koduyla ve gerekli Node sürümünü belirten bir hatayla durur.
-- [ ] AC-3 — `package.json`'daki her bağımlılık tam sürümdür (`^` ya da `~` yok); `next` 16.5.1, `react` ve `react-dom` 19.3.1, `tailwindcss` 4.3.5; `package-lock.json` depodadır; `npm install <paket>` yeni paketi tam sürümle kaydeder.
-- [ ] AC-4 — `npm run verify` sırasıyla tip kontrolü, lint, biçim denetimi ve üretim derlemesini çalıştırır; hepsi yeşilken 0 ile çıkar. Bu, Windows'ta temiz bir klonda (git'in satır sonu dönüştürmesi açıkken) de geçerlidir.
-- [ ] AC-5 — `npm run verify:fast` yalnız tip kontrolü, lint ve biçim denetimini çalıştırır (derlemeyi çalıştırmaz); hepsi yeşilken 0 ile çıkar.
-- [ ] AC-6 — Kaynağa bir tip hatası (örn. örtük `any`) eklenince `npm run verify` sıfır olmayan kodla çıkar ve sonraki adımlar çalışmaz.
-- [ ] AC-7 — Kaynağa bir lint ihlali eklenince ve ayrı olarak biçimi bozuk bir dosya eklenince `npm run verify` her iki durumda sıfır olmayan kodla çıkar.
-- [ ] AC-8 — Derlemeyi bozan bir değişiklikte `npm run verify` sıfır olmayan kodla çıkar.
-- [ ] AC-9 — Kullanılan TypeScript sürümü `package.json`'da tam sürümle sabit ve [architecture.md](../../docs/architecture.md) Stack and versions tablosunda yazılı.
+- [x] AC-1 — Node 26 ile temiz bir klonda `npm ci` ardından `npm run dev` çalıştırılınca `http://localhost:3000` adresi 200 döner; sayfada `lang="tr"`, tek bir `h1` içinde "rootandadmin" ve yapım aşamasında olduğunu söyleyen Türkçe metin bulunur.
+- [x] AC-2 — Node 26'nın altındaki bir sürümle `npm ci` çalıştırılınca kurulum sıfır olmayan çıkış koduyla ve gerekli Node sürümünü belirten bir hatayla durur.
+- [x] AC-3 — `package.json`'daki her bağımlılık tam sürümdür (`^` ya da `~` yok); `next` 16.5.1, `react` ve `react-dom` 19.3.1, `tailwindcss` 4.3.5; `package-lock.json` depodadır; `npm install <paket>` yeni paketi tam sürümle kaydeder.
+- [x] AC-4 — `npm run verify` sırasıyla tip kontrolü, lint, biçim denetimi ve üretim derlemesini çalıştırır; hepsi yeşilken 0 ile çıkar. Bu, Windows'ta temiz bir klonda (git'in satır sonu dönüştürmesi açıkken) de geçerlidir.
+- [x] AC-5 — `npm run verify:fast` yalnız tip kontrolü, lint ve biçim denetimini çalıştırır (derlemeyi çalıştırmaz); hepsi yeşilken 0 ile çıkar.
+- [x] AC-6 — Kaynağa bir tip hatası (örn. örtük `any`) eklenince `npm run verify` sıfır olmayan kodla çıkar ve sonraki adımlar çalışmaz.
+- [x] AC-7 — Kaynağa bir lint ihlali eklenince ve ayrı olarak biçimi bozuk bir dosya eklenince `npm run verify` her iki durumda sıfır olmayan kodla çıkar.
+- [x] AC-8 — Derlemeyi bozan bir değişiklikte `npm run verify` sıfır olmayan kodla çıkar.
+- [x] AC-9 — Kullanılan TypeScript sürümü `package.json`'da tam sürümle sabit ve [architecture.md](../../docs/architecture.md) Stack and versions tablosunda yazılı.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`
