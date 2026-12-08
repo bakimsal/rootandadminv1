@@ -1,6 +1,6 @@
 // `npm run db:seed` (prisma db seed) ile çalışır. Prisma'ya yalnız src/modules/db üzerinden erişir.
 import { config } from "dotenv";
-import { seedExamplePosts } from "../src/modules/content";
+import { seedExamplePosts } from "../src/modules/content/seed";
 import { createPrismaClient } from "../src/modules/db";
 
 config({ path: ".env.local", quiet: true });
