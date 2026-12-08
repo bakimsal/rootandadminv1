@@ -1,6 +1,6 @@
 # Spec 0006 — Tasarım temelleri
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0006-plan.md
 Sensitive area: none
