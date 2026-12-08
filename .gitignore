@@ -25,3 +25,6 @@ Thumbs.db
 
 # Vercel
 .vercel
+
+# Üretilen Prisma istemcisi (npm install sırasında prisma generate)
+src/modules/db/generated/

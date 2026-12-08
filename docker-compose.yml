@@ -1,0 +1,24 @@
+# Yerel geliştirme veritabanı. Değerler .env.local'dan okunur:
+#   npm run db:up   (docker compose --env-file .env.local up -d --wait)
+services:
+  db:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB .env.local içinde tanımlı olmalı}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER .env.local içinde tanımlı olmalı}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env.local içinde tanımlı olmalı}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18+ imajı veriyi /var/lib/postgresql/18/docker altında tutar;
+      # birim üst klasöre bağlanır (plan 0002, Risks).
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:

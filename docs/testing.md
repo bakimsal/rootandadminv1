@@ -13,13 +13,13 @@ counts as proof.
 | Mimari sınırlar (FD-1…FD-4) | `depcruise src app` | evet |
 | Birim testleri | `vitest run --project unit` | evet |
 | Bağımlılık açıkları | `npm audit --audit-level=high` | hayır |
-| Entegrasyon testleri | `vitest run --project integration` (Docker'da PostgreSQL 18.7) | hayır |
+| Entegrasyon testleri | `vitest run --project integration` (`npm run test:int`; Testcontainers ile geçici `postgres:18.7`, `prisma migrate deploy`, bitince kaldırılır) | hayır |
 | Derleme | `next build` | hayır |
 | Uçtan uca testler | `playwright test` | hayır |
 
 Hızlı döngü: `npm run verify:fast` (yalnız "evet" adımları).
 
-Durum (2026-12-08, spec 0001): tip kontrolü, lint, biçim denetimi ve derleme `npm run verify` içinde gerçek ve çalışıyor; `npm run verify:fast` ilk üçünü çalıştırır. Mimari sınırlar (B-13), birim ve entegrasyon testleri (B-11, B-12), bağımlılık açıkları ve CI (B-14) ile uçtan uca testler (B-12) henüz planlı; eklendikçe bu satır güncellenir. Prettier yalnız kodu ve yapılandırma dosyalarını denetler; `docs/`, `specs/` ve Markdown dosyaları hariçtir (`.prettierignore`).
+Durum (2026-12-08, spec 0002): tip kontrolü, lint, biçim denetimi, entegrasyon testleri ve derleme `npm run verify` içinde gerçek ve çalışıyor; `npm run verify:fast` ilk üçünü çalıştırır. Entegrasyon adımı çalışan bir Docker ister; yoksa açık bir mesajla durur. Mimari sınırlar (B-13), birim testleri (B-12), bağımlılık açıkları ve CI (B-14) ile uçtan uca testler (B-12) henüz planlı; eklendikçe bu satır güncellenir. Prettier yalnız kodu ve yapılandırma dosyalarını denetler; `docs/`, `specs/` ve Markdown dosyaları hariçtir (`.prettierignore`).
 
 ## Layers
 

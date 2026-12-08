@@ -9,3 +9,5 @@ package-lock.json
 out/
 build/
 next-env.d.ts
+src/modules/db/generated/
+prisma/migrations/
