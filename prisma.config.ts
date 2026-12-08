@@ -12,6 +12,7 @@ export default defineConfig({
   },
   datasource: {
     // `prisma generate` bağlantı gerektirmez; temiz klonda DATABASE_URL olmadan da çalışsın.
-    url: process.env.DATABASE_URL ?? "",
+    // Neon'da migration'lar havuzsuz adresle çalışır (spec 0005); yerelde ve CI'da yalnız DATABASE_URL var.
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? "",
   },
 });
