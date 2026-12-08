@@ -1,0 +1,71 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function notFoundView(page: Page, path: string) {
+  const response = await page.goto(path);
+  return {
+    status: response?.status(),
+    title: await page.title(),
+    h1: await page.locator("h1").allTextContents(),
+    html: await page.content(),
+  };
+}
+
+test.describe("blog yazısı sayfası (spec 0003)", () => {
+  test("yayımlanmış yazı başlık ve tarihle görünür", async ({ page }) => {
+    const response = await page.goto("/blog/e2e-yayinda");
+
+    expect(response?.status()).toBe(200);
+    await expect(page).toHaveTitle("E2E yayımlanmış yazı");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText("E2E yayımlanmış yazı");
+    await expect(page.locator("time")).toHaveText("07 Ara 2026");
+  });
+
+  for (const [name, slug, secretTitle] of [
+    ["taslak", "e2e-taslak", "E2E gizli taslak yazı"],
+    [
+      "zamanı gelmemiş zamanlanmış",
+      "e2e-zamanlanmis",
+      "E2E gizli zamanlanmış yazı",
+    ],
+    ["yalnız haber olan slug", "e2e-haber", "E2E yalnız haber"],
+  ] as const) {
+    test(`${name}, var olmayan slug ile aynı 404`, async ({ page }) => {
+      const missing = await notFoundView(page, "/blog/hic-olmayan-yazi");
+      const hidden = await notFoundView(page, `/blog/${slug}`);
+
+      expect(missing.status).toBe(404);
+      expect(hidden.status).toBe(404);
+      expect(hidden.title).toBe(missing.title);
+      expect(hidden.h1).toEqual(missing.h1);
+      expect(hidden.html).not.toContain(secretTitle);
+    });
+  }
+
+  test("geçersiz slug 404", async ({ page }) => {
+    const missing = await notFoundView(page, "/blog/hic-olmayan-yazi");
+    const invalid = await notFoundView(page, "/blog/Gecersiz_Slug");
+
+    expect(invalid.status).toBe(404);
+    expect(invalid.title).toBe(missing.title);
+  });
+
+  test("veritabanı yokken 500 ve ayrıntısız gövde", async ({ request }) => {
+    const response = await request.get(
+      "http://localhost:3101/blog/e2e-yayinda",
+    );
+    const body = await response.text();
+
+    expect(response.status()).toBe(500);
+    for (const detail of [
+      "postgresql://",
+      "127.0.0.1:1",
+      "e2e:e2e",
+      "ECONNREFUSED",
+      "PrismaClient",
+    ]) {
+      expect(body).not.toContain(detail);
+    }
+    expect(body).not.toMatch(/\n\s+at \S+ \(/);
+  });
+});
