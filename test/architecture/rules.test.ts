@@ -35,7 +35,7 @@ async function violationsIn(scenario: string) {
       ruleSet: { forbidden: config.forbidden, required: config.required },
       ...(tsConfigFile ? { tsConfig: { fileName: tsConfigFile } } : {}),
     },
-    tsConfigFile ? { tsConfig: tsConfigFile } : {},
+    undefined,
     tsConfigFile ? { tsConfig: extractTSConfig(tsConfigFile) } : {},
   );
   if (typeof result.output === "string") throw new Error(result.output);
