@@ -1,6 +1,6 @@
 # Spec 0003 — Yayımlanmış yazının ilk sayfası
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0003-plan.md
 Sensitive area: SA-2
@@ -42,22 +42,22 @@ Ziyaretçi, yayımlanmış bir blog yazısının adresine gidince yazının baş
 
 ## Acceptance criteria
 
-- [ ] AC-1 — Durumu Yayında, türü Blog ve yayın tarihi geçmişte olan bir yazının `/blog/<slug>` adresi HTTP 200 döner; `<title>` ve tek `h1` yazının başlığıdır; yayın tarihi İstanbul saatine göre `GG Aaa YYYY` biçiminde gösterilir (örn. `2026-12-06T22:30:00Z` → `07 Ara 2026`).
-- [ ] AC-2 — Durumu Taslak olan bir yazının adresi HTTP 404 döner; sayfa, hiç var olmayan bir slug'ın 404 sayfasıyla aynı başlık ve metni gösterir ve yazının başlığını içermez.
-- [ ] AC-3 — Durumu Zamanlanmış ve yayın tarihi gelecekte olan bir yazının adresi AC-2'deki gibi 404 döner.
-- [ ] AC-4 — Durumu Zamanlanmış bir yazı, yayın tarihinden bir milisaniye önceki "şimdi" ile görünmez, yayın tarihine eşit "şimdi" ile görünür (sabit saatli entegrasyon testi).
-- [ ] AC-5 — Durumu Yayında olduğu hâlde yayın tarihi boş ya da gelecekte olan bir yazı görünmez (INV-1'e aykırı veriye karşı savunma).
-- [ ] AC-6 — Aynı slug'a sahip yalnız bir Haber varsa `/blog/<slug>` 404 döner.
-- [ ] AC-7 — Görünen bir yazının durumu Taslak'a çekilir ya da yazı silinirse, bir sonraki istekte adresi 404 döner; `/blog/[slug]` yolu derleme çıktısında dinamik (önbelleksiz) olarak işaretlidir.
-- [ ] AC-8 — Veritabanına ulaşılamazken `/blog/<slug>` HTTP 500 döner; yanıt gövdesi bağlantı adresi, kullanıcı adı, sunucu adı ya da hata yığını içermez.
-- [ ] AC-9 — `npm run verify` hızlı adımlardan sonra bir birim testi adımı ve derlemeden sonra bir uçtan uca adımı çalıştırır; uçtan uca adımı üç yolculuğu (yayımlanmış görünür, taslak 404, zamanı gelmemiş zamanlanmış 404) 3 dakikanın altında tamamlar; kendi geçici veritabanını ve kendi bilinen verisini kullanır, geliştiricinin yerel veritabanına dokunmaz; arkasında süreç ya da kapsayıcı bırakmaz.
-- [ ] AC-10 — `npm run dev` ve `npm run build` çalıştıktan sonra `AGENTS.md` değişmemiştir.
-- [ ] AC-11 — Slug'ı INV-3 biçimine uymayan bir adres (büyük harf, boşluk, alt çizgi, Türkçe harf, 200 karakterden uzun) AC-2'deki gibi 404 döner ve veritabanına sorgu gönderilmez.
+- [x] AC-1 — Durumu Yayında, türü Blog ve yayın tarihi geçmişte olan bir yazının `/blog/<slug>` adresi HTTP 200 döner; `<title>` ve tek `h1` yazının başlığıdır; yayın tarihi İstanbul saatine göre `GG Aaa YYYY` biçiminde gösterilir (örn. `2026-12-06T22:30:00Z` → `07 Ara 2026`).
+- [x] AC-2 — Durumu Taslak olan bir yazının adresi HTTP 404 döner; sayfa, hiç var olmayan bir slug'ın 404 sayfasıyla aynı başlık ve metni gösterir ve yazının başlığını içermez.
+- [x] AC-3 — Durumu Zamanlanmış ve yayın tarihi gelecekte olan bir yazının adresi AC-2'deki gibi 404 döner.
+- [x] AC-4 — Durumu Zamanlanmış bir yazı, yayın tarihinden bir milisaniye önceki "şimdi" ile görünmez, yayın tarihine eşit "şimdi" ile görünür (sabit saatli entegrasyon testi).
+- [x] AC-5 — Durumu Yayında olduğu hâlde yayın tarihi boş ya da gelecekte olan bir yazı görünmez (INV-1'e aykırı veriye karşı savunma).
+- [x] AC-6 — Aynı slug'a sahip yalnız bir Haber varsa `/blog/<slug>` 404 döner.
+- [x] AC-7 — Görünen bir yazının durumu Taslak'a çekilir ya da yazı silinirse, bir sonraki istekte adresi 404 döner; `/blog/[slug]` yolu derleme çıktısında dinamik (önbelleksiz) olarak işaretlidir.
+- [x] AC-8 — Veritabanına ulaşılamazken `/blog/<slug>` HTTP 500 döner; yanıt gövdesi bağlantı adresi, kullanıcı adı, sunucu adı ya da hata yığını içermez.
+- [x] AC-9 — `npm run verify` hızlı adımlardan sonra bir birim testi adımı ve derlemeden sonra bir uçtan uca adımı çalıştırır; uçtan uca adımı üç yolculuğu (yayımlanmış görünür, taslak 404, zamanı gelmemiş zamanlanmış 404) 3 dakikanın altında tamamlar; kendi geçici veritabanını ve kendi bilinen verisini kullanır, geliştiricinin yerel veritabanına dokunmaz; arkasında süreç ya da kapsayıcı bırakmaz.
+- [x] AC-10 — `npm run dev` ve `npm run build` çalıştıktan sonra `AGENTS.md` değişmemiştir.
+- [x] AC-11 — Slug'ı INV-3 biçimine uymayan bir adres (büyük harf, boşluk, alt çizgi, Türkçe harf, 200 karakterden uzun) AC-2'deki gibi 404 döner ve veritabanına sorgu gönderilmez.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`
