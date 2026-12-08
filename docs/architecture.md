@@ -22,7 +22,7 @@ Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm tak
 | Test | Vitest / Testcontainers (`@testcontainers/postgresql`) / Playwright | 5.1.2 / 12.2.2 / 1.65.2 | [testing.md](testing.md); entegrasyon testleri geçici PostgreSQL'i kendisi başlatıp kaldırır |
 | Sunucu sınırı | `server-only` | 0.0.1 | Sunucu modüllerinin istemciye girmesini derlemede engeller; security.md bakım kuralına onaylı istisna (son sürüm 2022, paket bilerek tek satır; spec 0003) |
 | Yerel veritabanı | Docker Compose (`docker-compose.yml`), değerler `.env.local`'dan | — | `npm run db:up` / `db:down` / `db:migrate` / `db:seed` |
-| Denetim | ESLint + `eslint-config-next` + `eslint-config-prettier`, Prettier, dependency-cruiser | ESLint 10.16.0, eslint-config-next 16.5.1, eslint-config-prettier 10.1.9, Prettier 3.10.2; dependency-cruiser B-13'te sabitlenir | Kurallar araçla denetlenir |
+| Denetim | ESLint + `eslint-config-next` + `eslint-config-prettier`, Prettier, dependency-cruiser | ESLint 10.16.0, eslint-config-next 16.5.1, eslint-config-prettier 10.1.9, Prettier 3.10.2; dependency-cruiser 18.9.0 (MIT) | Kurallar araçla denetlenir |
 
 Listede sürümü verilenler 2026-12-08 tarihli güncel sürümlerdir; kurulumda bu sürümlere sabitlenir. Yeni bir paket [security.md](security.md) (Dependencies) kuralıyla eklenir.
 
@@ -60,12 +60,12 @@ rootandadmin tek bir Next.js uygulamasıdır: ziyaretçi sayfaları (`app/(site)
 
 ## Forbidden dependencies
 
-Dependency-cruiser kurallarıyla `npm run verify` içinde denetlenir ([testing.md](testing.md)).
+Dependency-cruiser kurallarıyla (`.dependency-cruiser.cjs`) ve `scripts/check-client-files.ts` ile `npm run arch` adımında denetlenir; adım hem `verify:fast`'te hem `verify`'da çalışır ([testing.md](testing.md)). Kuralların kendisi `test/architecture/rules.test.ts` içindeki örnek dosyalarla korunur (spec 0004).
 
-- FD-1 — `app/(site)` altındaki hiçbir dosya `content` modülünün `content/public` dışındaki girişlerini, ne de başka bir modülün yazan fonksiyonlarını içe aktarmaz (INV-5).
-- FD-2 — Prisma istemcisi (`@prisma/client` ve oluşturulan istemci) yalnız `src/modules/*/` altından içe aktarılır; `app/` ve `src/components/` veritabanına doğrudan erişmez.
+- FD-1 — `app/(site)` altındaki dosyalar modüllere yalnız her modülün ziyaretçi girişi `src/modules/<modül>/public.ts` üzerinden erişir; ziyaretçiye açık okumalar oraya konur. Araç okuma/yazma fonksiyonunu ayırt edemediği için kural dosya düzeyindedir (INV-5; spec 0004, A-2).
+- FD-2 — Prisma istemcisi (`@prisma/client`), sürücüsü (`@prisma/adapter-pg`, `pg`) ve üretilen istemci (`src/modules/db/generated/`) yalnız `src/modules/db/` içinden içe aktarılır; diğer her yer — öteki modüller, `app/`, `src/lib/`, `prisma/`, `test/`, `e2e/` — veritabanına `src/modules/db` girişi üzerinden erişir (spec 0004, A-4).
 - FD-3 — Bir modül başka bir modülün `index.ts` dışındaki dosyalarını içe aktarmaz.
-- FD-4 — `"use client"` ile işaretli dosyalar `src/modules/` altından hiçbir şey içe aktarmaz. Uygulamanın kullandığı sunucu girişleri (bugün `src/modules/content/public.ts`) ayrıca `server-only` içe aktarır; testlerin ve araçların (`prisma/seed.ts`) da kullandığı iç dosyalar (`visibility.ts`, `seed.ts`, `db/index.ts`) aktarmaz, çünkü `server-only` `react-server` koşulu dışında hata verir (B-24, spec 0003).
+- FD-4 — `"use client"` ile başlayan her dosya `*.client.ts` / `*.client.tsx` adını taşır ve `src/modules/` altından hiçbir şey içe aktarmaz (ad kuralını `scripts/check-client-files.ts` denetler; spec 0004, A-3). Uygulamanın kullandığı sunucu girişleri (bugün `src/modules/content/public.ts`) ayrıca `server-only` içe aktarır; testlerin ve araçların (`prisma/seed.ts`) da kullandığı iç dosyalar (`visibility.ts`, `seed.ts`, `db/index.ts`) aktarmaz, çünkü `server-only` `react-server` koşulu dışında hata verir (B-24, spec 0003).
 
 ## Operations
 
