@@ -21,6 +21,10 @@ test.describe("blog yazısı sayfası (spec 0003)", () => {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveText("E2E yayımlanmış yazı");
     await expect(page.locator("time")).toHaveText("07 Ara 2026");
+    await expect(page.locator("time")).toHaveAttribute(
+      "datetime",
+      "2026-12-06T22:30:00.000Z",
+    );
   });
 
   for (const [name, slug, secretTitle] of [
