@@ -12,14 +12,15 @@ Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm tak
 | Framework | Next.js (App Router) + React | 16.5.1 / 19.3.1 | Ziyaretçi sayfaları, panel ve sunucu tek projede |
 | Arayüz | Tailwind CSS | 4.3.5 | Figma değişkenleri CSS değişkenlerine birebir aktarılır |
 | Veritabanı | PostgreSQL | 18.7 (yerelde Docker `postgres:18.7`; canlıda Neon, PostgreSQL 18) | Olgun sürüm, `uuidv7()` yerleşik; 19.0 henüz ilk ara sürüm |
-| Veri erişimi | Prisma | 7.10.1 | Şema tek dosyada, migration'lar otomatik; npm'deki "latest" etiketi 8.0 RC'yi gösteriyor, kullanılmıyor |
+| Veri erişimi | Prisma (`prisma-client` üreteci) + `@prisma/adapter-pg` + `pg` | 7.10.1 / 7.10.1 / 8.23.1 | Şema tek dosyada, migration'lar otomatik; npm'deki "latest" etiketi 8.0 RC'yi gösteriyor, kullanılmıyor. Prisma 7: bağlantı `prisma.config.ts`'te (`.env.local` `dotenv` ile yüklenir), sürücü bağdaştırıcısı zorunlu, istemci `src/modules/db/generated/`'a üretilir (git dışı, `postinstall`). `effect` alt bağımlılığı 3.22.6'ya override edildi ([B-23](../specs/backlog.md)) |
 | Doğrulama | zod | 4.6.7 | Her sınırda girdi şeması |
 | Şifre özeti | argon2 (argon2id) | 0.45.2 | [0003](decisions/0003-kimlik-ve-oturum.md) |
 | İki adımlı doğrulama | otplib (TOTP) | 13.6.0 | [0003](decisions/0003-kimlik-ve-oturum.md) |
 | Görsel işleme | sharp | 0.35.6 | Yeniden kodlama, WebP, metadata silme |
 | Dosya deposu | Cloudflare R2 (S3 API, `@aws-sdk/client-s3`) | 3.1186.0 | Çıkış ücreti yok; yerelde ve testte disk |
 | E-posta | Resend | API | Şifre sıfırlama e-postaları |
-| Test | Vitest / Playwright | 5.1.2 / 1.65.2 | [testing.md](testing.md) |
+| Test | Vitest / Testcontainers (`@testcontainers/postgresql`) / Playwright | 5.1.2 / 12.2.2 / 1.65.2 | [testing.md](testing.md); entegrasyon testleri geçici PostgreSQL'i kendisi başlatıp kaldırır |
+| Yerel veritabanı | Docker Compose (`docker-compose.yml`), değerler `.env.local`'dan | — | `npm run db:up` / `db:down` / `db:migrate` / `db:seed` |
 | Denetim | ESLint + `eslint-config-next` + `eslint-config-prettier`, Prettier, dependency-cruiser | ESLint 10.16.0, eslint-config-next 16.5.1, eslint-config-prettier 10.1.9, Prettier 3.10.2; dependency-cruiser B-13'te sabitlenir | Kurallar araçla denetlenir |
 
 Listede sürümü verilenler 2026-12-08 tarihli güncel sürümlerdir; kurulumda bu sürümlere sabitlenir. Yeni bir paket [security.md](security.md) (Dependencies) kuralıyla eklenir.
@@ -45,6 +46,7 @@ rootandadmin tek bir Next.js uygulamasıdır: ziyaretçi sayfaları (`app/(site)
 | `media` | Yükleme, tür ve boyut denetimi, yeniden kodlama, SVG temizliği, depolama, kullanım sayısı (BR-7, BR-8) | Medya kayıtları, depodaki dosyalar |
 | `authors` | Yazar profilleri | Ünvan, biyografi, uzmanlık alanları, sosyal bağlantılar, profil fotoğrafı bağı |
 | `settings` | Site ve yayın ayarları | Ayarlar |
+| `db` (altyapı) | Prisma istemcisini oluşturur ve paylaşır (`createPrismaClient`, `getPrisma`); iş kuralı içermez | Hiçbir tablo; tablolar yukarıdaki modüllerindir. Şema `prisma/schema.prisma`, migration'lar `prisma/migrations/` |
 
 ## Communication
 
