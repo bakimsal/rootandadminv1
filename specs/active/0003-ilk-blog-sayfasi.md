@@ -1,6 +1,6 @@
 # Spec 0003 — Yayımlanmış yazının ilk sayfası
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0003-plan.md
 Sensitive area: SA-2
