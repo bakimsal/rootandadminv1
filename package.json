@@ -25,6 +25,7 @@
     "test:unit": "vitest run --project unit",
     "test:int": "vitest run --project integration",
     "test:e2e": "tsx test/e2e/run.ts",
+    "smoke": "tsx scripts/smoke.ts",
     "verify": "npm run verify:fast && npm run test:int && npm run build && npm run test:e2e",
     "postinstall": "prisma generate"
   },
