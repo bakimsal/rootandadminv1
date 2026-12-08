@@ -1,6 +1,6 @@
 # Spec 0002 — Veritabanı temeli ve örnek içerik
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0002-plan.md
 Sensitive area: none
