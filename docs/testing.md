@@ -1,0 +1,53 @@
+# Testing
+
+## The verification command
+
+`npm run verify` answers "is this good?" for people, agents and CI alike. It runs every step below
+and fails on the first red one. A faster variant for the inner loop may exist; only the full command
+counts as proof.
+
+| Step | Command | Fast? |
+|---|---|---|
+| Tip kontrolü | `tsc --noEmit` | evet |
+| Lint ve biçim | `eslint .` ve `prettier --check .` | evet |
+| Mimari sınırlar (FD-1…FD-4) | `depcruise src app` | evet |
+| Birim testleri | `vitest run --project unit` | evet |
+| Bağımlılık açıkları | `npm audit --audit-level=high` | hayır |
+| Entegrasyon testleri | `vitest run --project integration` (Docker'da PostgreSQL 18.7) | hayır |
+| Derleme | `next build` | hayır |
+| Uçtan uca testler | `playwright test` | hayır |
+
+Hızlı döngü: `npm run verify:fast` (yalnız "evet" adımları).
+
+Durum (2026-12-08): klasör boş; bu adımlar planlandı, hiçbiri henüz yok ve hiçbiri çalıştırılmadı. Yürüyen iskelet (P-1, [B-10…B-14](../specs/backlog.md)) onları gerçek komutlara dönüştürür. Komut adları ve araç sürümleri iskelette kesinleşir.
+
+## Layers
+
+- **Birim (Vitest):** saf fonksiyonlar — slug üretimi (INV-3), okuma süresi (BR-4), durum geçiş kuralları ve yayımlama ön koşulları (BR-3), giriş şemaları (zod), TOTP ve yedek kod doğrulama, kaba kuvvet sayacı mantığı. Veritabanı ve ağ yok.
+- **Entegrasyon (Vitest + Docker'da gerçek PostgreSQL):** modül fonksiyonları veritabanıyla birlikte — ziyaretçi sorgularının yalnız yayımlanmış ve yayın tarihi gelmiş içeriği döndürmesi (BR-1, BR-2, INV-1, INV-2, INV-5), slug benzersizliği ve yönlendirme (INV-3, BR-5), kategori/etiket silme (BR-6), medya kullanım sayısı (BR-7), oturum açma/kapama, sıfırlama jetonunun süresi ve tek kullanımlığı (BR-10), kilit. Veritabanı taklit edilmez.
+- **Uçtan uca (Playwright):** yalnız alt katmanların kanıtlayamadığı üç yolculuk, toplam süre bütçesi 3 dakika:
+  1. Giriş + iki adımlı doğrulama → taslak oluştur → yayımla → ziyaretçi sayfasında gör (SA-1, BR-9, BR-1).
+  2. Bir taslağın ve henüz zamanı gelmemiş zamanlanmış içeriğin adresine doğrudan gitmek 404 verir; site haritasında görünmez (SA-2, INV-5).
+  3. Geçersiz türde ve 5 MB'ı aşan dosya yüklemesi reddedilir, hata kartı görünür (SA-3, BR-8).
+
+## What must be tested
+
+- Her iş kuralı BR-1…BR-12 ve her değişmez INV-1…INV-5 en az bir testle; BR-12'deki onay adımı bileşen ya da uçtan uca düzeyinde, kalıcı silme entegrasyon düzeyinde.
+- FD-1…FD-4 dependency-cruiser kurallarıyla; her kural için kurala aykırı bir örneğin kırmızı verdiği bir kez gösterilir (B-13).
+- Hassas alanlardaki (SA-1, SA-2, SA-3) her kabul ölçütü, ilgili kod geçici bir kopyada bilerek bozularak bir kez kanıtlanır ([process.md](process.md), Sensitive areas).
+- Her ekranın spec'te listelenen hâlleri (yükleniyor, boş, hata, başarılı) için en az bir kabul ölçütü.
+
+## Determinism
+
+- Saat: kod "şimdi"yi dışarıdan verilen bir saat sağlayıcısından alır; testlerde sabit bir an verilir (zamanlanmış yayın böyle test edilir).
+- Yerel ayar ve saat dilimi: test sürecinde `TZ=UTC`; tarih biçimlendirme testleri `tr-TR` ve `Europe/Istanbul`'u açıkça verir.
+- Rastgelelik: jeton ve kimlik üreten kod rastgele kaynağı dışarıdan alabilir; testler sabit tohum kullanır ya da yalnız biçimi doğrular.
+- Veri: her entegrasyon testi temiz bir şemayla başlar (test dosyası başına tabloların boşaltılması); testler birbirinin verisine güvenmez.
+- Dış servisler: testlerde dosya deposu yerel geçici klasör, e-posta bellekte bir sahte gönderici; testler internete çıkmaz.
+
+## Evidence
+
+- Proof for an acceptance criterion is a pointer: the test name and the command that runs it.
+- Saved logs, screenshots and coverage dumps are not committed; a run can be repeated instead.
+- Nothing is copied or cloned into the working tree to prove something.
+- A run of the verification command leaves no process or server running and no data that the next run would see.

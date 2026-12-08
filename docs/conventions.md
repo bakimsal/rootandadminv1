@@ -1,0 +1,55 @@
+# Conventions
+
+## Language
+
+- Chat (interviews, sessions, agent messages): tr
+- Documents (docs/, specs, plans, decision records, reports): tr
+- Always English: headings, and every field name and value listed in docs/process.md (Fields).
+- Identifiers in code and user-facing messages: koddaki her ad (değişken, fonksiyon, tip, dosya, veritabanı tablosu ve kolonu, enum değeri) İngilizce; kullanıcının gördüğü her metin (arayüz, doğrulama ve hata mesajları, e-postalar) ve ziyaretçi/panel adresleri Türkçe (`/blog`, `/haberler`, `/hakkimizda`, `/yonetim`).
+
+## Naming
+
+- Değişken ve fonksiyon: `camelCase`; React bileşeni, tip ve arayüz: `PascalCase`; sabit: `UPPER_SNAKE_CASE`.
+- Dosya ve klasör: `kebab-case` (Next.js'in özel dosyaları — `page.tsx`, `layout.tsx` vb. — kendi adlarıyla).
+- Prisma modeli `PascalCase` tekil (`Post`), alan `camelCase`; tablo ve kolonlar `@@map`/`@map` ile `snake_case` (`posts`, `published_at`).
+- Modül klasörü: `src/modules/<modül>/`, dışa açık giriş `index.ts`; `content` için ayrıca `public.ts`.
+- Test dosyası, test ettiği dosyanın yanında `*.test.ts`; entegrasyon testleri `*.int.test.ts`; uçtan uca testler `e2e/`.
+
+## Error handling
+
+- Modül fonksiyonları beklenen hataları fırlatmaz, `Result` tipiyle döndürür: `{ ok: true, value } | { ok: false, error: { code, message, fields? } }`. `code` İngilizce sabit (`VALIDATION`, `NOT_FOUND`, `CONFLICT`, `UNAUTHORIZED`, `FORBIDDEN`, `RATE_LIMITED`), `message` kullanıcıya gösterilebilecek Türkçe metin.
+- Beklenmeyen hatalar (veritabanı kopması, programcı hatası) fırlatılır; Next.js hata sınırı (`error.tsx`) genel bir Türkçe mesaj gösterir ve hata ayrıntısı yalnız sunucu günlüğüne yazılır.
+- Kullanıcıya hiçbir zaman yığın izi (stack trace), SQL, dosya yolu, iç kimlik ya da bir hesabın var olup olmadığı bilgisi gösterilmez ([security.md](security.md)).
+
+## Data rules
+
+- Zaman: veritabanında UTC (`timestamptz`); ekranda Europe/Istanbul, tr-TR biçimi (`01 Kas 2026`, saat `09:00`). Kod "şimdi"yi doğrudan `new Date()` ile değil, dışarıdan verilen bir saat sağlayıcısıyla alır (testlerde sabitlenir).
+- Kimlik: UUIDv7, veritabanında `uuidv7()` ile üretilir. Adreslerde kimlik değil slug kullanılır.
+- Sabit listeler: veritabanı enum'u — `PostType` (`BLOG`, `NEWS`), `PostStatus` (`DRAFT`, `SCHEDULED`, `PUBLISHED`), `Severity` (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`).
+- Slug: küçük harf; Türkçe harfler sadeleştirilir (ş→s, ğ→g, ı→i, İ→i, ö→o, ü→u, ç→c); harf ve rakam dışı her dizi tek tireye iner; baştaki ve sondaki tireler atılır (INV-3).
+- Dosya boyutu bayt olarak tamsayı; ekranda tr-TR biçimiyle (`1,2 MB`).
+- Para birimi yok.
+
+## User interface
+
+- Kaynak: Figma dosyası `eJ6XcbR6YJzbzIbxjsI79S`. Görsel kimlik zaten belirlendi: Figma'daki `rootandadmin` değişken koleksiyonu (`bg/*`, `border/*`, `accent/*`, `text/*`, `status/*`) CSS değişkenlerine birebir aktarılır ve Tailwind teması bu değişkenleri kullanır; bileşenlerde ham renk kodu yazılmaz. Fontlar Inter ve JetBrains Mono.
+- Her ekranın dört hâli vardır: yükleniyor (iskelet), boş, hata (yeniden deneme seçeneğiyle) ve başarılı (Yönetim/Bildirim bileşeni). Tasarımda çizilmemiş bir hâl, spec'te tanımlanıp Figma'ya eklenir.
+- Ekran boyutları: mobil 375, tablet 768, masaüstü 1440 px tasarım genişlikleri; en dar desteklenen genişlik 360 px.
+- Erişilebilirlik: WCAG 2.2 AA. Her etkileşimli öğe klavyeyle kullanılabilir, odak görünür, metin–arka plan kontrastı en az 4.5:1.
+- Yeni bir arayüz bileşeni önce Figma'daki Design System sayfasında var mı diye bakılarak yazılır; varsa onun varyantları ve adları kullanılır.
+
+## Enforced by tooling
+
+Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
+
+- TypeScript strict (`tsc --noEmit`): tipler, `any` yasağı.
+- ESLint (Next.js kuralları + `@typescript-eslint`): kod kuralları, React hook kuralları, erişilebilirlik kuralları (`jsx-a11y`).
+- Prettier: biçim; incelemede biçim tartışılmaz.
+- dependency-cruiser: FD-1…FD-4 ([architecture.md](architecture.md)).
+- `npm audit --audit-level=high`: bilinen yüksek ve kritik açıklar.
+
+## Known traps
+
+- Server Action'lar ve rota işleyicileri herkese açık uç noktalardır; yalnız middleware'e ya da sayfa düzenine (layout) güvenilirse yetki atlanabilir (CVE-2025-29927 middleware atlatması bunun örneğidir) — her Server Action ve rota işleyicisi ilk satırında `requireSession()` çağırır — Next.js belgeleri, "Data Security" / Server Actions; CVE-2025-29927.
+- Next.js'in sayfa ve veri önbelleği yanlış kurulursa panel verisini ya da yayımlanmamış içeriği ziyaretçiye sunabilir — panel sayfaları her zaman dinamik çalışır, ziyaretçi sayfaları yalnız `content/public` verisini önbelleğe alır, yayımlama/yayından kaldırma/silme ilgili önbelleği yeniler — Next.js belgeleri, "Caching".
+- Kullanıcının yüklediği SVG içine betik gömülebilir ve sitenin kendi adresinden sunulursa kalıcı XSS olur — SVG yüklenirken temizlenir ve dosyalar ayrı bir medya alan adından sunulur — OWASP File Upload Cheat Sheet.

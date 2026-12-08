@@ -1,0 +1,35 @@
+# Backlog
+
+The task authority for this project: accepted phases and work packages, deferred findings and open
+decisions. Nothing lands here without a person's decision. Phase scope and exit criteria live in
+[the roadmap](../docs/roadmap.md); the approach and first-phase planned checks live in
+[the implementation plan](../docs/implementation-plan.md).
+
+## Phases
+
+- **B-1** — Yürüyen iskelet — Phase: P-1 — Kind: phase — Status: planned — Source: project-start 2026-12-08
+- **B-2** — Tasarım sistemi — Phase: P-2 — Kind: phase — Status: planned — Source: project-start 2026-12-08
+- **B-3** — Güvenli erişim — Phase: P-3 — Kind: phase — Status: planned — Source: project-start 2026-12-08
+- **B-4** — Kategoriler & Etiketler — Phase: P-4 — Kind: phase — Status: planned — Source: project-start 2026-12-08
+- **B-5** — Medya — Phase: P-5 — Kind: phase — Status: planned — Source: project-start 2026-12-08
+- **B-6** — Bloglar ve Haberler — Phase: P-6 — Kind: phase — Status: planned — Source: project-start 2026-12-08
+- **B-7** — Yazarlar, Ayarlar, Gösterge Paneli — Phase: P-7 — Kind: phase — Status: planned — Source: project-start 2026-12-08
+- **B-8** — Ziyaretçi sayfaları — Phase: P-8 — Kind: phase — Status: planned — Source: project-start 2026-12-08
+- **B-9** — Yayına hazırlık — Phase: P-9 — Kind: phase — Status: planned — Source: project-start 2026-12-08
+
+## Work packages
+
+- **B-10** — Next.js iskeleti ve araçlar (TypeScript, ESLint, Prettier, Tailwind, Node 26, verify betikleri) — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
+- **B-11** — Docker'da PostgreSQL 18.7, Prisma 7.10.1, en küçük Post modeli ve örnek veri — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
+- **B-12** — `content/public` girişi ve `/blog/[slug]` dikey dilimi — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
+- **B-13** — dependency-cruiser ile FD-1…FD-4 denetimi — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
+- **B-14** — GitHub Actions CI, Vercel ve Neon bağlantısı — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
+
+## Deferred decisions
+
+- **B-15** — Editör kütüphanesi (biçimlendirme ve kod bloklu zengin metin) — Phase: P-6 — Kind: deferred decision — Source: project-start 2026-12-08 — öneri: P-6 başında Tiptap ile küçük bir deneme; içerik JSON olarak saklanacak ([security.md](../docs/security.md)) — deferred by Abdulbaki Imsal, 2026-12-08, seçim içerik aşamasında yapılınca daha az bilinmeyenle yapılır
+- **B-16** — Erişilebilirlik (uptime) izleme servisi — Phase: P-9 — Kind: deferred decision — Source: project-start 2026-12-08 — öneri: ücretsiz katmanı olan bir servis, karar anında sınırları kontrol edilerek — deferred by Abdulbaki Imsal, 2026-12-08, canlı alan adı P-9'da belli olacak
+- **B-17** — Vercel Hobby'den Pro'ya geçiş — Phase: none — Kind: deferred decision — Source: project-start 2026-12-08 — öneri: reklam, sponsorluk ya da başka bir gelir başlamadan önce Pro'ya geçmek (Hobby yalnız ticari olmayan kullanım içindir) — deferred by Abdulbaki Imsal, 2026-12-08, ilk sürümde gelir yok
+- **B-18** — 2. sürüm: arama ve iletişim formu — Phase: none — Kind: deferred decision — Source: project-start 2026-12-08 — öneri: arama için PostgreSQL tam metin araması (Türkçe yapılandırma), iletişim formu için Resend + spam koruması — deferred by Abdulbaki Imsal, 2026-12-08, ilk sürümü kısaltmak için
+- **B-19** — Ekip arkadaşı için başlangıç belgesi ve strict moda geçiş değerlendirmesi — Phase: none — Kind: deferred decision — Source: project-start 2026-12-08 — öneri: ekip arkadaşı katılırken bu belgelerden kısa bir başlangıç rehberi yazmak ve iki kişiyle lite/strict kararını yeniden vermek — deferred by Abdulbaki Imsal, 2026-12-08, ekip arkadaşı sonra katılacak
+- **B-20** — Tasarım eksikleri: Haberler listesinin yükleniyor ve sonuç yok ekranları, tablet ekranları, boş hâller — Phase: P-8 — Kind: deferred decision — Source: project-start 2026-12-08 — öneri: ilgili aşamanın spec'i yazılırken Figma'ya eklenmesi — deferred by Abdulbaki Imsal, 2026-12-08, backend'i bekletmiyor
