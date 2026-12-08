@@ -22,7 +22,7 @@ decisions. Nothing lands here without a person's decision. Phase scope and exit 
 - **B-10** — Next.js iskeleti ve araçlar (TypeScript, ESLint, Prettier, Tailwind, Node 26, verify betikleri) — Phase: P-1 — Kind: work package — Status: done — Spec: [0001](done/0001-nextjs-iskeleti.md) — Source: project-start 2026-12-08
 - **B-11** — Docker'da PostgreSQL 18.7, Prisma 7.10.1, en küçük Post modeli ve örnek veri — Phase: P-1 — Kind: work package — Status: done — Spec: [0002](done/0002-veritabani-temeli.md) — Source: project-start 2026-12-08
 - **B-12** — `content/public` girişi ve `/blog/[slug]` dikey dilimi — Phase: P-1 — Kind: work package — Status: done — Spec: [0003](done/0003-ilk-blog-sayfasi.md) — Source: project-start 2026-12-08
-- **B-13** — dependency-cruiser ile FD-1…FD-4 denetimi — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
+- **B-13** — dependency-cruiser ile FD-1…FD-4 denetimi — Phase: P-1 — Kind: work package — Status: active — Spec: [0004](active/0004-mimari-sinir-denetimi.md) — Source: project-start 2026-12-08
 - **B-14** — GitHub Actions CI, Vercel ve Neon bağlantısı — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
 
 ## Deferred decisions
