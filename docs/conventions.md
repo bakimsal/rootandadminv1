@@ -34,6 +34,8 @@
 ## User interface
 
 - Kaynak: Figma dosyası `eJ6XcbR6YJzbzIbxjsI79S`. Görsel kimlik zaten belirlendi: Figma'daki `rootandadmin` değişken koleksiyonu (`bg/*`, `border/*`, `accent/*`, `text/*`, `status/*`) CSS değişkenlerine birebir aktarılır ve Tailwind teması bu değişkenleri kullanır; bileşenlerde ham renk kodu yazılmaz. Fontlar Inter ve JetBrains Mono.
+- Tasarım değerleri (spec 0006): tek tanım yeri `app/theme.css`. Adlar Figma'dan türetilir, `/` ve boşluk `-` olur: `bg/base` → `--color-bg-base` → `bg-bg-base`; `text/primary` → `text-text-primary`; yazı stilleri `text-display`, `text-h1`…`text-h4`, `text-body-large`, `text-body`, `text-small`, `text-caption` (Caption `font-mono` ve `uppercase` ile); köşeler `rounded-small/control/card/full`; boşluk Figma ölçeği 4 px tabanının katları (`p-1`…`p-24`). Ham renk değeri (`#…`, `rgb(…)`, `hsl(…)`, `oklch(…)`, `bg-[#…]`) yalnız `app/theme.css`'te yazılır; başka yerde doğrulama durur. Adlandırılmış CSS renkleri (`white`) denetlenmez, kullanılmaz.
+- Figma değişince: değerleri yeniden al (`get_variable_defs`, "Design System" sayfasının bütün üst panoları; boşluk ve köşe için "Boşluk ve köşeler" panosu) → `design/figma-tokens.json` → `app/theme.css` → `npm run test:unit` (`tokens.test.ts` ikisini karşılaştırır). Değerler değişikliği kendi spec'iyle girer.
 - Her ekranın dört hâli vardır: yükleniyor (iskelet), boş, hata (yeniden deneme seçeneğiyle) ve başarılı (Yönetim/Bildirim bileşeni). Tasarımda çizilmemiş bir hâl, spec'te tanımlanıp Figma'ya eklenir.
 - Ekran boyutları: mobil 375, tablet 768, masaüstü 1440 px tasarım genişlikleri; en dar desteklenen genişlik 360 px.
 - Erişilebilirlik: WCAG 2.2 AA. Her etkileşimli öğe klavyeyle kullanılabilir, odak görünür, metin–arka plan kontrastı en az 4.5:1.
@@ -47,6 +49,8 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 - ESLint (Next.js kuralları + `@typescript-eslint`): kod kuralları, React hook kuralları, erişilebilirlik kuralları (`jsx-a11y`).
 - Prettier: biçim; incelemede biçim tartışılmaz.
 - dependency-cruiser: FD-1…FD-4 ([architecture.md](architecture.md)).
+- `scripts/check-raw-colors.ts`: ham renk yasağı (`npm run arch` içinde).
+- axe (`@axe-core/playwright`): bileşen sayfasında WCAG 2.1 A/AA (uçtan uca testlerde).
 - `npm audit --audit-level=high`: bilinen yüksek ve kritik açıklar.
 
 ## Known traps
@@ -54,3 +58,4 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 - Server Action'lar ve rota işleyicileri herkese açık uç noktalardır; yalnız middleware'e ya da sayfa düzenine (layout) güvenilirse yetki atlanabilir (CVE-2025-29927 middleware atlatması bunun örneğidir) — her Server Action ve rota işleyicisi ilk satırında `requireSession()` çağırır — Next.js belgeleri, "Data Security" / Server Actions; CVE-2025-29927.
 - Next.js'in sayfa ve veri önbelleği yanlış kurulursa panel verisini ya da yayımlanmamış içeriği ziyaretçiye sunabilir — panel sayfaları her zaman dinamik çalışır, ziyaretçi sayfaları yalnız `content/public` verisini önbelleğe alır, yayımlama/yayından kaldırma/silme ilgili önbelleği yeniler — Next.js belgeleri, "Caching".
 - Kullanıcının yüklediği SVG içine betik gömülebilir ve sitenin kendi adresinden sunulursa kalıcı XSS olur — SVG yüklenirken temizlenir ve dosyalar ayrı bir medya alan adından sunulur — OWASP File Upload Cheat Sheet.
+- Tailwind 4 bir tema değişkenini yalnız bir sınıfta kullanılıyorsa CSS'e yazar; `style={{ background: "var(--color-…)" }}` gibi doğrudan kullanılan değişken çıktıda yoksa öğe sessizce renksiz kalır — tema `@theme static` ile tanımlanır ve bileşen sayfasındaki renk kutuları uçtan uca testte hesaplanmış renkle denetlenir — Tailwind CSS belgeleri, "Theme variables"; spec 0006.

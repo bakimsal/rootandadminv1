@@ -10,7 +10,8 @@ Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm tak
 | Paket yöneticisi | npm (Node ile gelir), `.npmrc` içinde `save-exact=true`, `package-lock.json` | Node 26 ile gelen | Ek kurulum yok; sürümler tam sabit |
 | Dil | TypeScript, strict | 5.9.3 | Next.js 16.5.1 şablonu `^5` istiyor; 7.0.2'nin Next 16.5 ile uyumu doğrulanmadı (spec 0001); Prisma en az 5.4 istiyor |
 | Framework | Next.js (App Router) + React | 16.5.1 / 19.3.1 | Ziyaretçi sayfaları, panel ve sunucu tek projede |
-| Arayüz | Tailwind CSS | 4.3.5 | Figma değişkenleri CSS değişkenlerine birebir aktarılır |
+| Arayüz | Tailwind CSS | 4.3.5 | Figma değişkenleri CSS değişkenlerine birebir aktarılır: tek tanım yeri `app/theme.css` (`@theme static`; Tailwind'in varsayılan renk, yazı boyutu ve köşe değerleri kapalı), Figma dışa aktarımı `design/figma-tokens.json` (spec 0006) |
+| Yazı tipleri | Inter, JetBrains Mono (`next/font/google`, `latin` + `latin-ext`) | Next.js ile gelen | Derlemede indirilip siteden sunulur, ziyaretçi Google'a istek göndermez; lisans SIL OFL 1.1 (spec 0006) |
 | Veritabanı | PostgreSQL | 18.7 (yerelde Docker `postgres:18.7`; canlıda Neon, PostgreSQL 18) | Olgun sürüm, `uuidv7()` yerleşik; 19.0 henüz ilk ara sürüm |
 | Veri erişimi | Prisma (`prisma-client` üreteci) + `@prisma/adapter-pg` + `pg` | 7.10.1 / 7.10.1 / 8.23.1 | Şema tek dosyada, migration'lar otomatik; npm'deki "latest" etiketi 8.0 RC'yi gösteriyor, kullanılmıyor. Prisma 7: bağlantı `prisma.config.ts`'te (`.env.local` `dotenv` ile yüklenir), sürücü bağdaştırıcısı zorunlu, istemci `src/modules/db/generated/`'a üretilir (git dışı, `postinstall`). `effect` alt bağımlılığı 3.22.6'ya override edildi ([B-23](../specs/backlog.md)). Canlıda uygulama Neon'un havuzlu adresine (`DATABASE_URL`) aynı `@prisma/adapter-pg` ile bağlanır; ardışık 50 istekte hata yok (spec 0005, A-7). Prisma CLI (migration) yalnız gerçek Vercel derlemesinde (`VERCEL` süreç ortamında, `.env.local`'den değil) `DATABASE_URL_UNPOOLED`'ı kullanır; yerelde ve CI'da her zaman `DATABASE_URL` (`prisma/database-url.ts`, review M-1 ve L-2) |
 | Doğrulama | zod | 4.6.7 | Her sınırda girdi şeması |
@@ -19,7 +20,7 @@ Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm tak
 | Görsel işleme | sharp | 0.35.6 | Yeniden kodlama, WebP, metadata silme |
 | Dosya deposu | Cloudflare R2 (S3 API, `@aws-sdk/client-s3`) | 3.1186.0 | Çıkış ücreti yok; yerelde ve testte disk |
 | E-posta | Resend | API | Şifre sıfırlama e-postaları |
-| Test | Vitest / Testcontainers (`@testcontainers/postgresql`) / Playwright | 5.1.2 / 12.2.2 / 1.65.2 | [testing.md](testing.md); entegrasyon testleri geçici PostgreSQL'i kendisi başlatıp kaldırır |
+| Test | Vitest / Testcontainers (`@testcontainers/postgresql`) / Playwright / `@axe-core/playwright` | 5.1.2 / 12.2.2 / 1.65.2 / 4.14.1 | [testing.md](testing.md); entegrasyon testleri geçici PostgreSQL'i kendisi başlatıp kaldırır; axe yalnız testlerde, MPL-2.0 istisnası [security.md](security.md) |
 | Sunucu sınırı | `server-only` | 0.0.1 | Sunucu modüllerinin istemciye girmesini derlemede engeller; security.md bakım kuralına onaylı istisna (son sürüm 2022, paket bilerek tek satır; spec 0003) |
 | Yerel veritabanı | Docker Compose (`docker-compose.yml`), değerler `.env.local`'dan | — | `npm run db:up` / `db:down` / `db:migrate` / `db:seed` |
 | Denetim | ESLint + `eslint-config-next` + `eslint-config-prettier`, Prettier, dependency-cruiser | ESLint 10.16.0, eslint-config-next 16.5.1, eslint-config-prettier 10.1.9, Prettier 3.10.2; dependency-cruiser 18.9.0 (MIT) | Kurallar araçla denetlenir |
@@ -37,6 +38,8 @@ Listede sürümü verilenler 2026-12-08 tarihli güncel sürümlerdir; kurulumda
 ## Overview
 
 rootandadmin tek bir Next.js uygulamasıdır: ziyaretçi sayfaları (`app/(site)`), yönetim paneli (`app/(admin)`, adres `/yonetim`) ve sunucu tarafı aynı projede çalışır. İş mantığı `src/modules/` altındaki altı modüldedir; her modülün tek bir sorumluluğu ve kendi verisi vardır, dışarıya yalnız `index.ts` üzerinden açılır. Modüler monolit, iki kişilik ekip ve küçük yük için tek yayına alma ve tek veritabanıyla en basit yoldur ([0002](decisions/0002-moduler-monolit.md)). Zamanlanmış yayın ayrı bir zamanlayıcıyla değil, ziyaretçi sorgusunun "yayın tarihi gelmiş" koşuluyla ve en fazla 5 dakikalık önbellek yenilemesiyle sağlanır (BR-2).
+
+Bileşen sayfası `/gelistirme/bilesenler` (`app/gelistirme/bilesenler/page.tsx`): tasarım temellerini ve P-2'den itibaren bileşenleri gösterir; `next dev`'de ya da `BILESEN_SAYFASI=1` ile açılır (uçtan uca testlerde 3100), Vercel'de iki koşul da yok, sayfa içinden 404 verir (spec 0006).
 
 ## Modules
 
