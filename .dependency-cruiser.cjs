@@ -22,9 +22,9 @@ module.exports = {
       from: { pathNot: "^src/modules/db/" },
       to: {
         path: [
-          "^node_modules/@prisma/client/",
-          "^node_modules/@prisma/adapter-pg/",
-          "^node_modules/pg/",
+          "(^|/)node_modules/@prisma/client/",
+          "(^|/)node_modules/@prisma/adapter-pg/",
+          "(^|/)node_modules/pg/",
           "^src/modules/db/generated/",
         ],
       },
@@ -56,7 +56,7 @@ module.exports = {
         "FD-4 — Modüllerin ziyaretçi girişleri (src/modules/<modül>/public.ts) server-only içe aktarır (docs/architecture.md).",
       severity: "error",
       module: { path: "^src/modules/[^/]+/public\\.ts$" },
-      to: { path: "^node_modules/server-only/" },
+      to: { path: "(^|/)node_modules/server-only/" },
     },
   ],
   options: {
