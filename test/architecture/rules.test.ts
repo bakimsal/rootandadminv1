@@ -16,8 +16,9 @@ const require = createRequire(import.meta.url);
 const config = require("../../.dependency-cruiser.cjs") as IConfiguration;
 const fixtures = join(import.meta.dirname, "fixtures");
 
-// Kural dosyasındaki bütün ayarlar kullanılır (tsConfig, tsPreCompilationDeps, doNotFollow,
-// enhancedResolveOptions…); bir ayar silinirse ilgili örnek ihlal düşer ve test kırmızı olur (M-1).
+// Kural dosyasındaki bütün ayarlar kullanılır (M-1). tsConfig, tsPreCompilationDeps ve doNotFollow
+// silinirse ilgili örnek ihlal düşer ve test kırmızı olur; enhancedResolveOptions ve exclude bugün
+// sonucu değiştirmediği için onları koruyan bir örnek yok.
 async function violationsIn(scenario: string) {
   const baseDir = join(fixtures, scenario);
   const { tsConfig, ...options } = (config.options ?? {}) as ICruiseOptions;
