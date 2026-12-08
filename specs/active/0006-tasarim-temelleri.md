@@ -37,7 +37,7 @@ Figma'daki görsel dil (renkler, yazı tipleri, boşluklar, köşeler) bugün ko
 **Varsayımlar** (lite mod, hassas alan dışı; her biri öneridir):
 
 - A-1 — Hassas alan: yok. Ziyaretçi sayfasının yalnız görünümü değişir; veri ve görünürlük kuralı değişmez.
-- A-2 — Değerlerin kaynağı Figma değişkenleridir (2026-12-09 okunan: 18 renk — `bg/*`, `text/*`, `accent/*`, `border/*`, `status/*`, `text/on-accent` —; 9 yazı stili — Display, H1–H4, Body Large, Body, Small (Inter), Caption (JetBrains Mono)). Boşluk ve köşe için Figma'da değişken yoksa "Boşluk ve köşeler" panosundaki ölçek kullanılır. Figma'dan alınan değerler depoda bir dışa aktarım dosyası olarak durur; test kodu bu dosyayla karşılaştırır. Figma değişince dosya yeniden alınır (adımı conventions.md'ye yazılır).
+- A-2 — Değerlerin kaynağı Figma değişkenleridir (2026-12-09 okunan: 16 renk — `bg/*`, `text/*`, `accent/*`, `border/*`, `status/*`, `text/on-accent` —; 9 yazı stili — Display, H1–H4, Body Large, Body, Small (Inter), Caption (JetBrains Mono)). Boşluk ve köşe için Figma'da değişken yoksa "Boşluk ve köşeler" panosundaki ölçek kullanılır. Figma'dan alınan değerler depoda bir dışa aktarım dosyası olarak durur; test kodu bu dosyayla karşılaştırır. Figma değişince dosya yeniden alınır (adımı conventions.md'ye yazılır).
 - A-3 — Adı ve CSS değişkenleri Figma'daki adlardan türetilir (`bg/base` → `bg-base` gibi), böylece Figma ile kod arasında çeviri tablosu gerekmez.
 - A-4 — Bileşen sayfasının adresi `/gelistirme/bilesenler`; açık olup olmadığı derleme türüne değil açık bir ayara bağlıdır (geliştirme ve uçtan uca testlerde açık, Vercel'de hiç tanımlı değil), böylece testler canlıdaki 404'ü de görebilir.
 - A-5 — Figma'nın kendi renk eşleşmelerinden biri AA kontrastını sağlamazsa (örn. `text/muted` koyu zemin üzerinde) renk sessizce değiştirilmez: bulgu plana yazılır ve tasarım kararı geliştiriciye sorulur; bileşen sayfasında o renk metin olarak değil yalnız örnek kutu olarak gösterilir.
@@ -48,7 +48,7 @@ Figma'daki görsel dil (renkler, yazı tipleri, boşluklar, köşeler) bugün ko
 
 ## Acceptance criteria
 
-- [ ] AC-1 — Kodda renk, yazı stili, boşluk ve köşe değerlerinin tek bir tanım yeri vardır; bir test bu değerleri depodaki Figma dışa aktarımıyla tek tek karşılaştırır (18 renk, 9 yazı stili: aile, kalınlık, boyut, satır yüksekliği, harf aralığı; boşluk ve köşe ölçeği). Bir değer değişirse test kırmızı olur.
+- [ ] AC-1 — Kodda renk, yazı stili, boşluk ve köşe değerlerinin tek bir tanım yeri vardır; bir test bu değerleri depodaki Figma dışa aktarımıyla tek tek karşılaştırır (Figma'daki bütün renkler — 2026-12-09'da 16 —, 9 yazı stili: aile, kalınlık, boyut, satır yüksekliği, harf aralığı; boşluk ve köşe ölçeği). Bir değer değişirse test kırmızı olur.
 - [ ] AC-2 — Blog yazısı sayfasında `body` arka planı `bg/base`, metin rengi `text/primary`, yazı tipi Inter ve gövde stili Body'dir (uçtan uca test, hesaplanmış stiller).
 - [ ] AC-3 — Blog yazısı sayfası ve bileşen sayfası yüklenirken hiçbir istek harici bir yazı tipi alan adına (örn. `fonts.googleapis.com`, `fonts.gstatic.com`) gitmez; yazı tipi dosyaları sitenin kendi adresinden gelir ve Türkçe harfleri kapsayan alt kümeyi içerir.
 - [ ] AC-4 — Bileşen sayfası açıkken `/gelistirme/bilesenler` 200 döner ve her rengi adıyla ve değeriyle, her yazı stilini Türkçe örnek metinle ("Ağ güvenliği, şifreleme ve İstanbul" gibi ğ, ş, ı, İ içeren), boşluk ve köşe ölçeğini gösterir.
