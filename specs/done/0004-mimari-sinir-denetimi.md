@@ -1,6 +1,6 @@
 # Spec 0004 — Mimari sınırların otomatik denetimi
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0004-plan.md
 Sensitive area: none
@@ -41,20 +41,20 @@ none — no user interface (geliştirici araçları; çıktı terminal mesajı).
 
 ## Acceptance criteria
 
-- [ ] AC-1 — `npm run verify:fast` ve `npm run verify`, biçim denetiminden sonra ve birim testlerinden önce bir mimari sınır adımı çalıştırır; bugünkü kodda bu adım 0 ile çıkar ve iki komut da yeşildir.
-- [ ] AC-2 — `app/(site)/` altındaki bir dosya `src/modules/` altında `public.ts` olmayan bir dosyayı (örn. `content/visibility.ts` ya da `db/index.ts`) içe aktarırsa adım sıfır olmayan kodla durur ve mesaj FD-1'i, iki dosyayı adıyla söyler.
-- [ ] AC-3 — `src/modules/db/` dışındaki bir dosya (`app/`, `src/lib/`, başka bir modül, `prisma/`, `test/`, `e2e/`) `@prisma/client`'ı, `@prisma/adapter-pg`'yi ya da üretilen Prisma istemcisini içe aktarırsa adım FD-2 mesajıyla durur.
-- [ ] AC-4 — Bir modül başka bir modülün `index.ts` dışındaki bir dosyasını içe aktarırsa adım FD-3 mesajıyla durur; aynı modül içindeki içe aktarmalar serbesttir.
-- [ ] AC-5 — Adı `*.client.ts(x)` olan bir dosya `src/modules/` altından bir şey içe aktarırsa adım FD-4 mesajıyla durur; `"use client"` ile başlayıp bu adı taşımayan bir dosya varsa doğrulama, dosyanın adını ve beklenen adı söyleyen bir mesajla durur.
-- [ ] AC-6 — `src/modules/<modül>/public.ts` dosyalarından biri `server-only`'yi içe aktarmazsa adım FD-4 mesajıyla durur.
-- [ ] AC-7 — Kural mesajları Türkçedir ve architecture.md'deki kural numarasıyla başlar (`FD-1 — …`).
-- [ ] AC-8 — architecture.md'deki FD-1 ve FD-2 metinleri A-2 ve A-4'e göre, testing.md'deki adım gerçek komutuyla güncellenmiştir; architecture.md'deki sürüm tablosunda dependency-cruiser'ın sürümü yazılıdır.
-- [ ] AC-9 — Her FD kuralı için en az bir ihlal içeren ve bir izinli örnek dosya kümesi, birim testi adımında mimari sınır aracıyla denetlenir: ihlal örnekleri ilgili FD mesajını üretir, izinli örnekler hiç ihlal üretmez. Araç ayarlarından bir kural silinirse ya da yolu bozulursa bu testlerden en az biri kırmızıya döner.
+- [x] AC-1 — `npm run verify:fast` ve `npm run verify`, biçim denetiminden sonra ve birim testlerinden önce bir mimari sınır adımı çalıştırır; bugünkü kodda bu adım 0 ile çıkar ve iki komut da yeşildir.
+- [x] AC-2 — `app/(site)/` altındaki bir dosya `src/modules/` altında `public.ts` olmayan bir dosyayı (örn. `content/visibility.ts` ya da `db/index.ts`) içe aktarırsa adım sıfır olmayan kodla durur ve mesaj FD-1'i, iki dosyayı adıyla söyler.
+- [x] AC-3 — `src/modules/db/` dışındaki bir dosya (`app/`, `src/lib/`, başka bir modül, `prisma/`, `test/`, `e2e/`) `@prisma/client`'ı, `@prisma/adapter-pg`'yi ya da üretilen Prisma istemcisini içe aktarırsa adım FD-2 mesajıyla durur.
+- [x] AC-4 — Bir modül başka bir modülün `index.ts` dışındaki bir dosyasını içe aktarırsa adım FD-3 mesajıyla durur; aynı modül içindeki içe aktarmalar serbesttir.
+- [x] AC-5 — Adı `*.client.ts(x)` olan bir dosya `src/modules/` altından bir şey içe aktarırsa adım FD-4 mesajıyla durur; `"use client"` ile başlayıp bu adı taşımayan bir dosya varsa doğrulama, dosyanın adını ve beklenen adı söyleyen bir mesajla durur.
+- [x] AC-6 — `src/modules/<modül>/public.ts` dosyalarından biri `server-only`'yi içe aktarmazsa adım FD-4 mesajıyla durur.
+- [x] AC-7 — Kural mesajları Türkçedir ve architecture.md'deki kural numarasıyla başlar (`FD-1 — …`).
+- [x] AC-8 — architecture.md'deki FD-1 ve FD-2 metinleri A-2 ve A-4'e göre, testing.md'deki adım gerçek komutuyla güncellenmiştir; architecture.md'deki sürüm tablosunda dependency-cruiser'ın sürümü yazılıdır.
+- [x] AC-9 — Her FD kuralı için en az bir ihlal içeren ve bir izinli örnek dosya kümesi, birim testi adımında mimari sınır aracıyla denetlenir: ihlal örnekleri ilgili FD mesajını üretir, izinli örnekler hiç ihlal üretmez. Araç ayarlarından bir kural silinirse ya da yolu bozulursa bu testlerden en az biri kırmızıya döner.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`
