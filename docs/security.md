@@ -1,0 +1,41 @@
+# Security
+
+## Secrets
+
+- Secrets never enter the repository, specs, prompts or chat. Local values live in an ignored file; an example file without values is committed.
+- Agents never print a secret value, also not while debugging.
+- Depo herkese açıktır ([0004](decisions/0004-barindirma.md)): örnek veri, test fikstürleri ve günlük çıktıları da gerçek bir anahtar, şifre ya da kişisel veri içermez. Yerelde `.env.local`, depoda değersiz `.env.example`; canlı ve ön izleme anahtarları Vercel ortam değişkenlerinde, yedek işi anahtarları GitHub Actions secrets'ta.
+
+## Identity and access
+
+Kararın gerekçesi: [0003](decisions/0003-kimlik-ve-oturum.md). Bu bölümün tamamı SA-1'dir.
+
+- **Kimlik:** e-posta ve şifre. Şifreler argon2id ile özetlenir; en az 12 karakter. Herkese açık kayıt yoktur; yazar hesapları bir komut satırı betiğiyle oluşturulur.
+- **İki adımlı doğrulama (BR-9):** TOTP (30 saniyelik, 6 haneli). TOTP sırrı veritabanında uygulama anahtarıyla şifrelenmiş saklanır. Açılırken 10 adet tek kullanımlık yedek kod verilir; yalnız özetleri saklanır.
+- **Oturumlar:** 32 baytlık rastgele jeton; veritabanında yalnız SHA-256 özeti. Çerez `httpOnly`, `Secure`, `SameSite=Lax`, yol `/`. "Beni hatırla" işaretliyse 30 gün, değilse 12 saat. Şifre değişince ve şifre sıfırlanınca diğer oturumlar kapanır; Ayarlar'dan tek tek kapatılabilir. Girişten sonra yeni bir oturum kimliği verilir.
+- **Kaba kuvvet:** bir hesap ve IP için 15 dakikada 5 hatalı şifre ya da kod denemesinden sonra 15 dakikalık kilit. Hata mesajı her durumda aynıdır: "E-posta veya şifre hatalı".
+- **Şifre sıfırlama (BR-10):** 32 baytlık tek kullanımlık jeton, yalnız özeti saklanır, 30 dakika geçerli. Kayıtlı olsun olmasın her e-posta için aynı yanıt verilir; hesabın varlığı belli edilmez.
+- **Yetki:** varsayılan cevap reddetmektir. Her Server Action, rota işleyicisi ve panel sayfası, sunucu tarafında ve ilk iş olarak `requireSession()` çağırır; middleware yalnız kolaylık içindir, güvenlik sınırı değildir ([conventions.md](conventions.md), Known traps). İlk sürümde tek rol vardır (BR-11).
+- **Taslak gizliliği (SA-2):** ziyaretçi sayfaları yalnız `content/public` girişini kullanır (FD-1); panel sayfaları önbelleğe alınmaz; önizleme bağlantısı oturum ister.
+
+## Input and output
+
+- Her sınırda (Server Action, rota işleyicisi, URL parametresi, yüklenen dosya) girdi zod şemasıyla doğrulanır; şemadan geçmeyen girdi işlenmez.
+- Çıktı React'in otomatik kaçışıyla basılır. Editör içeriği yapılandırılmış JSON olarak saklanır ve yalnız izin verilen düğüm türlerini tanıyan bir dönüştürücüyle gösterilir; kullanıcıdan gelen ham HTML `dangerouslySetInnerHTML` ile basılmaz.
+- CSRF: Server Action'lar Next.js'in kaynak (Origin) denetimine dayanır; rota işleyicileri durum değiştiren isteklerde `Origin` başlığını kendileri denetler.
+- Başlıklar: Content-Security-Policy, Strict-Transport-Security, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`; panelde `frame-ancestors 'none'`.
+- Hata mesajları yığın izi, SQL, dosya yolu, iç kimlik ya da hesap varlığı bilgisi içermez.
+- **Dosya yükleme (SA-3, BR-8):** tür uzantıdan değil dosyanın ilk baytlarından belirlenir; yalnız PNG, JPG, WEBP, SVG; en fazla 5 MB (sunucu tarafında, gövde okunurken). Raster görseller sharp ile yeniden kodlanır (EXIF ve konum bilgisi silinir). SVG, betik, olay öznitelikleri ve dış bağlantılar çıkarılarak temizlenir. Dosya adı rastgele verilir; özgün ad yalnız görünen ad olarak saklanır. Dosyalar sitenin ana alan adından değil, ayrı medya alan adından sunulur.
+
+## Dependencies
+
+- Yeni bir npm paketi, bir kişinin onayıyla eklenir; önce lisansı (MIT, Apache-2.0, BSD, ISC kabul; diğerleri sorulur), bakımı (son 12 ayda sürüm) ve bilinen açıkları (`npm audit`, GitHub Advisory) kontrol edilir. Onay spec'in planında ya da pull request açıklamasında yazılır.
+- Sürümler tam sabittir (`save-exact=true`); `package-lock.json` depodadır; CI `npm ci` kullanır.
+- `npm audit --audit-level=high` doğrulama komutunun bir adımıdır.
+
+## Data
+
+- **Kişisel veri:** yalnız iki yazarınki — ad, e-posta, profil fotoğrafı, ünvan, biyografi, sosyal bağlantılar (herkese açık profil alanları dahil). Şifre özeti, şifrelenmiş TOTP sırrı ve yedek kod özetleri hassas veridir; hiçbir zaman günlüğe ya da arayüze çıkmaz.
+- **Oturum verisi:** IP ve tarayıcı bilgisi oturumla birlikte saklanır, 90 gün sonra silinir.
+- **Okurlar:** okurlardan kişisel veri toplanmaz; analitik ve izleme çerezi yoktur.
+- **Yedekler:** şifrelenmiş olarak ayrı, gizli bir R2 kovasında 30 gün saklanır ([architecture.md](architecture.md), Operations).

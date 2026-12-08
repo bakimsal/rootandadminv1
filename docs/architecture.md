@@ -1,0 +1,109 @@
+# Architecture
+
+## Stack and versions
+
+Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm takviminden (nodejs/Release `schedule.json`) ve postgresql.org/versions.json'dan kontrol edildi. Kararın gerekçesi: [0001](decisions/0001-teknoloji-yigini.md).
+
+| Part | Choice | Version | Why |
+|---|---|---|---|
+| Çalışma ortamı | Node.js LTS | 26.14.0 | En uzun destek: aktif LTS 2027-10'a, güvenlik 2029-04'e kadar; 22'nin desteği 2027-04-30'da bitiyor |
+| Paket yöneticisi | npm (Node ile gelir), `.npmrc` içinde `save-exact=true`, `package-lock.json` | Node 26 ile gelen | Ek kurulum yok; sürümler tam sabit |
+| Dil | TypeScript, strict | P-1'de (B-10) Next.js 16.5.1 şablonunun getirdiği sürüme sabitlenir | 7.0.2'nin Next 16.5 ile uyumu doğrulanmadı; Prisma en az 5.4 istiyor |
+| Framework | Next.js (App Router) + React | 16.5.1 / 19.3.1 | Ziyaretçi sayfaları, panel ve sunucu tek projede |
+| Arayüz | Tailwind CSS | 4.3.5 | Figma değişkenleri CSS değişkenlerine birebir aktarılır |
+| Veritabanı | PostgreSQL | 18.7 (yerelde Docker `postgres:18.7`; canlıda Neon, PostgreSQL 18) | Olgun sürüm, `uuidv7()` yerleşik; 19.0 henüz ilk ara sürüm |
+| Veri erişimi | Prisma | 7.10.1 | Şema tek dosyada, migration'lar otomatik; npm'deki "latest" etiketi 8.0 RC'yi gösteriyor, kullanılmıyor |
+| Doğrulama | zod | 4.6.7 | Her sınırda girdi şeması |
+| Şifre özeti | argon2 (argon2id) | 0.45.2 | [0003](decisions/0003-kimlik-ve-oturum.md) |
+| İki adımlı doğrulama | otplib (TOTP) | 13.6.0 | [0003](decisions/0003-kimlik-ve-oturum.md) |
+| Görsel işleme | sharp | 0.35.6 | Yeniden kodlama, WebP, metadata silme |
+| Dosya deposu | Cloudflare R2 (S3 API, `@aws-sdk/client-s3`) | 3.1186.0 | Çıkış ücreti yok; yerelde ve testte disk |
+| E-posta | Resend | API | Şifre sıfırlama e-postaları |
+| Test | Vitest / Playwright | 5.1.2 / 1.65.2 | [testing.md](testing.md) |
+| Denetim | ESLint, Prettier, dependency-cruiser | ESLint 10.16.0; diğerleri B-10/B-13'te sabitlenir | Kurallar araçla denetlenir |
+
+Listede sürümü verilenler 2026-12-08 tarihli güncel sürümlerdir; kurulumda bu sürümlere sabitlenir. Yeni bir paket [security.md](security.md) (Dependencies) kuralıyla eklenir.
+
+## What this machine needs
+
+- Node.js 26+ — `node -e "process.exit(+process.versions.node.split('.')[0] < 26 ? 1 : 0)"` (2026-12-08: yok, v22.23.3 kurulu; geliştirici Node 26'yı kuracak)
+- Çalışan Docker — `docker info` (2026-12-08: kurulu ama çalışmıyor; geliştirme sırasında Docker Desktop açık tutulacak)
+- Docker Compose — `docker compose version` (2026-12-08: v5.5.1 var)
+- Git — `git --version` (2026-12-08: 2.53.0 var)
+
+## Overview
+
+rootandadmin tek bir Next.js uygulamasıdır: ziyaretçi sayfaları (`app/(site)`), yönetim paneli (`app/(admin)`, adres `/yonetim`) ve sunucu tarafı aynı projede çalışır. İş mantığı `src/modules/` altındaki altı modüldedir; her modülün tek bir sorumluluğu ve kendi verisi vardır, dışarıya yalnız `index.ts` üzerinden açılır. Modüler monolit, iki kişilik ekip ve küçük yük için tek yayına alma ve tek veritabanıyla en basit yoldur ([0002](decisions/0002-moduler-monolit.md)). Zamanlanmış yayın ayrı bir zamanlayıcıyla değil, ziyaretçi sorgusunun "yayın tarihi gelmiş" koşuluyla ve en fazla 5 dakikalık önbellek yenilemesiyle sağlanır (BR-2).
+
+## Modules
+
+| Module | Responsibility | Owns |
+|---|---|---|
+| `auth` | Giriş, iki adımlı doğrulama, yedek kodlar, şifre sıfırlama, oturumlar, kaba kuvvet kilidi, yetki kontrolü (`requireSession`) | Kullanıcı giriş bilgileri (e-posta, şifre özeti, şifreli TOTP sırrı, yedek kod özetleri), oturumlar, sıfırlama jetonları, giriş denemeleri |
+| `content` | Blog ve Haber oluşturma ve düzenleme, durum geçişleri, yayımlama kuralları (BR-1…BR-5), okuma süresi, slug yönlendirmeleri, ziyaretçiye açık sorgular | İçerikler, içerik–etiket bağları, eski slug yönlendirmeleri |
+| `taxonomy` | Kategoriler ve etiketler, kategori silinince içeriği "Kategorisiz" bırakma (BR-6) | Kategoriler, etiketler |
+| `media` | Yükleme, tür ve boyut denetimi, yeniden kodlama, SVG temizliği, depolama, kullanım sayısı (BR-7, BR-8) | Medya kayıtları, depodaki dosyalar |
+| `authors` | Yazar profilleri | Ünvan, biyografi, uzmanlık alanları, sosyal bağlantılar, profil fotoğrafı bağı |
+| `settings` | Site ve yayın ayarları | Ayarlar |
+
+## Communication
+
+- Sayfalar, Server Action'lar ve rota işleyicileri modülleri yalnız `src/modules/<modül>/index.ts` üzerinden, doğrudan fonksiyon çağrısıyla kullanır.
+- Bir modül başka bir modülün verisine o modülün `index.ts` fonksiyonlarıyla erişir (örn. `content`, kategori adını `taxonomy`'den alır); başka modülün tablosuna doğrudan sorgu yazmaz.
+- Olay ya da kuyruk yok; ilk sürümde gerekmiyor ([Out of scope](#out-of-scope)).
+- `content` iki ayrı giriş sunar: ziyaretçiye açık, yalnız yayımlanmış içeriği döndüren fonksiyonlar (`content/public`) ve panel fonksiyonları. Ziyaretçi sayfaları yalnız ilkini kullanır (FD-1).
+
+## Forbidden dependencies
+
+Dependency-cruiser kurallarıyla `npm run verify` içinde denetlenir ([testing.md](testing.md)).
+
+- FD-1 — `app/(site)` altındaki hiçbir dosya `content` modülünün `content/public` dışındaki girişlerini, ne de başka bir modülün yazan fonksiyonlarını içe aktarmaz (INV-5).
+- FD-2 — Prisma istemcisi (`@prisma/client` ve oluşturulan istemci) yalnız `src/modules/*/` altından içe aktarılır; `app/` ve `src/components/` veritabanına doğrudan erişmez.
+- FD-3 — Bir modül başka bir modülün `index.ts` dışındaki dosyalarını içe aktarmaz.
+- FD-4 — `"use client"` ile işaretli dosyalar `src/modules/` altından hiçbir şey içe aktarmaz; sunucu modülleri ayrıca `server-only` paketini içe aktarır.
+
+## Operations
+
+Kararın gerekçesi: [0004](decisions/0004-barindirma.md).
+
+**Ortamlar**
+- Geliştirme: geliştiricinin makinesi; PostgreSQL Docker'da, dosya deposu yerel disk, e-postalar konsola yazılır.
+- Ön izleme: her pull request için bir Vercel Preview ortamı; ayrı bir Neon dalı (branch) kullanır, canlı veriye dokunmaz.
+- Canlı: Vercel (bölge Frankfurt `fra1`) + Neon (Frankfurt) + Cloudflare R2 + Resend.
+
+**Gizli anahtarlar**
+- Yerelde `.env.local` (git'e girmez); değersiz `.env.example` depoda.
+- Vercel'de ortam başına (Production, Preview) ortam değişkenleri.
+- GitHub Actions'ta yedek işi için repository secrets.
+- Depo herkese açık olduğu için hiçbir anahtar, örnek veri ya da günlük çıktısı depoya girmez ([security.md](security.md)).
+
+**Yayına alma ve geri dönüş**
+- `main` dalına birleştirme Vercel'de canlıya alır; geri dönüş Vercel "Instant Rollback" ile bir önceki dağıtıma geçmektir.
+- Migration'lar `prisma migrate deploy` ile canlı derlemede uygulanır ve yalnız ekleme yönündedir (önce ekle, kodu taşı, sonra kaldır). Böylece uygulamayı geri almak veritabanını geri almayı gerektirmez; bozucu bir migration gerekirse kendi spec'inde geri dönüş adımıyla planlanır.
+
+**Günlük ve izleme**
+- Sunucu günlükleri JSON satırları olarak standart çıktıya yazılır ve Vercel'in çalışma zamanı günlüklerinde görünür. Şifre, jeton, kod ve oturum çerezi hiçbir zaman günlüğe yazılmaz.
+- Erişilebilirlik (uptime) izleme servisi P-9'da seçilir ([B-16](../specs/backlog.md)).
+
+**Yedek, geri yükleme, saklama ve silme**
+- Neon ücretsiz planında anlık geri dönüş geçmişi 6 saattir. Ek olarak her gece GitHub Actions `pg_dump` alır, şifreler ve ayrı, gizli bir R2 kovasına koyar; yaşam döngüsü kuralıyla 30 gün saklanır.
+- Gerçek veri girmeden önce bir yedekten boş bir veritabanına geri yükleme bir kez denenir (P-9).
+- İçerik, kategori, etiket ve medya silme kalıcıdır (BR-12); silinen medyanın dosyası R2'den de silinir. Oturumlardaki IP ve tarayıcı bilgisi 90 gün sonra silinir.
+
+**Yük ve performans hedefleri**
+- Beklenen yük küçük: iki yazar, günde birkaç bin ziyaret varsayımı (ölçülmüş bir sayı değil).
+- Hedef: önbellekteki ziyaretçi sayfalarında Türkiye'den ilk yanıt süresi p95 < 500 ms; mobilde Lighthouse performans ≥ 90, erişilebilirlik ≥ 95 ([product.md](product.md), Success). Bunlar hedeftir, garanti değildir; P-9'da ölçülür.
+
+**Dış servislerin sınırları ve maliyeti** (2026-12-08'de kontrol edildi)
+- Vercel Hobby: yalnız kişisel ve ticari olmayan kullanım; ayda 1M fonksiyon çağrısı ve 100 GB hızlı veri aktarımı; gizli depolarda ortak çalışmayı desteklemiyor — bu yüzden depo herkese açık. Kaynak: vercel.com/legal/terms, vercel.com/docs/plans/hobby, vercel.com/docs/deployments/troubleshoot-project-collaboration. Ticari kullanım başlarsa Pro gerekir ([B-17](../specs/backlog.md)).
+- Neon Free: proje başına 1 GB depolama, ayda 100 CU-saat, 5 dakika boşta kalınca uyku, 6 saat geri dönüş geçmişi, ayda 5 GB çıkış. Sınır aşılınca veri silinmez, işlem durur. Kaynak: neon.com/faqs/free-plan-limits-and-quotas.
+- Cloudflare R2: ayda 10 GB depolama, 1M A sınıfı ve 10M B sınıfı işlem ücretsiz; çıkış ücretsiz. Kaynak: developers.cloudflare.com/r2/pricing.
+- Resend Free: ayda 3.000, günde 100 e-posta. Kaynak: resend.com/pricing.
+- İlk sürüm için beklenen aylık maliyet: 0 (alan adı hariç), sınırlar aşılmadıkça.
+
+## Out of scope
+
+- Site ve paneli ayrı uygulamalara bölmek — panel için ayrı bir saldırı yüzeyi gerekirse ya da ekip büyürse yeniden açılır.
+- Zamanlanmış iş ya da kuyruk altyapısı — zamanlanmış yayın dışında arka plan işi (ör. toplu e-posta) gerekirse açılır.
+- Arama altyapısı — arama 2. sürümde ([B-18](../specs/backlog.md)); o zaman PostgreSQL tam metin araması ile başlanması önerilir.
+- Ayrı test (staging) ortamı — Preview ortamları yetmezse açılır.

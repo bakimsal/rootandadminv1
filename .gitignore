@@ -1,0 +1,27 @@
+# Ortam değişkenleri ve gizli anahtarlar (örnek dosya hariç)
+.env
+.env.*
+!.env.example
+
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Test çıktıları
+playwright-report/
+test-results/
+blob-report/
+
+# Yerel medya deposu ve geçici dosyalar
+.storage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel
