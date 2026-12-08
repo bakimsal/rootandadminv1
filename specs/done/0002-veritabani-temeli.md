@@ -1,6 +1,6 @@
 # Spec 0002 — Veritabanı temeli ve örnek içerik
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0002-plan.md
 Sensitive area: none
@@ -45,21 +45,21 @@ none — no user interface (geliştirici komutları; arayüz B-12'de).
 
 ## Acceptance criteria
 
-- [ ] AC-1 — Docker açıkken `npm run db:up` yerel PostgreSQL 18.7'yi başlatır ve 0 ile çıkar; `npm run db:down` durdurur. Durdurup yeniden başlatınca önceden yüklenmiş örnek içerik yerinde durur.
-- [ ] AC-2 — Boş bir yerel veritabanında `npm run db:migrate` ardından `npm run db:seed` çalıştırılınca `posts` tablosunda üçü de Blog türünde tam üç kayıt olur: bir Yayında (yayın tarihi yükleme anından 1 gün önce), bir Taslak (yayın tarihi boş), bir Zamanlanmış (yayın tarihi yükleme anından 7 gün sonra).
-- [ ] AC-3 — `npm run db:seed` ikinci kez çalıştırılınca kayıt sayısı üç kalır.
-- [ ] AC-4 — Aynı tür ve aynı slug ile ikinci bir içerik eklemek veritabanı hatasıyla reddedilir; aynı slug farklı türle eklenebilir. Entegrasyon testiyle kanıtlanır.
-- [ ] AC-5 — Eklenen bir içeriğin kimliği, uygulama vermeden veritabanının ürettiği bir UUIDv7'dir (sürüm alanı 7). Entegrasyon testiyle kanıtlanır.
-- [ ] AC-6 — Yayın, oluşturma ve güncelleme zamanları saat dilimli (`timestamptz`) kolonlarda saklanır. Entegrasyon testiyle (ya da şema denetimiyle) kanıtlanır.
-- [ ] AC-7 — `npm run verify` tip kontrolü, lint ve biçimden sonra, derlemeden önce bir entegrasyon testi adımı çalıştırır; bu adım geçici bir PostgreSQL 18.7 başlatır, yapıyı uygular, testleri çalıştırır ve bitince geçici veritabanını kaldırır. Çalıştırmadan sonra bu adımdan kalan kapsayıcı yoktur ve yerel geliştirme veritabanındaki kayıtlar değişmemiştir.
-- [ ] AC-8 — Örnek içeriği sabit bir "şimdi" ile yükleyip okuyan entegrasyon testi, üç kaydın türlerini, durumlarını ve yayın tarihlerinin AC-2'deki gibi olduğunu doğrular; test bilerek bozulduğunda `npm run verify` sıfır olmayan kodla çıkar.
-- [ ] AC-9 — Docker çalışmıyorken `npm run verify` entegrasyon adımında sıfır olmayan kodla ve Docker'ın gerektiğini söyleyen bir mesajla durur.
-- [ ] AC-10 — Bağlantı bilgisi `.env.local`'dan okunur (git dışında); depoda değeri olmayan bir `.env.example` vardır; kaynak kodda ve Docker Compose dosyasında bağlantı adresi ya da şifre yoktur.
+- [x] AC-1 — Docker açıkken `npm run db:up` yerel PostgreSQL 18.7'yi başlatır ve 0 ile çıkar; `npm run db:down` durdurur. Durdurup yeniden başlatınca önceden yüklenmiş örnek içerik yerinde durur.
+- [x] AC-2 — Boş bir yerel veritabanında `npm run db:migrate` ardından `npm run db:seed` çalıştırılınca `posts` tablosunda üçü de Blog türünde tam üç kayıt olur: bir Yayında (yayın tarihi yükleme anından 1 gün önce), bir Taslak (yayın tarihi boş), bir Zamanlanmış (yayın tarihi yükleme anından 7 gün sonra).
+- [x] AC-3 — `npm run db:seed` ikinci kez çalıştırılınca kayıt sayısı üç kalır.
+- [x] AC-4 — Aynı tür ve aynı slug ile ikinci bir içerik eklemek veritabanı hatasıyla reddedilir; aynı slug farklı türle eklenebilir. Entegrasyon testiyle kanıtlanır.
+- [x] AC-5 — Eklenen bir içeriğin kimliği, uygulama vermeden veritabanının ürettiği bir UUIDv7'dir (sürüm alanı 7). Entegrasyon testiyle kanıtlanır.
+- [x] AC-6 — Yayın, oluşturma ve güncelleme zamanları saat dilimli (`timestamptz`) kolonlarda saklanır. Entegrasyon testiyle (ya da şema denetimiyle) kanıtlanır.
+- [x] AC-7 — `npm run verify` tip kontrolü, lint ve biçimden sonra, derlemeden önce bir entegrasyon testi adımı çalıştırır; bu adım geçici bir PostgreSQL 18.7 başlatır, yapıyı uygular, testleri çalıştırır ve bitince geçici veritabanını kaldırır. Çalıştırmadan sonra bu adımdan kalan kapsayıcı yoktur ve yerel geliştirme veritabanındaki kayıtlar değişmemiştir.
+- [x] AC-8 — Örnek içeriği sabit bir "şimdi" ile yükleyip okuyan entegrasyon testi, üç kaydın türlerini, durumlarını ve yayın tarihlerinin AC-2'deki gibi olduğunu doğrular; test bilerek bozulduğunda `npm run verify` sıfır olmayan kodla çıkar.
+- [x] AC-9 — Docker çalışmıyorken `npm run verify` entegrasyon adımında sıfır olmayan kodla ve Docker'ın gerektiğini söyleyen bir mesajla durur.
+- [x] AC-10 — Bağlantı bilgisi `.env.local`'dan okunur (git dışında); depoda değeri olmayan bir `.env.example` vardır; kaynak kodda ve Docker Compose dosyasında bağlantı adresi ya da şifre yoktur.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`
