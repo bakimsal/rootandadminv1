@@ -1,7 +1,12 @@
-// Tasarım temelleri (spec 0006): temel görünüm, yazı tiplerinin kaynağı.
+// Tasarım temelleri (spec 0006): temel görünüm, yazı tiplerinin kaynağı, bileşen sayfası.
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import tokens from "../design/figma-tokens.json" with { type: "json" };
 
 const GOOGLE_FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
+const BILESENLER = "/gelistirme/bilesenler";
+// 3101: bileşen sayfası ayarı olmadan çalışan sunucu (canlı ve ön izlemedeki gibi).
+const KAPALI = "http://localhost:3101";
 
 test.describe("tasarım temelleri (spec 0006)", () => {
   test("blog sayfası Figma'nın temel görünümüyle açılır (AC-2)", async ({
@@ -76,5 +81,71 @@ test.describe("tasarım temelleri (spec 0006)", () => {
         [...document.fonts].filter((face) => face.status === "loaded").length,
     );
     expect(loaded).toBeGreaterThan(0);
+  });
+
+  test("bileşen sayfası açıkken temelleri gösterir (AC-4)", async ({
+    page,
+  }) => {
+    const response = await page.goto(BILESENLER);
+    expect(response?.status()).toBe(200);
+
+    const colors = Object.entries(tokens.colors);
+    await expect(page.locator("[data-renk]")).toHaveCount(colors.length);
+    for (const [name, value] of colors) {
+      const item = page.locator(`[data-renk="${name}"]`);
+      await expect(item).toContainText(name);
+      await expect(item).toContainText(value);
+    }
+
+    const styles = Object.keys(tokens.typography);
+    await expect(page.locator("[data-yazi-stili]")).toHaveCount(styles.length);
+    for (const name of styles) {
+      await expect(page.locator(`[data-yazi-stili="${name}"]`)).toContainText(
+        /Ağ güvenliği, şifreleme ve İstanbul/i,
+      );
+    }
+
+    await expect(page.locator("[data-bosluk]")).toHaveCount(
+      tokens.spacing.length,
+    );
+    await expect(page.locator("[data-kose]")).toHaveCount(
+      Object.keys(tokens.radius).length,
+    );
+  });
+
+  test("bileşen sayfası kapalıyken bulunamayan bir içerikle aynı 404 (AC-5)", async ({
+    page,
+  }) => {
+    const view = async (path: string) => {
+      const response = await page.goto(`${KAPALI}${path}`);
+      // Next.js 404 başlığını akışla sonradan yazar; karşılaştırmadan önce sayfa tamamen yüklensin.
+      await page.waitForLoadState("networkidle");
+      return {
+        status: response?.status(),
+        title: await page.title(),
+        text: await page.locator("body").innerText(),
+      };
+    };
+    const closed = await view(BILESENLER);
+    // Sayfa içinden notFound() ile verilen bir 404 (veritabanına gitmeden; A-2).
+    const missing = await view("/blog/GECERSIZ");
+
+    expect(closed.status).toBe(404);
+    expect(closed.title).toBe(missing.title);
+    expect(closed.text).toBe(missing.text);
+    expect(closed.title).not.toContain("Bileşenler");
+    expect(closed.text).not.toContain("Renkler");
+  });
+
+  test("bileşen sayfası erişilebilirlik denetiminden hatasız geçer (AC-7)", async ({
+    page,
+  }) => {
+    await page.goto(BILESENLER);
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      result.violations.map((v) => `${v.id}: ${v.nodes.length} öğe`),
+    ).toEqual([]);
   });
 });
