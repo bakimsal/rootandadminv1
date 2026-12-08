@@ -1,6 +1,6 @@
 # Spec 0001 — Next.js iskeleti ve araçlar
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0001-plan.md
 Sensitive area: none
