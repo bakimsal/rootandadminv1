@@ -22,6 +22,16 @@ export type SmokeOptions = {
 
 type Answer = { status: number; body: string } | { error: string };
 
+// Koruma anahtarı yalnız https adreslerine gider (spec 0005, review L-1): yanlış ya da şifresiz bir adrese sızmasın.
+export function bypassHeaders(
+  url: string,
+  bypassSecret: string | undefined,
+): Record<string, string> {
+  return bypassSecret && new URL(url).protocol === "https:"
+    ? { "x-vercel-protection-bypass": bypassSecret }
+    : {};
+}
+
 async function get(
   url: string,
   timeoutMs: number,
@@ -31,9 +41,7 @@ async function get(
     const response = await fetch(url, {
       redirect: "manual",
       signal: AbortSignal.timeout(timeoutMs),
-      headers: bypassSecret
-        ? { "x-vercel-protection-bypass": bypassSecret }
-        : {},
+      headers: bypassHeaders(url, bypassSecret),
     });
     return { status: response.status, body: await response.text() };
   } catch (error) {

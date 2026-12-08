@@ -6,13 +6,13 @@ Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm tak
 
 | Part | Choice | Version | Why |
 |---|---|---|---|
-| Çalışma ortamı | Node.js LTS | 26.14.0 | En uzun destek: aktif LTS 2027-10'a, güvenlik 2029-04'e kadar; 22'nin desteği 2027-04-30'da bitiyor |
+| Çalışma ortamı | Node.js LTS | 26.14.0 (yerel ve CI, `.nvmrc`); `engines` `>=26.13.1 <27` (Vercel 26.x, 2026-12-08'de 26.13.1; spec 0005, A-1) | En uzun destek: aktif LTS 2027-10'a, güvenlik 2029-04'e kadar; 22'nin desteği 2027-04-30'da bitiyor |
 | Paket yöneticisi | npm (Node ile gelir), `.npmrc` içinde `save-exact=true`, `package-lock.json` | Node 26 ile gelen | Ek kurulum yok; sürümler tam sabit |
 | Dil | TypeScript, strict | 5.9.3 | Next.js 16.5.1 şablonu `^5` istiyor; 7.0.2'nin Next 16.5 ile uyumu doğrulanmadı (spec 0001); Prisma en az 5.4 istiyor |
 | Framework | Next.js (App Router) + React | 16.5.1 / 19.3.1 | Ziyaretçi sayfaları, panel ve sunucu tek projede |
 | Arayüz | Tailwind CSS | 4.3.5 | Figma değişkenleri CSS değişkenlerine birebir aktarılır |
 | Veritabanı | PostgreSQL | 18.7 (yerelde Docker `postgres:18.7`; canlıda Neon, PostgreSQL 18) | Olgun sürüm, `uuidv7()` yerleşik; 19.0 henüz ilk ara sürüm |
-| Veri erişimi | Prisma (`prisma-client` üreteci) + `@prisma/adapter-pg` + `pg` | 7.10.1 / 7.10.1 / 8.23.1 | Şema tek dosyada, migration'lar otomatik; npm'deki "latest" etiketi 8.0 RC'yi gösteriyor, kullanılmıyor. Prisma 7: bağlantı `prisma.config.ts`'te (`.env.local` `dotenv` ile yüklenir), sürücü bağdaştırıcısı zorunlu, istemci `src/modules/db/generated/`'a üretilir (git dışı, `postinstall`). `effect` alt bağımlılığı 3.22.6'ya override edildi ([B-23](../specs/backlog.md)) |
+| Veri erişimi | Prisma (`prisma-client` üreteci) + `@prisma/adapter-pg` + `pg` | 7.10.1 / 7.10.1 / 8.23.1 | Şema tek dosyada, migration'lar otomatik; npm'deki "latest" etiketi 8.0 RC'yi gösteriyor, kullanılmıyor. Prisma 7: bağlantı `prisma.config.ts`'te (`.env.local` `dotenv` ile yüklenir), sürücü bağdaştırıcısı zorunlu, istemci `src/modules/db/generated/`'a üretilir (git dışı, `postinstall`). `effect` alt bağımlılığı 3.22.6'ya override edildi ([B-23](../specs/backlog.md)). Canlıda uygulama Neon'un havuzlu adresine (`DATABASE_URL`) aynı `@prisma/adapter-pg` ile bağlanır; ardışık 50 istekte hata yok (spec 0005, A-7). Prisma CLI (migration) yalnız gerçek Vercel derlemesinde (`VERCEL` süreç ortamında, `.env.local`'den değil) `DATABASE_URL_UNPOOLED`'ı kullanır; yerelde ve CI'da her zaman `DATABASE_URL` (`prisma/database-url.ts`, review M-1 ve L-2) |
 | Doğrulama | zod | 4.6.7 | Her sınırda girdi şeması |
 | Şifre özeti | argon2 (argon2id) | 0.45.2 | [0003](decisions/0003-kimlik-ve-oturum.md) |
 | İki adımlı doğrulama | otplib (TOTP) | 13.6.0 | [0003](decisions/0003-kimlik-ve-oturum.md) |
@@ -73,18 +73,27 @@ Kararın gerekçesi: [0004](decisions/0004-barindirma.md).
 
 **Ortamlar**
 - Geliştirme: geliştiricinin makinesi; PostgreSQL Docker'da, dosya deposu yerel disk, e-postalar konsola yazılır.
-- Ön izleme: her pull request için bir Vercel Preview ortamı; ayrı bir Neon dalı (branch) kullanır, canlı veriye dokunmaz.
-- Canlı: Vercel (bölge Frankfurt `fra1`) + Neon (Frankfurt) + Cloudflare R2 + Resend.
+- Ön izleme: her pull request için bir Vercel Preview ortamı; canlıdan kopyalanan ayrı bir Neon dalı (`preview/<git dalı>`) kullanır, canlı veriye dokunmaz. Ön izleme adresleri Vercel girişi ister (Deployment Protection açık kalır: ön izleme dalı canlının kopyasıdır, ileride gerçek taslakları da taşır — SA-2).
+- Canlı: Vercel Hobby (proje `rootandadminv1`, bölge Frankfurt `fra1`, `vercel.json`) + Neon Free (proje `rootandadmin`, `aws-eu-central-1`, PostgreSQL 18, canlı dal `production`) + Cloudflare R2 + Resend (R2 ve Resend P-5/P-9'da). Adres: https://rootandadminv1.vercel.app (alan adı P-9).
 
 **Gizli anahtarlar**
 - Yerelde `.env.local` (git'e girmez); değersiz `.env.example` depoda.
-- Vercel'de ortam başına (Production, Preview) ortam değişkenleri.
-- GitHub Actions'ta yedek işi için repository secrets.
+- Vercel'de ortam başına ortam değişkenleri. `DATABASE_URL` (havuzlu) ve `DATABASE_URL_UNPOOLED` (havuzsuz) Neon entegrasyonunca yazılır: Production ve Development'a kalıcı, ön izlemeye her dağıtımda kendi dalının adresi. Elle değişken girilmez.
+- Ön izleme denetimi için Vercel "Protection Bypass for Automation" anahtarı; yalnız geliştiricinin terminalinde `VERCEL_AUTOMATION_BYPASS_SECRET` olarak kullanılır, depoya ve CI'a girmez.
+- GitHub Actions'ta yedek işi için repository secrets (P-9). CI (`.github/workflows/ci.yml`) hiçbir secret kullanmaz; testlerin veritabanı makinede açılıp silinir.
 - Depo herkese açık olduğu için hiçbir anahtar, örnek veri ya da günlük çıktısı depoya girmez ([security.md](security.md)).
 
 **Yayına alma ve geri dönüş**
+- Her pull request'te ve `main`'e birleştirmede GitHub Actions `npm ci` + `npm run verify` çalıştırır (iş `verify`, 20 dk sınır, aynı PR'ın eski çalışması iptal). `main` korunur: doğrudan push yok, `verify` zorunlu denetim, kural yöneticileri de bağlar; birleşen dal otomatik silinir (Neon ön izleme dalı da silinir; Free planda proje başına 10 dal).
 - `main` dalına birleştirme Vercel'de canlıya alır; geri dönüş Vercel "Instant Rollback" ile bir önceki dağıtıma geçmektir.
-- Migration'lar `prisma migrate deploy` ile canlı derlemede uygulanır ve yalnız ekleme yönündedir (önce ekle, kodu taşı, sonra kaldır). Böylece uygulamayı geri almak veritabanını geri almayı gerektirmez; bozucu bir migration gerekirse kendi spec'inde geri dönüş adımıyla planlanır.
+- Vercel `npm run vercel-build` (`prisma migrate deploy && next build`) çalıştırır; yerel `build` migration uygulamaz. Migration'lar `prisma migrate deploy` ile canlı ve ön izleme derlemesinde uygulanır; uygulanamazsa derleme başarısız olur ve önceki dağıtım yayında kalır (spec 0005, AC-7) ve yalnız ekleme yönündedir (önce ekle, kodu taşı, sonra kaldır). Böylece uygulamayı geri almak veritabanını geri almayı gerektirmez; bozucu bir migration gerekirse kendi spec'inde geri dönüş adımıyla planlanır.
+
+**Canlı ortamı sıfırdan kurmak** (spec 0005; G = geliştirici, A = ajan)
+1. G — Neon'da proje (Frankfurt, PostgreSQL 18); Vercel'de depoyu içe aktar (Hobby, ayarlar varsayılan, Build Command boş).
+2. G — Neon konsolu → Integrations → Vercel → "Link Existing Neon Account": yalnız bu Vercel projesi, canlı dal `production`, "Automatically delete obsolete Neon branches" açık. Sonra ön izlemeleri yeniden dağıt (bağlantıdan önceki dağıtım "Connection url is empty" ile durur).
+3. G — Örnek veri bir kez, kendi PowerShell'inde: `$env:DATABASE_URL = Read-Host "…"`, `npm run db:seed`, `Remove-Item Env:DATABASE_URL` (adres komut geçmişine ve sohbete girmez). Şemayı `vercel-build` uygular.
+4. G (ya da onayıyla A, `gh api`) — `main` koruması ve "Automatically delete head branches".
+5. A — `npm run smoke -- <canlı adres>`; ön izlemede G aynı komutu otomasyon anahtarıyla çalıştırır.
 
 **Günlük ve izleme**
 - Sunucu günlükleri JSON satırları olarak standart çıktıya yazılır ve Vercel'in çalışma zamanı günlüklerinde görünür. Şifre, jeton, kod ve oturum çerezi hiçbir zaman günlüğe yazılmaz.

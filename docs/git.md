@@ -32,4 +32,4 @@ green; if it needs another file or a new test, it was not a small change.
 ## Pull requests
 
 - The verification command is green in CI, or in a full local run where there is no CI; the description names the spec and plan; gate records are copied from the files.
-- `main` korunan daldır: yalnız pull request ile ve CI yeşilken birleştirilir (depo herkese açık; [0004](decisions/0004-barindirma.md)). CI, P-1'de eklenir ([B-14](../specs/backlog.md)); o zamana kadar tam yerel çalıştırma geçerlidir.
+- `main` korunan daldır: yalnız pull request ile ve CI yeşilken birleştirilir (depo herkese açık; [0004](decisions/0004-barindirma.md)). Koruma 2026-12-08'den beri açık (spec 0005): doğrudan push yok, zorunlu denetim CI işi `verify`, kural yöneticileri de bağlar, onay sayısı 0 ve "dal güncel olmalı" (`strict`) kapalı — tek kişiyken gereksiz bekleme yaratıyor; eski `main` üzerinde yeşil olan bir PR'ın güncel `main`'le sorunu `main`'deki push CI'ında görülür (ekip arkadaşı katılınca ikisi de gözden geçirilir, [B-19](../specs/backlog.md)); birleşen dal otomatik silinir.

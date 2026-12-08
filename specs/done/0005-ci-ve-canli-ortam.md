@@ -1,6 +1,6 @@
 # Spec 0005 — CI ve canlı ortam
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0005-plan.md
 Sensitive area: none
@@ -51,21 +51,21 @@ none — no user interface (geliştirici araçları ve barındırma; ziyaretçi 
 
 ## Acceptance criteria
 
-- [ ] AC-1 — `main`'e açılan bir pull request'te ve `main`'e birleştirmede GitHub Actions `npm ci` ardından `npm run verify`'ın tamamını çalıştırır; bu spec'in pull request'inde iş yeşildir. İşin 20 dakikalık süre sınırı vardır; aynı pull request'e yeni bir push gelince o dalın süren eski çalışması iptal edilir (`main`'deki çalışmalar iptal edilmez).
-- [ ] AC-2 — Doğrulamayı bilerek kırmızıya çeviren bir commit (geçici bir dalda, sonra silinir) CI işini kırmızıya çevirir ve pull request'te kırmızı görünür.
-- [ ] AC-3 — `main` korunur: CI işi zorunlu denetimdir; kırmızı ya da bekleyen bir pull request birleştirilemez ve `main`'e doğrudan push reddedilir. Kanıt: dal koruması ayarının `gh api` çıktısı (A-8).
-- [ ] AC-4 — CI iş tanımı hiçbir secret'a başvurmaz; CI günlüğünde bağlantı adresi ya da şifre yoktur (testlerin geçici veritabanı adresi hariç, o da makinede yaşar ve iş bitince silinir).
-- [ ] AC-5 — `main`'e birleştirmeden sonra canlı adreste `/blog/ornek-yayinda-yazi` 200 ve yazının başlığıyla açılır; `/blog/ornek-taslak-yazi` ve `/blog/ornek-zamanlanmis-yazi` 404 verir ve sayfada başlıkları geçmez. Kanıt: AC-8'deki denetim komutunun canlı adresle çıktısı.
-- [ ] AC-6 — Bir pull request'in ön izleme adresinde örnek yazı görünür; ön izleme ortamının veritabanı canlıdakinden ayrı bir Neon dalıdır (Vercel ortam değişkenlerinin adları ve Neon dal listesi, A-8 biçiminde) ve AC-8 komutu ön izleme adresinde yeşildir.
-- [ ] AC-7 — Canlı ve ön izleme derlemesi yayına almadan önce `prisma migrate deploy` çalıştırır; migration başarısız olursa derleme başarısız olur ve önceki dağıtım yayında kalır.
-- [ ] AC-8 — Adresi argüman olarak alan tek bir denetim komutu (`npm run smoke -- <adres>`) AC-5'teki üç adresi denetler ve yayımlanmış örnek yazıya ardışık 50 istek atar; hepsi beklendiği gibiyse 0, herhangi biri 5xx, bağlantı hatası ya da beklenmeyen durum kodu verirse sıfır olmayan kodla ve hangi istek olduğunu söyleyen Türkçe bir mesajla çıkar. Komut canlı ve ön izleme adresinde yeşildir; doğrulama komutunun parçası değildir (internete çıkar). Komutun kendisi yerel bir sunucuya karşı otomatik testle korunur.
-- [ ] AC-9 — `DATABASE_URL` olmadan `e2e/blog.spec.ts` çalıştırılırsa test, `npm run test:e2e` ile çalıştırılması gerektiğini söyleyen Türkçe bir hatayla durur; `npm run test:e2e` yolu değişmez ve yeşildir.
-- [ ] AC-10 — Belgeler güncel: architecture.md (Operations: gerçek kurulum, Node sürümü, bağlantı havuzu sonucu, veri erişimi satırı), testing.md (CI durumu), git.md (`main` koruması artık gerçek); canlı ortamı sıfırdan kurma adımları kimin yaptığıyla birlikte architecture.md Operations altında; `.env.example` yalnız değersiz yer tutucular içerir.
+- [x] AC-1 — `main`'e açılan bir pull request'te ve `main`'e birleştirmede GitHub Actions `npm ci` ardından `npm run verify`'ın tamamını çalıştırır; bu spec'in pull request'inde iş yeşildir. İşin 20 dakikalık süre sınırı vardır; aynı pull request'e yeni bir push gelince o dalın süren eski çalışması iptal edilir (`main`'deki çalışmalar iptal edilmez).
+- [x] AC-2 — Doğrulamayı bilerek kırmızıya çeviren bir commit (geçici bir dalda, sonra silinir) CI işini kırmızıya çevirir ve pull request'te kırmızı görünür.
+- [x] AC-3 — `main` korunur: CI işi zorunlu denetimdir; kırmızı ya da bekleyen bir pull request birleştirilemez ve `main`'e doğrudan push reddedilir. Kanıt: dal koruması ayarının `gh api` çıktısı (A-8).
+- [x] AC-4 — CI iş tanımı hiçbir secret'a başvurmaz; CI günlüğünde bağlantı adresi ya da şifre yoktur (testlerin geçici veritabanı adresi hariç, o da makinede yaşar ve iş bitince silinir).
+- [x] AC-5 — `main`'e birleştirmeden sonra canlı adreste `/blog/ornek-yayinda-yazi` 200 ve yazının başlığıyla açılır; `/blog/ornek-taslak-yazi` ve `/blog/ornek-zamanlanmis-yazi` 404 verir ve sayfada başlıkları geçmez. Kanıt: AC-8'deki denetim komutunun canlı adresle çıktısı.
+- [x] AC-6 — Bir pull request'in ön izleme adresinde örnek yazı görünür; ön izleme ortamının veritabanı canlıdakinden ayrı bir Neon dalıdır (Vercel ortam değişkenlerinin adları ve Neon dal listesi, A-8 biçiminde) ve AC-8 komutu ön izleme adresinde yeşildir.
+- [x] AC-7 — Canlı ve ön izleme derlemesi yayına almadan önce `prisma migrate deploy` çalıştırır; migration başarısız olursa derleme başarısız olur ve önceki dağıtım yayında kalır.
+- [x] AC-8 — Adresi argüman olarak alan tek bir denetim komutu (`npm run smoke -- <adres>`) AC-5'teki üç adresi denetler ve yayımlanmış örnek yazıya ardışık 50 istek atar; hepsi beklendiği gibiyse 0, herhangi biri 5xx, bağlantı hatası ya da beklenmeyen durum kodu verirse sıfır olmayan kodla ve hangi istek olduğunu söyleyen Türkçe bir mesajla çıkar. Komut canlı ve ön izleme adresinde yeşildir; doğrulama komutunun parçası değildir (internete çıkar). Komutun kendisi yerel bir sunucuya karşı otomatik testle korunur.
+- [x] AC-9 — `DATABASE_URL` olmadan `e2e/blog.spec.ts` çalıştırılırsa test, `npm run test:e2e` ile çalıştırılması gerektiğini söyleyen Türkçe bir hatayla durur; `npm run test:e2e` yolu değişmez ve yeşildir.
+- [x] AC-10 — Belgeler güncel: architecture.md (Operations: gerçek kurulum, Node sürümü, bağlantı havuzu sonucu, veri erişimi satırı), testing.md (CI durumu), git.md (`main` koruması artık gerçek); canlı ortamı sıfırdan kurma adımları kimin yaptığıyla birlikte architecture.md Operations altında; `.env.example` yalnız değersiz yer tutucular içerir.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`

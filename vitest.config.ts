@@ -10,6 +10,7 @@ export default defineConfig({
             "src/**/*.test.ts",
             "test/architecture/**/*.test.ts",
             "test/smoke/**/*.test.ts",
+            "test/config/**/*.test.ts",
           ],
           exclude: ["src/**/*.int.test.ts"],
           // testing.md (Determinism): testler makinenin saat diliminden bağımsız.
