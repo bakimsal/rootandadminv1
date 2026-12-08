@@ -1,0 +1,1 @@
+export { seedExamplePosts } from "./seed";
