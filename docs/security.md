@@ -21,6 +21,7 @@ Kararın gerekçesi: [0003](decisions/0003-kimlik-ve-oturum.md). Bu bölümün t
 ## Input and output
 
 - Her sınırda (Server Action, rota işleyicisi, URL parametresi, yüklenen dosya) girdi zod şemasıyla doğrulanır; şemadan geçmeyen girdi işlenmez.
+  - Geçici istisna (spec 0003): zod henüz bağımlılık değil; `/blog/[slug]`'daki slug, INV-3 biçimine birebir uyan bir düzenli ifade ve 200 karakter sınırıyla veritabanına gitmeden doğrulanıyor (`src/modules/content/visibility.ts`). zod P-3'te eklenince bu doğrulama şemaya taşınır.
 - Çıktı React'in otomatik kaçışıyla basılır. Editör içeriği yapılandırılmış JSON olarak saklanır ve yalnız izin verilen düğüm türlerini tanıyan bir dönüştürücüyle gösterilir; kullanıcıdan gelen ham HTML `dangerouslySetInnerHTML` ile basılmaz.
 - CSRF: Server Action'lar Next.js'in kaynak (Origin) denetimine dayanır; rota işleyicileri durum değiştiren isteklerde `Origin` başlığını kendileri denetler.
 - Başlıklar: Content-Security-Policy, Strict-Transport-Security, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`; panelde `frame-ancestors 'none'`.
