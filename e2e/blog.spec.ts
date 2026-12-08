@@ -7,6 +7,7 @@ async function notFoundView(page: Page, path: string) {
     status: response?.status(),
     title: await page.title(),
     h1: await page.locator("h1").allTextContents(),
+    text: await page.locator("body").innerText(),
     html: await page.content(),
   };
 }
@@ -39,6 +40,7 @@ test.describe("blog yazısı sayfası (spec 0003)", () => {
       expect(hidden.status).toBe(404);
       expect(hidden.title).toBe(missing.title);
       expect(hidden.h1).toEqual(missing.h1);
+      expect(hidden.text).toBe(missing.text);
       expect(hidden.html).not.toContain(secretTitle);
     });
   }
@@ -49,6 +51,8 @@ test.describe("blog yazısı sayfası (spec 0003)", () => {
 
     expect(invalid.status).toBe(404);
     expect(invalid.title).toBe(missing.title);
+    expect(invalid.h1).toEqual(missing.h1);
+    expect(invalid.text).toBe(missing.text);
   });
 
   // Önbellek eklenirse (ör. revalidate, generateStaticParams) bu test kırmızı olur (AC-7, Known traps 2).
