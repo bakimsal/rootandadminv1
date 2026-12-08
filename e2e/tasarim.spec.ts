@@ -32,56 +32,70 @@ test.describe("tasarım temelleri (spec 0006)", () => {
     expect(body.fontWeight).toBe("400");
   });
 
-  test("yazı tipleri siteden gelir, Türkçe harfler aynı yazı tipiyle çizilir (AC-3)", async ({
-    page,
-    baseURL,
-  }) => {
-    const requests: string[] = [];
-    page.on("request", (request) => requests.push(request.url()));
+  // Review L-3: blog sayfası ve bileşen sayfası; Inter ve JetBrains Mono.
+  for (const path of ["/blog/e2e-yayinda", BILESENLER]) {
+    test(`yazı tipleri siteden gelir, Türkçe harfler aynı yazı tipiyle çizilir: ${path} (AC-3)`, async ({
+      page,
+      baseURL,
+    }) => {
+      const requests: string[] = [];
+      page.on("request", (request) => requests.push(request.url()));
 
-    await page.goto("/blog/e2e-yayinda");
-    await page.evaluate(() => document.fonts.ready);
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
 
-    const hosts = requests.map((url) => new URL(url).hostname);
-    for (const host of GOOGLE_FONT_HOSTS) expect(hosts).not.toContain(host);
+      const hosts = requests.map((url) => new URL(url).hostname);
+      for (const host of GOOGLE_FONT_HOSTS) expect(hosts).not.toContain(host);
 
-    const fontFiles = requests.filter((url) => url.endsWith(".woff2"));
-    expect(fontFiles.length).toBeGreaterThan(0);
-    for (const url of fontFiles) {
-      expect(new URL(url).origin).toBe(new URL(baseURL!).origin);
-    }
+      const fontFiles = requests.filter((url) => url.endsWith(".woff2"));
+      expect(fontFiles.length).toBeGreaterThan(0);
+      for (const url of fontFiles) {
+        expect(new URL(url).origin).toBe(new URL(baseURL!).origin);
+      }
 
-    // Sayfadaki "ı" ve "ş" (latin-ext) Inter'in yüklenmiş bir yüzüyle karşılanıyor.
-    const covered = await page.evaluate(() => {
-      const inRange = (range: string, code: number) =>
-        range.split(",").some((part) => {
-          const [from, to] = part
-            .trim()
-            .replace(/^U\+/i, "")
-            .split("-")
-            .map((h) => parseInt(h, 16));
-          return code >= from && code <= (to ?? from);
+      // ı, ş, ğ, İ (latin-ext) her iki yazı tipinin tanımlı bir yüzüyle karşılanıyor.
+      const covered = await page.evaluate(() => {
+        const inRange = (range: string, code: number) =>
+          range.split(",").some((part) => {
+            const [from, to] = part
+              .trim()
+              .replace(/^U\+/i, "")
+              .split("-")
+              .map((h) => parseInt(h, 16));
+            return code >= from && code <= (to ?? from);
+          });
+        const root = getComputedStyle(document.documentElement);
+        return ["--font-inter", "--font-jetbrains-mono"].map((variable) => {
+          const family = root
+            .getPropertyValue(variable)
+            .split(",")[0]
+            .replaceAll(/["']/g, "")
+            .trim();
+          return {
+            variable,
+            family,
+            codes: [0x131, 0x15f, 0x11f, 0x130].map((code) =>
+              [...document.fonts].some(
+                (face) =>
+                  face.family.replaceAll(/["']/g, "") === family &&
+                  inRange(face.unicodeRange, code),
+              ),
+            ),
+          };
         });
-      const family = getComputedStyle(document.body)
-        .fontFamily.split(",")[0]
-        .replaceAll(/["']/g, "")
-        .trim();
-      return [0x131, 0x15f, 0x11f, 0x130].map((code) =>
-        [...document.fonts].some(
-          (face) =>
-            face.family.replaceAll(/["']/g, "") === family &&
-            inRange(face.unicodeRange, code),
-        ),
-      );
-    });
-    expect(covered).toEqual([true, true, true, true]);
+      });
+      for (const { variable, family, codes } of covered) {
+        expect(family, variable).not.toBe("");
+        expect(codes, variable).toEqual([true, true, true, true]);
+      }
 
-    const loaded = await page.evaluate(
-      () =>
-        [...document.fonts].filter((face) => face.status === "loaded").length,
-    );
-    expect(loaded).toBeGreaterThan(0);
-  });
+      const loaded = await page.evaluate(
+        () =>
+          [...document.fonts].filter((face) => face.status === "loaded").length,
+      );
+      expect(loaded).toBeGreaterThan(0);
+    });
+  }
 
   test("bileşen sayfası açıkken temelleri gösterir (AC-4)", async ({
     page,
@@ -140,6 +154,7 @@ test.describe("tasarım temelleri (spec 0006)", () => {
     const closed = await view(BILESENLER);
     // Sayfa içinden notFound() ile verilen bir 404 (veritabanına gitmeden; A-2).
     const missing = await view("/blog/GECERSIZ");
+    expect(missing.status).toBe(404); // review I-2
 
     expect(closed.status).toBe(404);
     expect(closed.title).toBe(missing.title);
