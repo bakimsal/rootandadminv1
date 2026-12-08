@@ -1,1 +1,9 @@
 @import "tailwindcss";
+@import "./theme.css";
+
+/* Temel görünüm (spec 0006, R-2): Figma'nın ana arka planı, birincil metin, Inter ve Body stili. */
+@layer base {
+  body {
+    @apply bg-bg-base text-text-primary font-sans text-body;
+  }
+}
