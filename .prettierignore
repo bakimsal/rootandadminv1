@@ -1,7 +1,7 @@
 # Belgeler Prettier ile biçimlendirilmez (plan 0001, Risks)
 docs/
 specs/
-*.md
+/*.md
 
 # Üretilen dosyalar
 package-lock.json
