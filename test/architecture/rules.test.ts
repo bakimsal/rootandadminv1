@@ -69,6 +69,7 @@ describe("mimari kurallar (spec 0004)", () => {
       "FD-2: prisma/seed.ts",
       "FD-2: src/lib/yardimci.ts",
       "FD-2: src/modules/content/sorgu.ts",
+      "FD-2: test/yardimci.ts",
     ]);
   });
 
