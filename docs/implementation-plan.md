@@ -26,7 +26,7 @@ Yürüyen iskelet ([roadmap.md](roadmap.md#p-1--yürüyen-iskelet)). Başlamadan
 
 ## Risks and open questions
 
-- **Prisma 7 + Neon + Vercel bağlantı havuzu** — sunucusuz ortamda bağlantı sayısı taşabilir. Öneri: B-14'ün ilk adımı olarak Neon'un havuzlu bağlantı adresi ve Prisma'nın Neon/pg sürücü bağdaştırıcısıyla küçük bir deneme; başarı = ön izlemede ardışık 50 istekte bağlantı hatası olmaması. Sonuç B-14'ün planını ve architecture.md'deki veri erişimi satırını etkiler.
+- **Prisma 7 + Neon + Vercel bağlantı havuzu** — sunucusuz ortamda bağlantı sayısı taşabilir. Öneri: B-14'ün ilk adımı olarak Neon'un havuzlu bağlantı adresi ve Prisma'nın Neon/pg sürücü bağdaştırıcısıyla küçük bir deneme; başarı = ön izlemede ardışık 50 istekte bağlantı hatası olmaması. Sonuç B-14'ün planını ve architecture.md'deki veri erişimi satırını etkiler. — Kapandı (spec 0005, 2026-12-08): `@prisma/adapter-pg` + havuzlu adresle canlıda ve ön izlemede ardışık 50 istekte hata yok; bağdaştırıcı değişmedi.
 - **TypeScript 7 uyumu** — 7.0.2'nin Next 16.5.1 ile çalıştığı doğrulanmadı. Öneri: B-10'da Next'in kendi şablonunun getirdiği sürüme sabitlemek ve architecture.md'ye yazmak.
 - **Neon uykudan uyanma gecikmesi** — 5 dakika boşta kalan veritabanının ilk yanıtı yavaş olabilir. Öneri: ziyaretçi sayfalarında önbellek bunu örter; P-9'da ölçülür, hedef tutmazsa plan yükseltmesi değerlendirilir.
 - **Vercel Hobby ve herkese açık depo** — ortak çalışma ancak depo herkese açıkken mümkün; ticari kullanım başlarsa Pro gerekir ([B-17](../specs/backlog.md)).
