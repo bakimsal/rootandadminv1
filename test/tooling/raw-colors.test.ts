@@ -17,12 +17,16 @@ describe("ham renk denetimi (scripts/check-raw-colors.ts)", () => {
         { file: "src/renkler.ts", line: 1, value: "hsl(" },
         { file: "src/renkler.ts", line: 1, value: "oklch(" },
         { file: "src/renkler.ts", line: 1, value: "#abcd" },
+        // Review L-1: büyük harfli fonksiyon ve keyfi değerde adlandırılmış renk.
+        { file: "app/buyuk-harf.ts", line: 1, value: "RGB(" },
+        { file: "app/buyuk-harf.ts", line: 2, value: "-[red]" },
+        { file: "app/buyuk-harf.ts", line: 2, value: "-[color:White]" },
       ]),
     );
-    expect(found).toHaveLength(7);
+    expect(found).toHaveLength(10);
   });
 
-  it("tema dosyası, değişkenler, bağlantı çapaları ve HTML varlıkları serbest", () => {
+  it("tema dosyası, değişkenler, bağlantı çapaları, HTML varlıkları ve renk olmayan keyfi değerler serbest", () => {
     expect(findRawColors(["app"], join(fixtures, "izinli"))).toEqual([]);
   });
 
