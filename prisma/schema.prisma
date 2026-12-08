@@ -1,0 +1,40 @@
+// Veri modeli. Kurallar: docs/domain.md (BR, INV), docs/conventions.md (Data rules).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/modules/db/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PostType {
+  BLOG
+  NEWS
+
+  @@map("post_type")
+}
+
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+
+  @@map("post_status")
+}
+
+model Post {
+  id          String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  type        PostType
+  status      PostStatus @default(DRAFT)
+  title       String
+  slug        String
+  publishedAt DateTime?  @map("published_at") @db.Timestamptz(3)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // INV-3 (benzersizlik kısmı): slug kendi türü içinde benzersiz.
+  @@unique([type, slug])
+  @@map("posts")
+}

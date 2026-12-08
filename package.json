@@ -12,12 +12,15 @@
     "start": "next start",
     "db:up": "docker compose --env-file .env.local up -d --wait",
     "db:down": "docker compose --env-file .env.local down",
+    "db:migrate": "prisma migrate dev",
+    "db:generate": "prisma generate",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify:fast": "npm run typecheck && npm run lint && npm run format:check",
-    "verify": "npm run verify:fast && npm run build"
+    "verify": "npm run verify:fast && npm run build",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
