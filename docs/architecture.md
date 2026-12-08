@@ -20,6 +20,7 @@ Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm tak
 | Dosya deposu | Cloudflare R2 (S3 API, `@aws-sdk/client-s3`) | 3.1186.0 | Çıkış ücreti yok; yerelde ve testte disk |
 | E-posta | Resend | API | Şifre sıfırlama e-postaları |
 | Test | Vitest / Testcontainers (`@testcontainers/postgresql`) / Playwright | 5.1.2 / 12.2.2 / 1.65.2 | [testing.md](testing.md); entegrasyon testleri geçici PostgreSQL'i kendisi başlatıp kaldırır |
+| Sunucu sınırı | `server-only` | 0.0.1 | Sunucu modüllerinin istemciye girmesini derlemede engeller; security.md bakım kuralına onaylı istisna (son sürüm 2022, paket bilerek tek satır; spec 0003) |
 | Yerel veritabanı | Docker Compose (`docker-compose.yml`), değerler `.env.local`'dan | — | `npm run db:up` / `db:down` / `db:migrate` / `db:seed` |
 | Denetim | ESLint + `eslint-config-next` + `eslint-config-prettier`, Prettier, dependency-cruiser | ESLint 10.16.0, eslint-config-next 16.5.1, eslint-config-prettier 10.1.9, Prettier 3.10.2; dependency-cruiser B-13'te sabitlenir | Kurallar araçla denetlenir |
 
@@ -31,6 +32,7 @@ Listede sürümü verilenler 2026-12-08 tarihli güncel sürümlerdir; kurulumda
 - Çalışan Docker — `docker info` (2026-12-08: kurulu ama çalışmıyor; geliştirme sırasında Docker Desktop açık tutulacak)
 - Docker Compose — `docker compose version` (2026-12-08: v5.5.1 var)
 - Git — `git --version` (2026-12-08: 2.53.0 var)
+- Playwright için Chromium — `npx playwright install chromium` ile kurulur; kontrol: `node -e "import('@playwright/test').then(m=>process.exit(require('fs').existsSync(m.chromium.executablePath())?0:1))"` (2026-12-08: kuruldu, spec 0003)
 
 ## Overview
 
@@ -54,6 +56,7 @@ rootandadmin tek bir Next.js uygulamasıdır: ziyaretçi sayfaları (`app/(site)
 - Bir modül başka bir modülün verisine o modülün `index.ts` fonksiyonlarıyla erişir (örn. `content`, kategori adını `taxonomy`'den alır); başka modülün tablosuna doğrudan sorgu yazmaz.
 - Olay ya da kuyruk yok; ilk sürümde gerekmiyor ([Out of scope](#out-of-scope)).
 - `content` iki ayrı giriş sunar: ziyaretçiye açık, yalnız yayımlanmış içeriği döndüren fonksiyonlar (`content/public`) ve panel fonksiyonları. Ziyaretçi sayfaları yalnız ilkini kullanır (FD-1).
+- Görünürlük kuralının tek yeri `content/visibility.ts`'tir; `content/public.ts` onu uygulamanın Prisma istemcisi ve gerçek saatle çağırır ve `server-only` içe aktarır. `server-only` `react-server` koşulu dışında hata verdiği için testler ve `prisma/seed.ts` `public.ts`'i değil `visibility.ts`'i ve `db`'yi kullanır (B-24). `/blog/[slug]` önbelleksizdir (`force-dynamic`); önbellek P-8'de.
 
 ## Forbidden dependencies
 

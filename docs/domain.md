@@ -40,7 +40,7 @@
 
 - INV-1 — Yayında bir içeriğin yayın tarihi doludur ve şimdiden ileride değildir.
 - INV-2 — Zamanlanmış bir içeriğin yayın tarihi doludur ve zamanlandığı anda gelecektedir.
-- INV-3 — Slug yalnız küçük harf a–z, rakam ve tire içerir ve kendi türü içinde benzersizdir; Blog ve Haber adresleri ayrıdır (`/blog/…`, `/haberler/…`).
+- INV-3 — Slug yalnız küçük harf a–z, rakam ve tekli tireler içerir (başta ve sonda tire yok), en fazla 200 karakterdir ve kendi türü içinde benzersizdir; Blog ve Haber adresleri ayrıdır (`/blog/…`, `/haberler/…`).
 - INV-4 — Her içeriğin bir yazarı ve en fazla bir kategorisi vardır.
 - INV-5 — Yayımlanmamış (Taslak ya da yayın tarihi gelmemiş Zamanlanmış) içerik ziyaretçiye hiçbir yoldan ulaşmaz: sayfa, liste, site haritası, önbellek ve önizleme bağlantısı dahil.
 
