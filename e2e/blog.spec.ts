@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createPrismaClient, PostStatus, PostType } from "../src/modules/db";
 
 async function notFoundView(page: Page, path: string) {
   const response = await page.goto(path);
@@ -48,6 +49,44 @@ test.describe("blog yazısı sayfası (spec 0003)", () => {
 
     expect(invalid.status).toBe(404);
     expect(invalid.title).toBe(missing.title);
+  });
+
+  // Önbellek eklenirse (ör. revalidate, generateStaticParams) bu test kırmızı olur (AC-7, Known traps 2).
+  test("taslağa çekilen ve silinen yazı çalışan sunucuda hemen 404", async ({
+    page,
+  }) => {
+    const prisma = createPrismaClient(process.env.DATABASE_URL ?? "");
+    try {
+      const published = {
+        type: PostType.BLOG,
+        status: PostStatus.PUBLISHED,
+        publishedAt: new Date("2026-12-06T22:30:00Z"),
+      };
+      await prisma.post.createMany({
+        data: [
+          { ...published, slug: "e2e-geri-cekilecek", title: "Geri çekilecek" },
+          { ...published, slug: "e2e-silinecek", title: "Silinecek" },
+        ],
+      });
+
+      expect((await page.goto("/blog/e2e-geri-cekilecek"))?.status()).toBe(200);
+      expect((await page.goto("/blog/e2e-silinecek"))?.status()).toBe(200);
+
+      await prisma.post.update({
+        where: {
+          type_slug: { type: PostType.BLOG, slug: "e2e-geri-cekilecek" },
+        },
+        data: { status: PostStatus.DRAFT },
+      });
+      await prisma.post.delete({
+        where: { type_slug: { type: PostType.BLOG, slug: "e2e-silinecek" } },
+      });
+
+      expect((await page.goto("/blog/e2e-geri-cekilecek"))?.status()).toBe(404);
+      expect((await page.goto("/blog/e2e-silinecek"))?.status()).toBe(404);
+    } finally {
+      await prisma.$disconnect();
+    }
   });
 
   test("veritabanı yokken 500 ve ayrıntısız gövde", async ({ request }) => {
