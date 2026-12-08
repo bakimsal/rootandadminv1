@@ -20,7 +20,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify:fast": "npm run typecheck && npm run lint && npm run format:check && npm run arch && npm run test:unit",
-    "arch": "depcruise app src prisma test e2e --config .dependency-cruiser.cjs --output-type err-long",
+    "arch": "depcruise app src prisma test e2e --config .dependency-cruiser.cjs --output-type err-long && tsx scripts/check-client-files.ts",
     "test:unit": "vitest run --project unit",
     "test:int": "vitest run --project integration",
     "test:e2e": "tsx test/e2e/run.ts",
