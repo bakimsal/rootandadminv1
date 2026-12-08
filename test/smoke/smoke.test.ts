@@ -2,7 +2,7 @@
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import { checkSite } from "../../scripts/smoke";
+import { bypassHeaders, checkSite } from "../../scripts/smoke";
 
 type Reply = { status: number; body: string };
 type Handler = (path: string, count: number, req: IncomingMessage) => Reply;
@@ -99,7 +99,7 @@ describe("canlı ortam denetimi (scripts/smoke.ts)", () => {
     );
   });
 
-  it("koruma anahtarını yalnız verildiğinde başlık olarak gönderir", async () => {
+  it("koruma anahtarı http adresine verilse bile gönderilmez (L-1)", async () => {
     const seen: (string | undefined)[] = [];
     const base = await serve((path, count, req) => {
       seen.push(
@@ -109,12 +109,18 @@ describe("canlı ortam denetimi (scripts/smoke.ts)", () => {
     });
     await checkSite(base, { requests: 1 });
     await checkSite(base, { requests: 1, bypassSecret: "deneme-anahtari" });
-    expect(seen.slice(0, 4)).toEqual([
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-    ]);
-    expect(seen.slice(4)).toEqual(Array(4).fill("deneme-anahtari"));
+    expect(seen).toEqual(Array(8).fill(undefined));
+  });
+
+  it("koruma anahtarı başlığı yalnız https adresinde ve anahtar verildiğinde eklenir", () => {
+    expect(bypassHeaders("https://ornek.vercel.app/blog/x", "anahtar")).toEqual(
+      { "x-vercel-protection-bypass": "anahtar" },
+    );
+    expect(bypassHeaders("https://ornek.vercel.app/blog/x", undefined)).toEqual(
+      {},
+    );
+    expect(bypassHeaders("http://ornek.vercel.app/blog/x", "anahtar")).toEqual(
+      {},
+    );
   });
 });
