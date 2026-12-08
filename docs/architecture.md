@@ -8,7 +8,7 @@ Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm tak
 |---|---|---|---|
 | Çalışma ortamı | Node.js LTS | 26.14.0 | En uzun destek: aktif LTS 2027-10'a, güvenlik 2029-04'e kadar; 22'nin desteği 2027-04-30'da bitiyor |
 | Paket yöneticisi | npm (Node ile gelir), `.npmrc` içinde `save-exact=true`, `package-lock.json` | Node 26 ile gelen | Ek kurulum yok; sürümler tam sabit |
-| Dil | TypeScript, strict | P-1'de (B-10) Next.js 16.5.1 şablonunun getirdiği sürüme sabitlenir | 7.0.2'nin Next 16.5 ile uyumu doğrulanmadı; Prisma en az 5.4 istiyor |
+| Dil | TypeScript, strict | 5.9.3 | Next.js 16.5.1 şablonu `^5` istiyor; 7.0.2'nin Next 16.5 ile uyumu doğrulanmadı (spec 0001); Prisma en az 5.4 istiyor |
 | Framework | Next.js (App Router) + React | 16.5.1 / 19.3.1 | Ziyaretçi sayfaları, panel ve sunucu tek projede |
 | Arayüz | Tailwind CSS | 4.3.5 | Figma değişkenleri CSS değişkenlerine birebir aktarılır |
 | Veritabanı | PostgreSQL | 18.7 (yerelde Docker `postgres:18.7`; canlıda Neon, PostgreSQL 18) | Olgun sürüm, `uuidv7()` yerleşik; 19.0 henüz ilk ara sürüm |
@@ -20,7 +20,7 @@ Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm tak
 | Dosya deposu | Cloudflare R2 (S3 API, `@aws-sdk/client-s3`) | 3.1186.0 | Çıkış ücreti yok; yerelde ve testte disk |
 | E-posta | Resend | API | Şifre sıfırlama e-postaları |
 | Test | Vitest / Playwright | 5.1.2 / 1.65.2 | [testing.md](testing.md) |
-| Denetim | ESLint, Prettier, dependency-cruiser | ESLint 10.16.0; diğerleri B-10/B-13'te sabitlenir | Kurallar araçla denetlenir |
+| Denetim | ESLint + `eslint-config-next` + `eslint-config-prettier`, Prettier, dependency-cruiser | ESLint 10.16.0, eslint-config-next 16.5.1, eslint-config-prettier 10.1.9, Prettier 3.10.2; dependency-cruiser B-13'te sabitlenir | Kurallar araçla denetlenir |
 
 Listede sürümü verilenler 2026-12-08 tarihli güncel sürümlerdir; kurulumda bu sürümlere sabitlenir. Yeni bir paket [security.md](security.md) (Dependencies) kuralıyla eklenir.
 
