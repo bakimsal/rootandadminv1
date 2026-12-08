@@ -130,6 +130,41 @@ test.describe("tasarım temelleri (spec 0006)", () => {
       );
     }
 
+    // Her stilin örneği Figma'daki aile, boyut, satır yüksekliği, kalınlık ve harf aralığıyla çiziliyor
+    // (doğrulama notu: AC-1'de stil başına aile denetlenmiyordu).
+    const families: Record<string, string> = {
+      Inter: "--font-inter",
+      "JetBrains Mono": "--font-jetbrains-mono",
+    };
+    for (const [name, style] of Object.entries(tokens.typography)) {
+      const sample = page.locator(`[data-yazi-stili="${name}"] [data-ornek]`);
+      const computed = await sample.evaluate((el, variable) => {
+        const s = getComputedStyle(el);
+        const expectedFamily = getComputedStyle(document.documentElement)
+          .getPropertyValue(variable)
+          .split(",")[0]
+          .replaceAll(/["']/g, "")
+          .trim();
+        return {
+          first: s.fontFamily.split(",")[0].replaceAll(/["']/g, "").trim(),
+          expectedFamily,
+          size: s.fontSize,
+          lineHeight: s.lineHeight,
+          weight: s.fontWeight,
+          letterSpacing: s.letterSpacing,
+        };
+      }, families[style.family]);
+      expect(computed.first, name).toBe(computed.expectedFamily);
+      expect(computed.size, name).toBe(`${style.size}px`);
+      expect(computed.lineHeight, name).toBe(`${style.lineHeight}px`);
+      expect(computed.weight, name).toBe(String(style.weight));
+      expect(computed.letterSpacing, name).toBe(
+        style.letterSpacingPercent
+          ? `${(style.size * style.letterSpacingPercent) / 100}px`
+          : "normal",
+      );
+    }
+
     await expect(page.locator("[data-bosluk]")).toHaveCount(
       tokens.spacing.length,
     );

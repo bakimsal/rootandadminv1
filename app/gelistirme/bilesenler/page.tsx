@@ -107,7 +107,9 @@ export default function BilesenlerPage() {
                     : ""}
                 </span>
               </span>
-              <span className={STYLE_CLASS[name]}>{ORNEK}</span>
+              <span data-ornek className={STYLE_CLASS[name]}>
+                {ORNEK}
+              </span>
             </li>
           ))}
         </ul>
