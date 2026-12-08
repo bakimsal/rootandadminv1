@@ -1,0 +1,78 @@
+/*
+ * Tasarım değerlerinin tek tanım yeri (spec 0006). Kaynak: Figma "Design System" sayfası,
+ * dışa aktarımı design/figma-tokens.json; test/config/tokens.test.ts ikisinin aynı olduğunu denetler.
+ * Ham renk değeri yalnız bu dosyada yazılır (scripts/check-raw-colors.ts).
+ * Adlar Figma'dan türetilir: bg/base → --color-bg-base → bg-bg-base / text-text-primary sınıfları.
+ */
+@theme {
+  /* Tailwind'in varsayılan renkleri, yazı boyutları ve köşeleri kapalı: yalnız Figma'dakiler üretilir. */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+
+  --color-bg-base: #0a0e14;
+  --color-bg-surface: #121821;
+  --color-bg-elevated: #1a2230;
+  --color-text-primary: #e5e7eb;
+  --color-text-secondary: #9ca3af;
+  --color-text-muted: #6b7280;
+  --color-text-on-accent: #0a0e14;
+  --color-accent-primary: #22d3ee;
+  --color-accent-hover: #67e8f9;
+  --color-accent-muted: #22d3ee1f;
+  --color-accent-secondary: #818cf8;
+  --color-border-default: #1f2937;
+  --color-border-strong: #2d3748;
+  --color-status-success: #22c55e;
+  --color-status-warning: #f59e0b;
+  --color-status-danger: #ef4444;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --text-display: 56px;
+  --text-display--line-height: 64px;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: 0em;
+  --text-h1: 40px;
+  --text-h1--line-height: 48px;
+  --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: 0em;
+  --text-h2: 32px;
+  --text-h2--line-height: 40px;
+  --text-h2--font-weight: 700;
+  --text-h2--letter-spacing: 0em;
+  --text-h3: 24px;
+  --text-h3--line-height: 32px;
+  --text-h3--font-weight: 600;
+  --text-h3--letter-spacing: 0em;
+  --text-h4: 20px;
+  --text-h4--line-height: 28px;
+  --text-h4--font-weight: 600;
+  --text-h4--letter-spacing: 0em;
+  --text-body-large: 18px;
+  --text-body-large--line-height: 30px;
+  --text-body-large--font-weight: 400;
+  --text-body-large--letter-spacing: 0em;
+  --text-body: 16px;
+  --text-body--line-height: 26px;
+  --text-body--font-weight: 400;
+  --text-body--letter-spacing: 0em;
+  --text-small: 14px;
+  --text-small--line-height: 22px;
+  --text-small--font-weight: 400;
+  --text-small--letter-spacing: 0em;
+  /* Caption JetBrains Mono ile kullanılır (font-mono); Figma örneği büyük harf (uppercase). */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 500;
+  --text-caption--letter-spacing: 0.08em;
+
+  /* Figma boşluk ölçeği 4, 8, 12, 16, 24, 32, 48, 64, 96 px = 1, 2, 3, 4, 6, 8, 12, 16, 24 kat. */
+  --spacing: 4px;
+
+  --radius-small: 6px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-full: 999px;
+}
