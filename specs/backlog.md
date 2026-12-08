@@ -19,7 +19,7 @@ decisions. Nothing lands here without a person's decision. Phase scope and exit 
 
 ## Work packages
 
-- **B-10** — Next.js iskeleti ve araçlar (TypeScript, ESLint, Prettier, Tailwind, Node 26, verify betikleri) — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
+- **B-10** — Next.js iskeleti ve araçlar (TypeScript, ESLint, Prettier, Tailwind, Node 26, verify betikleri) — Phase: P-1 — Kind: work package — Status: active — Spec: [0001](active/0001-nextjs-iskeleti.md) — Source: project-start 2026-12-08
 - **B-11** — Docker'da PostgreSQL 18.7, Prisma 7.10.1, en küçük Post modeli ve örnek veri — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
 - **B-12** — `content/public` girişi ve `/blog/[slug]` dikey dilimi — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
 - **B-13** — dependency-cruiser ile FD-1…FD-4 denetimi — Phase: P-1 — Kind: work package — Status: planned — Source: project-start 2026-12-08
