@@ -65,7 +65,7 @@ Dependency-cruiser kurallarıyla `npm run verify` içinde denetlenir ([testing.m
 - FD-1 — `app/(site)` altındaki hiçbir dosya `content` modülünün `content/public` dışındaki girişlerini, ne de başka bir modülün yazan fonksiyonlarını içe aktarmaz (INV-5).
 - FD-2 — Prisma istemcisi (`@prisma/client` ve oluşturulan istemci) yalnız `src/modules/*/` altından içe aktarılır; `app/` ve `src/components/` veritabanına doğrudan erişmez.
 - FD-3 — Bir modül başka bir modülün `index.ts` dışındaki dosyalarını içe aktarmaz.
-- FD-4 — `"use client"` ile işaretli dosyalar `src/modules/` altından hiçbir şey içe aktarmaz; sunucu modülleri ayrıca `server-only` paketini içe aktarır.
+- FD-4 — `"use client"` ile işaretli dosyalar `src/modules/` altından hiçbir şey içe aktarmaz. Uygulamanın kullandığı sunucu girişleri (bugün `src/modules/content/public.ts`) ayrıca `server-only` içe aktarır; testlerin ve araçların (`prisma/seed.ts`) da kullandığı iç dosyalar (`visibility.ts`, `seed.ts`, `db/index.ts`) aktarmaz, çünkü `server-only` `react-server` koşulu dışında hata verir (B-24, spec 0003).
 
 ## Operations
 
