@@ -1,6 +1,6 @@
 # Spec 0004 — Mimari sınırların otomatik denetimi
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0004-plan.md
 Sensitive area: none
