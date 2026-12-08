@@ -29,4 +29,13 @@ describe("Prisma CLI adresi (prisma/database-url.ts)", () => {
   it("hiçbiri yoksa boş döner (prisma generate bağlantı istemez)", () => {
     expect(cliDatabaseUrl({})).toBe("");
   });
+
+  it(".env.local'den gelen VERCEL sayılmaz: süreç Vercel'de değilse DATABASE_URL (L-2)", () => {
+    expect(
+      cliDatabaseUrl(
+        { VERCEL: "1", DATABASE_URL: LOCAL, DATABASE_URL_UNPOOLED: UNPOOLED },
+        false,
+      ),
+    ).toBe(LOCAL);
+  });
 });
