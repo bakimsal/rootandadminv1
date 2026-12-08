@@ -1,6 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createPrismaClient, PostStatus, PostType } from "../src/modules/db";
 
+// Testler geçici veritabanına yazar; adresi `npm run test:e2e` (test/e2e/run.ts) verir (B-26, spec 0005 AC-9).
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error(
+    "Uçtan uca testler `npm run test:e2e` ile çalıştırılmalı: DATABASE_URL tanımlı değil (geçici test veritabanını o komut kurar).",
+  );
+}
+
 async function notFoundView(page: Page, path: string) {
   const response = await page.goto(path);
   return {
@@ -63,7 +71,7 @@ test.describe("blog yazısı sayfası (spec 0003)", () => {
   test("taslağa çekilen ve silinen yazı çalışan sunucuda hemen 404", async ({
     page,
   }) => {
-    const prisma = createPrismaClient(process.env.DATABASE_URL ?? "");
+    const prisma = createPrismaClient(databaseUrl);
     try {
       const published = {
         type: PostType.BLOG,
