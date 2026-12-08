@@ -5,6 +5,15 @@ export default defineConfig({
     projects: [
       {
         test: {
+          name: "unit",
+          include: ["src/**/*.test.ts"],
+          exclude: ["src/**/*.int.test.ts"],
+          // testing.md (Determinism): testler makinenin saat diliminden bağımsız.
+          env: { TZ: "UTC" },
+        },
+      },
+      {
+        test: {
           name: "integration",
           include: ["src/**/*.int.test.ts"],
           globalSetup: ["test/integration/global-setup.ts"],

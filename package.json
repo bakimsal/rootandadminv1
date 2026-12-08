@@ -19,9 +19,11 @@
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify:fast": "npm run typecheck && npm run lint && npm run format:check",
+    "verify:fast": "npm run typecheck && npm run lint && npm run format:check && npm run test:unit",
+    "test:unit": "vitest run --project unit",
     "test:int": "vitest run --project integration",
-    "verify": "npm run verify:fast && npm run test:int && npm run build",
+    "test:e2e": "tsx test/e2e/run.ts",
+    "verify": "npm run verify:fast && npm run test:int && npm run build && npm run test:e2e",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -30,9 +32,11 @@
     "next": "16.5.1",
     "pg": "8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@testcontainers/postgresql": "12.2.2",
     "@types/node": "26.6.11",
