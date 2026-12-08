@@ -10,7 +10,7 @@ counts as proof.
 |---|---|---|
 | Tip kontrolü | `next typegen && tsc --noEmit` (`npm run typecheck`) | evet |
 | Lint ve biçim | `eslint . --max-warnings=0` (`npm run lint`) ve `prettier --check .` (`npm run format:check`) | evet |
-| Mimari sınırlar (FD-1…FD-4) | `depcruise src app` | evet |
+| Mimari sınırlar (FD-1…FD-4) | `depcruise app src prisma test e2e --config .dependency-cruiser.cjs` + `tsx scripts/check-client-files.ts` (`npm run arch`) | evet |
 | Birim testleri | `vitest run --project unit` (`npm run test:unit`) | evet |
 | Bağımlılık açıkları | `npm audit --audit-level=high` | hayır |
 | Entegrasyon testleri | `vitest run --project integration` (`npm run test:int`; Testcontainers ile geçici `postgres:18.7`, `prisma migrate deploy`, bitince kaldırılır) | hayır |
@@ -19,7 +19,7 @@ counts as proof.
 
 Hızlı döngü: `npm run verify:fast` (yalnız "evet" adımları).
 
-Durum (2026-12-08, spec 0003): tip kontrolü, lint, biçim denetimi, birim testleri, entegrasyon testleri, derleme ve uçtan uca testler `npm run verify` içinde gerçek ve çalışıyor; `npm run verify:fast` ilk dördünü çalıştırır. Entegrasyon adımı çalışan bir Docker ister; yoksa açık bir mesajla durur. Mimari sınırlar (B-13), bağımlılık açıkları ve CI (B-14) henüz planlı. Uçtan uca yolculuklardan 2. (taslak ve zamanı gelmemiş içerik 404) gerçek; 1. (giriş + yayımlama) P-3/P-6'da, 3. (geçersiz yükleme) P-5'te gelir; eklendikçe bu satır güncellenir. Prettier yalnız kodu ve yapılandırma dosyalarını denetler; `docs/`, `specs/` ve Markdown dosyaları hariçtir (`.prettierignore`).
+Durum (2026-12-08, spec 0004): tip kontrolü, lint, biçim denetimi, mimari sınırlar, birim testleri, entegrasyon testleri, derleme ve uçtan uca testler `npm run verify` içinde gerçek ve çalışıyor; `npm run verify:fast` ilk beşini çalıştırır. Entegrasyon adımı çalışan bir Docker ister; yoksa açık bir mesajla durur. Bağımlılık açıkları ve CI (B-14) henüz planlı. Uçtan uca yolculuklardan 2. (taslak ve zamanı gelmemiş içerik 404) gerçek; 1. (giriş + yayımlama) P-3/P-6'da, 3. (geçersiz yükleme) P-5'te gelir; eklendikçe bu satır güncellenir. Prettier yalnız kodu ve yapılandırma dosyalarını denetler; `docs/`, `specs/` ve Markdown dosyaları hariçtir (`.prettierignore`).
 
 ## Layers
 

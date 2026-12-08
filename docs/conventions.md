@@ -14,6 +14,7 @@
 - Prisma modeli `PascalCase` tekil (`Post`), alan `camelCase`; tablo ve kolonlar `@@map`/`@map` ile `snake_case` (`posts`, `published_at`).
 - Modül klasörü: `src/modules/<modül>/`, dışa açık giriş `index.ts`; `content` için ayrıca `public.ts`.
 - Test dosyası, test ettiği dosyanın yanında `*.test.ts`; entegrasyon testleri `*.int.test.ts`; uçtan uca testler `e2e/`.
+- Tarayıcıda çalışan (`"use client"` ile başlayan) dosya: `*.client.ts` / `*.client.tsx` (FD-4; `npm run arch` denetler).
 
 ## Error handling
 
