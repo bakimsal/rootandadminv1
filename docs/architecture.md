@@ -26,7 +26,7 @@ Listede sürümü verilenler 2026-12-08 tarihli güncel sürümlerdir; kurulumda
 
 ## What this machine needs
 
-- Node.js 26+ — `node -e "process.exit(+process.versions.node.split('.')[0] < 26)"` (2026-12-08: yok, v22.23.3 kurulu; geliştirici Node 26'yı kuracak)
+- Node.js 26+ — `node -e "process.exit(+process.versions.node.split('.')[0] < 26 ? 1 : 0)"` (2026-12-08: yok, v22.23.3 kurulu; geliştirici Node 26'yı kuracak)
 - Çalışan Docker — `docker info` (2026-12-08: kurulu ama çalışmıyor; geliştirme sırasında Docker Desktop açık tutulacak)
 - Docker Compose — `docker compose version` (2026-12-08: v5.5.1 var)
 - Git — `git --version` (2026-12-08: 2.53.0 var)

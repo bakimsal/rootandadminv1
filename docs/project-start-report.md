@@ -66,7 +66,7 @@ Klasör boştu; var olan hiçbir dosyaya dokunulmadı.
 
 ## This machine
 
-- Node.js 26+ — yok (v22.23.3) — `node -e "process.exit(+process.versions.node.split('.')[0] < 26)"` — karar: geliştirici Node 26'yı kuracak.
+- Node.js 26+ — yok (v22.23.3) — `node -e "process.exit(+process.versions.node.split('.')[0] < 26 ? 1 : 0)"` — karar: geliştirici Node 26'yı kuracak.
 - Çalışan Docker — kurulu ama çalışmıyor — `docker info` — karar: geliştirme sırasında Docker Desktop açık tutulacak.
 - Docker Compose — var (v5.5.1) — `docker compose version`.
 - Git — var (2.53.0) — `git --version`.
