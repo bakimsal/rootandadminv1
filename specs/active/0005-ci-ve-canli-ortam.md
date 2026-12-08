@@ -1,6 +1,6 @@
 # Spec 0005 — CI ve canlı ortam
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0005-plan.md
 Sensitive area: none
