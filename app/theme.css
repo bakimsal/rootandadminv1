@@ -3,8 +3,9 @@
  * dışa aktarımı design/figma-tokens.json; test/config/tokens.test.ts ikisinin aynı olduğunu denetler.
  * Ham renk değeri yalnız bu dosyada yazılır (scripts/check-raw-colors.ts).
  * Adlar Figma'dan türetilir: bg/base → --color-bg-base → bg-bg-base / text-text-primary sınıfları.
+ * `static`: bütün değişkenler, bir sınıfta kullanılmasa da CSS'e yazılır (var(--color-…) ile kullanım için).
  */
-@theme {
+@theme static {
   /* Tailwind'in varsayılan renkleri, yazı boyutları ve köşeleri kapalı: yalnız Figma'dakiler üretilir. */
   --color-*: initial;
   --text-*: initial;

@@ -95,6 +95,17 @@ test.describe("tasarım temelleri (spec 0006)", () => {
       const item = page.locator(`[data-renk="${name}"]`);
       await expect(item).toContainText(name);
       await expect(item).toContainText(value);
+      // Renk kutusu gerçekten o rengi gösteriyor (değişken CSS'e yazılmış).
+      const [r, g, b] = [1, 3, 5].map((i) =>
+        parseInt(value.slice(i, i + 2), 16),
+      );
+      const alpha = value.length === 9 ? parseInt(value.slice(7), 16) / 255 : 1;
+      const background = await item
+        .locator("[aria-hidden]")
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+      const channels = background.match(/[\d.]+/g)!.map(Number);
+      expect(channels.slice(0, 3), name).toEqual([r, g, b]);
+      expect(channels[3] ?? 1, name).toBeCloseTo(alpha, 2);
     }
 
     const styles = Object.keys(tokens.typography);
