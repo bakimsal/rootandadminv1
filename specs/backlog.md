@@ -24,7 +24,7 @@ decisions. Nothing lands here without a person's decision. Phase scope and exit 
 - **B-12** — `content/public` girişi ve `/blog/[slug]` dikey dilimi — Phase: P-1 — Kind: work package — Status: done — Spec: [0003](done/0003-ilk-blog-sayfasi.md) — Source: project-start 2026-12-08
 - **B-13** — dependency-cruiser ile FD-1…FD-4 denetimi — Phase: P-1 — Kind: work package — Status: done — Spec: [0004](done/0004-mimari-sinir-denetimi.md) — Source: project-start 2026-12-08
 - **B-14** — GitHub Actions CI, Vercel ve Neon bağlantısı — Phase: P-1 — Kind: work package — Status: done — Spec: [0005](done/0005-ci-ve-canli-ortam.md) — Source: project-start 2026-12-08
-- **B-30** — Tasarım temelleri: renk, yazı tipi, boşluk ve köşe değişkenleri, yazı tipleri, bileşen sayfası iskeleti, ham renk kodu yasağı — Phase: P-2 — Kind: work package — Status: active — Spec: [0006](active/0006-tasarim-temelleri.md) — Source: P-2 planlama 2026-12-09
+- **B-30** — Tasarım temelleri: renk, yazı tipi, boşluk ve köşe değişkenleri, yazı tipleri, bileşen sayfası iskeleti, ham renk kodu yasağı — Phase: P-2 — Kind: work package — Status: done — Spec: [0006](done/0006-tasarim-temelleri.md) — Source: P-2 planlama 2026-12-09
 - **B-31** — Etkileşim bileşenleri: Düğme, Form alanı, Etiket/filtre, Simge, Logo — Phase: P-2 — Kind: work package — Status: planned — Source: P-2 planlama 2026-12-09
 - **B-32** — Yönetim bileşenleri: İçerik durumu, Bildirim, Anahtar — Phase: P-2 — Kind: work package — Status: planned — Source: P-2 planlama 2026-12-09
 - **B-33** — Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü — Phase: P-2 — Kind: work package — Status: planned — Source: P-2 planlama 2026-12-09
