@@ -10,19 +10,19 @@ This document does not approve a spec, a detailed implementation plan or applica
 
 ## Current phase
 
-Phase: P-1
+Phase: P-2
 
-Yürüyen iskelet ([roadmap.md](roadmap.md#p-1--yürüyen-iskelet)). Başlamadan önce makinede Node 26 kurulu ve Docker Desktop açık olmalı ([architecture.md](architecture.md), What this machine needs). B-10 ile başlanır; B-11 ve B-12 dikey dilimi oluşturur; B-13 sınırları denetime bağlar; B-14 dilimi CI'a ve Vercel'e taşır. GitHub'daki herkese açık depoyu geliştirici açar; B-14 ondan önce başlamaz.
+Tasarım sistemi ([roadmap.md](roadmap.md#p-2--tasarım-sistemi)). P-1 2026-12-09'da kapandı (spec 0001–0005; çıkış ölçütleri: `npm run verify` yerelde ve CI'da yeşil, örnek yazı canlıda görünüyor, taslak 404, FD ihlali kırmızı). Kaynak, Figma dosyasının "Design System" sayfasıdır. B-30 temelleri ve bileşen sayfasını kurar; B-31…B-34 onun üstüne bileşenleri ekler ve birbirinden bağımsızdır. Ekranların kendisi, yayın bileşenleri (blog/haber kartı, yazı bilgisi, haber etiketleri) P-6/P-8'de, yazar kartı P-7'de, silme onayı P-4'te, arama 2. sürümde ([B-18](../specs/backlog.md)).
 
 ## Work packages
 
 | Backlog | Outcome | Planned check |
 |---|---|---|
-| B-10 | Next.js 16.5.1 iskeleti: TypeScript strict, ESLint, Prettier, Tailwind 4.3.5, `.npmrc` (`save-exact=true`), Node 26 sabit (`engines`, `.nvmrc`), `npm run verify` ve `verify:fast` betikleri | `npm run build` ve `tsc --noEmit` yeşil; `npm run verify:fast` var olan adımlarla yeşil |
-| B-11 | Docker Compose ile PostgreSQL 18.7, Prisma 7.10.1, en küçük `Post` modeli (tür, durum, başlık, slug, yayın tarihi), örnek veri (bir yayımlanmış, bir taslak, bir gelecek tarihli zamanlanmış yazı) | Entegrasyon testi örnek yazıları veritabanından okuyor |
-| B-12 | `content` modülünde `content/public` girişi (yalnız yayımlanmış ve yayın tarihi gelmiş içerik) ve `/blog/[slug]` sayfası | Birim + entegrasyon testi; uçtan uca duman testi: yayımlanmış yazı görünüyor, taslak ve zamanı gelmemiş yazı 404 |
-| B-13 | dependency-cruiser ile FD-1…FD-4 kuralları `npm run verify` içinde | Her kural için bilerek aykırı bir import doğrulama komutunu kırmızıya çeviriyor (geçici kopyada), sonra geri alınıyor |
-| B-14 | GitHub Actions CI (`npm ci` + `npm run verify`, PostgreSQL servisiyle), Vercel projesi, Neon canlı veritabanı ve ön izleme dalı, ortam değişkenleri | Pull request'te CI yeşil; ön izleme adresinde örnek yazı görünüyor; `main`'e birleştirince canlı adreste görünüyor |
+| B-30 | Temeller: Figma renk, yazı tipi, boşluk ve köşe değişkenleri tek kaynaktan CSS'e; yazı tipleri; yalnız geliştirmede açılan bileşen sayfasının iskeleti; ham renk kodu yasağı | Değişkenlerin Figma ile aynı olduğunu bir test denetler; ham renk kodu `verify`'ı kırmızıya çevirir; bileşen sayfası canlıda 404; bileşen sayfasında axe hatasız |
+| B-31 | Etkileşim bileşenleri: Düğme (birincil, ikincil, ikon; bütün durumlar), Form alanı, Etiket/filtre, Simge, Logo | Bileşen sayfasında bütün varyantlar; Figma ile ekran görüntüsü karşılaştırması (elle, plana yazılır); axe hatasız |
+| B-32 | Yönetim bileşenleri: İçerik durumu, Bildirim, Anahtar | Aynı |
+| B-33 | Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü | Aynı, masaüstü ve mobil |
+| B-34 | Site üst ve alt bilgisi, gezinme bağlantısı (masaüstü ve mobil menü durumları) | Aynı, masaüstü ve mobil |
 
 ## Risks and open questions
 
@@ -31,7 +31,9 @@ Yürüyen iskelet ([roadmap.md](roadmap.md#p-1--yürüyen-iskelet)). Başlamadan
 - **Neon uykudan uyanma gecikmesi** — 5 dakika boşta kalan veritabanının ilk yanıtı yavaş olabilir. Öneri: ziyaretçi sayfalarında önbellek bunu örter; P-9'da ölçülür, hedef tutmazsa plan yükseltmesi değerlendirilir.
 - **Vercel Hobby ve herkese açık depo** — ortak çalışma ancak depo herkese açıkken mümkün; ticari kullanım başlarsa Pro gerekir ([B-17](../specs/backlog.md)).
 - **Editör** — ilk sürümün en büyük tek işi; kütüphane seçimi P-6 başında ([B-15](../specs/backlog.md)).
-- **Makine** — Node 26 kurulu değil ve Docker çalışmıyordu (2026-12-08); P-1'in her iş paketi bunları ister.
+- **Makine** — Node 26 kurulu değil ve Docker çalışmıyordu (2026-12-08); P-1'in her iş paketi bunları ister. — Kapandı: P-1 boyunca Node 26.14.0 ve Docker çalıştı.
+- **Figma ile görsel karşılaştırma** — roadmap P-2 "ekran görüntüsüyle karşılaştırma" istiyor. Karar (Abdulbaki Imsal, 2026-12-09): her pakette Figma ekran görüntüsü ile bileşen sayfasının ekran görüntüsü yan yana karşılaştırılır, farklar plana yazılır; otomatik piksel karşılaştırması yok (Windows ve CI'daki Linux yazı tiplerini farklı çizer, sürekli yanlış alarm).
+- **Erişilebilirlik denetimi bağımlılığı** — axe için `@axe-core/playwright` gerekir; sürümü ve lisansı B-30'un planında denetlenir ve ayrıca onaylanır.
 
 ## Verification and replanning
 

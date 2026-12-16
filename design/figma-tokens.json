@@ -1,0 +1,98 @@
+{
+  "source": {
+    "fileKey": "eJ6XcbR6YJzbzIbxjsI79S",
+    "page": "Design System",
+    "nodes": {
+      "colors": "get_variable_defs, 16 üst pano birleşimi",
+      "typography": "7:8799",
+      "spacing": "7:8870",
+      "radius": "7:8898"
+    },
+    "readOn": "2026-12-09"
+  },
+  "colors": {
+    "bg/base": "#0a0e14",
+    "bg/surface": "#121821",
+    "bg/elevated": "#1a2230",
+    "text/primary": "#e5e7eb",
+    "text/secondary": "#9ca3af",
+    "text/muted": "#6b7280",
+    "text/on-accent": "#0a0e14",
+    "accent/primary": "#22d3ee",
+    "accent/hover": "#67e8f9",
+    "accent/muted": "#22d3ee1f",
+    "accent/secondary": "#818cf8",
+    "border/default": "#1f2937",
+    "border/strong": "#2d3748",
+    "status/success": "#22c55e",
+    "status/warning": "#f59e0b",
+    "status/danger": "#ef4444"
+  },
+  "typography": {
+    "Display": {
+      "family": "Inter",
+      "weight": 700,
+      "size": 56,
+      "lineHeight": 64,
+      "letterSpacingPercent": 0
+    },
+    "H1": {
+      "family": "Inter",
+      "weight": 700,
+      "size": 40,
+      "lineHeight": 48,
+      "letterSpacingPercent": 0
+    },
+    "H2": {
+      "family": "Inter",
+      "weight": 700,
+      "size": 32,
+      "lineHeight": 40,
+      "letterSpacingPercent": 0
+    },
+    "H3": {
+      "family": "Inter",
+      "weight": 600,
+      "size": 24,
+      "lineHeight": 32,
+      "letterSpacingPercent": 0
+    },
+    "H4": {
+      "family": "Inter",
+      "weight": 600,
+      "size": 20,
+      "lineHeight": 28,
+      "letterSpacingPercent": 0
+    },
+    "Body Large": {
+      "family": "Inter",
+      "weight": 400,
+      "size": 18,
+      "lineHeight": 30,
+      "letterSpacingPercent": 0
+    },
+    "Body": {
+      "family": "Inter",
+      "weight": 400,
+      "size": 16,
+      "lineHeight": 26,
+      "letterSpacingPercent": 0
+    },
+    "Small": {
+      "family": "Inter",
+      "weight": 400,
+      "size": 14,
+      "lineHeight": 22,
+      "letterSpacingPercent": 0
+    },
+    "Caption": {
+      "family": "JetBrains Mono",
+      "weight": 500,
+      "size": 12,
+      "lineHeight": 16,
+      "letterSpacingPercent": 8
+    }
+  },
+  "spacing": [4, 8, 12, 16, 24, 32, 48, 64, 96],
+  "radius": { "small": 6, "control": 10, "card": 16, "full": 999 }
+}
