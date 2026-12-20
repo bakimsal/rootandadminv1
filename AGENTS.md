@@ -31,6 +31,8 @@ Language: chat=tr · docs=tr — headings, field names and Status values stay En
 | Security | [docs/security.md](docs/security.md) |
 | Branches, commits, small changes | [docs/git.md](docs/git.md) |
 | Roadmap and implementation approach | [docs/roadmap.md](docs/roadmap.md), [docs/implementation-plan.md](docs/implementation-plan.md) |
+| Team of two: who owns which files, contracts, schedule | [docs/ekip-plani.md](docs/ekip-plani.md) — read before touching a file; never change a file outside your lane |
+| Onboarding / handoff | [docs/devir.md](docs/devir.md) |
 | Decisions | [docs/decisions/](docs/decisions/README.md) |
 | Specs, plans, backlog | [specs/](specs/README.md) |
 
