@@ -31,6 +31,7 @@ Kararın gerekçesi: [0003](decisions/0003-kimlik-ve-oturum.md). Bu bölümün t
 ## Dependencies
 
 - Yeni bir npm paketi, bir kişinin onayıyla eklenir; önce lisansı (MIT, Apache-2.0, BSD, ISC kabul; diğerleri sorulur), bakımı (son 12 ayda sürüm) ve bilinen açıkları (`npm audit`, GitHub Advisory) kontrol edilir. Onay spec'in planında ya da pull request açıklamasında yazılır.
+- Lisans istisnası: `@axe-core/playwright` / `axe-core` MPL-2.0 (Abdulbaki Imsal, 2026-12-09, plan 0006). Yalnız testlerde kullanılır, değiştirilmez ve siteyle dağıtılmaz; MPL-2.0 yalnız değiştirilip dağıtılan dosyalarını açmayı ister.
 - Sürümler tam sabittir (`save-exact=true`); `package-lock.json` depodadır; CI `npm ci` kullanır.
 - `npm audit --audit-level=high` doğrulama komutunun bir adımıdır.
 
