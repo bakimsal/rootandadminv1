@@ -6,6 +6,9 @@
 - Changed behavior: `change/<spec number>-<short name>`, from a mini-spec.
 - Defects: `fix/<report id>-<short name>`.
 - Small changes: `trivial/<short name>` (see below).
+- Spec numbers are reserved per lane ([ekip-plani.md](ekip-plani.md)): Şerit A (Baki) `01xx`, Şerit B (Buğra) `02xx`; the branch number decides the lane that the lane check (`npm run lanes`, from T-0) allows.
+- Adding a dependency: `deps/<paket>` — only `package.json` dependencies and `package-lock.json`, merged the same day.
+- Changing a frozen shared file or a contract: `chore/ortak-<kısa ad>`, approved by both.
 - The output of Project Start: `chore/project-start`.
 
 ## Commits
@@ -15,6 +18,7 @@
 - An approved plan covers the commits of its own steps; they need no separate approval.
 - Only the verification command's own exit code decides whether a commit may follow. Do not pipe its output inside the chain that decides the commit; the pipe's exit code would win.
 - Stage named paths only. Never stage everything at once; another session may have files in the same tree.
+- No AI attribution: commit messages carry no `Co-Authored-By: Claude …` trailer and pull request descriptions no "Generated with Claude Code" line (Baki, 2026-12-09: the repository's Contributors list should show the two authors only).
 
 ## Never
 
@@ -33,3 +37,4 @@ green; if it needs another file or a new test, it was not a small change.
 
 - The verification command is green in CI, or in a full local run where there is no CI; the description names the spec and plan; gate records are copied from the files.
 - `main` korunan daldır: yalnız pull request ile ve CI yeşilken birleştirilir (depo herkese açık; [0004](decisions/0004-barindirma.md)). Koruma 2026-12-08'den beri açık (spec 0005): doğrudan push yok, zorunlu denetim CI işi `verify`, kural yöneticileri de bağlar, onay sayısı 0 ve "dal güncel olmalı" (`strict`) kapalı — tek kişiyken gereksiz bekleme yaratıyor; eski `main` üzerinde yeşil olan bir PR'ın güncel `main`'le sorunu `main`'deki push CI'ında görülür (ekip arkadaşı katılınca ikisi de gözden geçirilir, [B-19](../specs/backlog.md)); birleşen dal otomatik silinir.
+- İki kişilik düzen (2026-12-20, [0005](decisions/0005-iki-kisilik-calisma.md)): her PR'ı diğer kişi inceler ve GitHub'da onaylar; T-0'da onay sayısı 1 yapılır. Dalını güncel tutmak için `git merge origin/main` (rebase değil).

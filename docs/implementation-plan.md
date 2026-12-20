@@ -12,6 +12,8 @@ This document does not approve a spec, a detailed implementation plan or applica
 
 Phase: P-2
 
+İki kişilik çalışma (2026-12-20): kalan bütün paketlerin şeritlere bölünmesi, dosya sahipliği, sözleşmeler ve takvim [ekip-plani.md](ekip-plani.md)'dedir; aşağıdaki P-2 tablosu kapsamı anlatır, sahibi ve sırası ekip planındadır.
+
 Tasarım sistemi ([roadmap.md](roadmap.md#p-2--tasarım-sistemi)). P-1 2026-12-09'da kapandı (spec 0001–0005; çıkış ölçütleri: `npm run verify` yerelde ve CI'da yeşil, örnek yazı canlıda görünüyor, taslak 404, FD ihlali kırmızı). Kaynak, Figma dosyasının "Design System" sayfasıdır. B-30 temelleri ve bileşen sayfasını kurar; B-31…B-34 onun üstüne bileşenleri ekler ve birbirinden bağımsızdır. Ekranların kendisi, yayın bileşenleri (blog/haber kartı, yazı bilgisi, haber etiketleri) P-6/P-8'de, yazar kartı P-7'de, silme onayı P-4'te, arama 2. sürümde ([B-18](../specs/backlog.md)).
 
 ## Work packages
