@@ -142,7 +142,7 @@ specs/{active,done,plans}/02??-*
 
 ### 4.3 Ortak dosyalar
 
-**Dondurulmuş** (T-0'dan sonra yalnız "ortak" PR ile, ikinizin onayıyla): `package.json` scripts bölümü, `playwright.config.ts`, `vitest.config.ts`, `.dependency-cruiser.cjs`, `eslint.config.mjs`, `tsconfig.json`, `next.config.ts`, `prisma.config.ts`, `prisma/schema/_temel.prisma`, `app/layout.tsx`, `app/globals.css`, `app/gelistirme/bilesenler/page.tsx`, `.github/**`, `AGENTS.md`, `CLAUDE.md`, `docs/process.md`, `docs/sahiplik.json`, `src/modules/db/**`.
+**Dondurulmuş** (T-0'dan sonra yalnız "ortak" PR ile, ikinizin onayıyla): `package.json` scripts bölümü, `playwright.config.ts`, `vitest.config.ts`, `.dependency-cruiser.cjs`, `eslint.config.mjs`, `tsconfig.json`, `next.config.ts`, `prisma.config.ts`, `prisma/schema/_temel.prisma`, `app/layout.tsx`, `app/globals.css`, `app/gelistirme/bilesenler/page.tsx`, `.github/**`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `docs/process.md`, `docs/sahiplik.json`, `src/modules/db/**`.
 
 **Bağımlılık ekleme** (`package.json` dependencies + `package-lock.json`): yeni paket gerekince `deps/<paket>` adlı, yalnız o paketi ekleyen ayrı, küçük bir PR açılır ve aynı gün birleştirilir; diğer kişi kendi dalını `main`'e göre günceller (`git merge main`, çakışırsa `package-lock.json`'ı `main`'den alıp `npm install` çalıştırır). T-0, planlanan bilinen paketleri (zod, argon2, otplib) önceden kurar; böylece bu durum nadirdir. Lisans ve bakım kuralı aynen geçerli ([security.md](security.md)).
 
