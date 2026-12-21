@@ -37,7 +37,8 @@ function desen(yol: string): RegExp {
     .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
     .replaceAll("**", "\0")
     .replaceAll("*", "[^/]*")
-    .replaceAll("\0", ".*");
+    .replaceAll("\0", ".*")
+    .replaceAll("<zaman>", "\\d{14}");
   return new RegExp(`^${kaynak}$`);
 }
 

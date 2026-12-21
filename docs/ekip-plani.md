@@ -85,6 +85,8 @@ Hedef: **yaklaşık 6 hafta** (29 iş günü + inceleme bekleme payı). Her sat�
 | S-5 | Buğra (B-53, B-52) | B-41 içerik modeli + B-40 `taxonomy/public` | Hafta 6 | B-51 yazarlar |
 | S-6 | Baki (B-42, B-43) | B-53'ün önbellek yenileme fonksiyonu (K-6) | — | T-0'da boş fonksiyon olarak var; Baki baştan çağırır, Buğra içini doldurur |
 
+**Beklenen ortak PR'lar** (dondurulmuş bir dosya gerektiği için; `chore/ortak-…`, ikinizin onayı, paketten bir gün önce açılır): B-38 — `playwright.config.ts` ve `test/e2e/run.ts` (giriş testlerinin ayarları); B-49 — `next.config.ts` (medya adresleri); B-45 — `next.config.ts` (güvenlik başlıkları); B-43 ve B-52'den önce — eksik sözleşmeler (B-102); B-53'ten önce — FD-1'in genişlemesi (B-101).
+
 Bir bekleme noktası kayarsa: bekleyen kişi sıradaki bağımsız paketine geçer (her şeritte en az bir bağımsız paket sırada durur); sıra değişikliği bu tabloya yazılır.
 
 ## 4. Dosya sahipliği
@@ -145,7 +147,7 @@ specs/{active,done,plans}/02??-*
 
 **Belgeler:** her paket kendi spec ve plan dosyasına yazar (çakışmaz). Ortak belgelerde (`docs/architecture.md`, `docs/conventions.md`, `docs/testing.md`, `specs/backlog.md`) T-0 her şerit için **ayrı bölüm** açar; herkes yalnız kendi bölümüne yazar. Ayrı bölümlere yapılan değişiklikler git'te çakışmaz. Bir şeridin bölümü dışında belge değişikliği gerekiyorsa ortak PR.
 
-**Yukarıda yazmayan sahipler** (spec 0007): A — `prisma/seed.ts`, `scripts/hesap-olustur*`, `e2e/tasarim.spec.ts`, `test/config/tokens.test.ts`, `.github/workflows/yedek.yml`; B — `src/lib/format-date*`, `src/modules/content/ziyaretci-sorgulari*`, `public/**`, `app/icon*`. Migration klasörü adındaki modülün sahibinindir (`…_media_…` → B). İkisine açık belgeler: `specs/backlog.md`, `docs/architecture.md`, `docs/conventions.md`, `docs/testing.md`, `docs/security.md`, `docs/decisions/**`, `.env.example`. Dal adları: [git.md](git.md).
+**Yukarıda yazmayan sahipler** (spec 0007): A — `prisma/seed.ts`, `scripts/hesap-olustur*`, `scripts/yedek*`, ham renk denetimi ve testi, `src/lib/result*`, `proxy.ts`, `e2e/tasarim.spec.ts`, `test/config/tokens.test.ts`, `.github/workflows/yedek.yml`; B — `src/lib/format-date*`, `src/modules/content/ziyaretci-sorgulari*`, `public/**`, `app/icon*`, `app/opengraph-image*`. Bir bileşenin görseli (ör. logo) bileşenin kendi klasöründe durur. Yeni bir yardımcı önce kendi modülüne konur; iki şeridin de kullanacağı `src/lib/` dosyası ortak PR ile gelir. Migration klasörü, zamandan hemen sonraki modülün sahibinindir (`20270101000000_media_ilk` → B, `…_content_media_id` → A). İkisine açık belgeler: `specs/backlog.md`, `docs/architecture.md`, `docs/conventions.md`, `docs/testing.md`, `docs/security.md`, `docs/decisions/**`, `.env.example`. Dal adları: [git.md](git.md).
 
 **Sahiplik haritası** makinece okunur hâliyle `docs/sahiplik.json`'dadır (T-0); `npm run lanes` ve CI onu okur. Bu bölüm ile dosya çelişirse dosya geçerlidir ve bu bölüm düzeltilir.
 
