@@ -80,7 +80,9 @@ Her şerit yalnız kendi başlığının altındaki satırları değiştirir. Ye
 
 ### Yeni ertelenenler — Şerit A (Baki)
 
-- Henüz yok.
+- **B-100** — `requireSession` çağırmayan yeni bir panel sayfasını, Server Action'ı ya da rota işleyicisini yakalayan denetim — Phase: P-3 — Kind: deferred decision — Source: spec 0007 review round 1, I-1 — öneri: B-38'de panel dosyalarını tarayan bir test — deferred by Abdulbaki Imsal, 2026-12-23, bugün tek panel sayfası var ve kapalı
+- **B-101** — FD-1 yalnız `app/(site)`'ı kapsıyor; `app/sitemap.ts`, `app/robots.ts` ve `app/page.tsx` de modüllere yalnız `public.ts` ile erişmeli (INV-5) — Phase: P-8 — Kind: deferred decision — Source: spec 0007 review round 1, I-2 — öneri: en geç B-53'ten önce ortak PR ile kuralı genişletmek ([B-28](#deferred-decisions) ile birlikte) — deferred by Abdulbaki Imsal, 2026-12-23, bugün bu dosyalar içerik okumuyor
+- **B-102** — Eksik sözleşmeler: gösterge panelinin taslak dahil sayıları ve sıradaki yayını (B-52), eski slug araması (B-43 → site sayfaları) — Phase: P-6 — Kind: deferred decision — Source: spec 0007 review round 1, I-3 — öneri: B-43 ve B-52'den önce ortak PR ile K tablosuna eklemek — deferred by Abdulbaki Imsal, 2026-12-23, ihtiyaç içerik modeli (B-41) belli olunca netleşir
 
 ### Yeni ertelenenler — Şerit B (Buğra)
 
