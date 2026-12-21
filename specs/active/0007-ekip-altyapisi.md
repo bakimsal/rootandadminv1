@@ -1,6 +1,6 @@
 # Spec 0007 — Ekip altyapısı (T-0)
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0007-plan.md
 Sensitive area: SA-1, SA-2
