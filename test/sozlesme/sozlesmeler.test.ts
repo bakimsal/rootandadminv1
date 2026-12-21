@@ -12,18 +12,24 @@ import {
   IcerikGosterimi,
   icerikMetni,
   type IcerikBelgesi,
+  type IcerikDugumu,
 } from "../../src/editor";
 import { icerikDegisti } from "../../src/lib/onbellek";
-import { requireSession } from "../../src/modules/auth";
-import { yazarProfili } from "../../src/modules/authors";
-import { getVisibleBlogPost } from "../../src/modules/content/public";
+import { requireSession, type Oturum } from "../../src/modules/auth";
+import { yazarProfili, type YazarProfili } from "../../src/modules/authors";
+import {
+  getVisibleBlogPost,
+  type VisibleBlogPost,
+} from "../../src/modules/content/public";
 import {
   icerikSilindi,
   kullanimlariGuncelle,
   medyaGetir,
+  type Medya,
 } from "../../src/modules/media";
-import { siteAyarlari } from "../../src/modules/settings";
+import { siteAyarlari, type SiteAyarlari } from "../../src/modules/settings";
 import { siteAyarlari as siteAyarlariPublic } from "../../src/modules/settings/public";
+import type { Kategori } from "../../src/modules/taxonomy";
 import {
   kategoriGetir,
   yayindakiKategoriler,
@@ -32,19 +38,61 @@ import { MedyaSecici } from "../../src/ui/yonetim";
 
 vi.mock("server-only", () => ({}));
 
-type Kategori = { id: string; ad: string; slug: string };
-type Ayarlar = {
-  siteAdi: string;
-  aciklama: string;
-  sayfaBasinaIcerik: number;
-  otomatikOkumaSuresi: boolean;
-};
+type Json = string | number | boolean | null | Json[] | { [ad: string]: Json };
+
+// Paylaşılan tiplerin adı ve biçimi: ad değişir, dışa açılmaz ya da alan değişirse kırmızı (review M-3).
+it("paylaşılan tipler", () => {
+  expectTypeOf<Oturum>().toEqualTypeOf<{
+    kullaniciId: string;
+    eposta: string;
+    ad: string;
+  }>();
+  expectTypeOf<IcerikBelgesi>().toEqualTypeOf<{
+    type: "doc";
+    content: IcerikDugumu[];
+  }>();
+  expectTypeOf<Omit<IcerikDugumu, "content">>().toEqualTypeOf<{
+    type: string;
+    text?: string;
+    attrs?: Record<string, Json>;
+  }>();
+  expectTypeOf<IcerikDugumu["content"]>().toEqualTypeOf<
+    IcerikDugumu[] | undefined
+  >();
+  expectTypeOf<Medya>().toEqualTypeOf<{
+    id: string;
+    ad: string;
+    url: string;
+    altMetin: string;
+    genislik: number;
+    yukseklik: number;
+    tur: string;
+  }>();
+  expectTypeOf<Kategori>().toEqualTypeOf<{
+    id: string;
+    ad: string;
+    slug: string;
+  }>();
+  expectTypeOf<YazarProfili>().toEqualTypeOf<{
+    kullaniciId: string;
+    ad: string;
+    unvan: string;
+    biyografi: string;
+    uzmanliklar: string[];
+    sosyalBaglantilar: { tur: string; url: string }[];
+    fotografMedyaId: string | null;
+  }>();
+  expectTypeOf<SiteAyarlari>().toEqualTypeOf<{
+    siteAdi: string;
+    aciklama: string;
+    sayfaBasinaIcerik: number;
+    otomatikOkumaSuresi: boolean;
+  }>();
+});
 
 describe("sözleşme imzaları", () => {
   it("K-4 erişim", () => {
-    expectTypeOf(requireSession).toEqualTypeOf<
-      () => Promise<{ kullaniciId: string; eposta: string; ad: string }>
-    >();
+    expectTypeOf(requireSession).toEqualTypeOf<() => Promise<Oturum>>();
   });
 
   it("K-5 editör", () => {
@@ -69,15 +117,7 @@ describe("sözleşme imzaları", () => {
 
   it("K-7 medya", () => {
     expectTypeOf(medyaGetir).toEqualTypeOf<
-      (id: string) => Promise<{
-        id: string;
-        ad: string;
-        url: string;
-        altMetin: string;
-        genislik: number;
-        yukseklik: number;
-        tur: string;
-      } | null>
+      (id: string) => Promise<Medya | null>
     >();
     expectTypeOf(kullanimlariGuncelle).toEqualTypeOf<
       (icerikId: string, medyaIdleri: string[]) => Promise<void>
@@ -102,32 +142,28 @@ describe("sözleşme imzaları", () => {
 
   it("K-9 ziyaretçi içeriği", () => {
     expectTypeOf(getVisibleBlogPost).toEqualTypeOf<
-      (slug: string) => Promise<{
-        id: string;
-        title: string;
-        slug: string;
-        publishedAt: Date;
-      } | null>
+      (slug: string) => Promise<VisibleBlogPost | null>
     >();
+    // En az bu alanlar: B-41 ve B-53 yeni alan ekleyebilir (review L-1).
+    expectTypeOf<VisibleBlogPost>().toExtend<{
+      id: string;
+      title: string;
+      slug: string;
+      publishedAt: Date;
+    }>();
   });
 
   it("K-10 yazar", () => {
     expectTypeOf(yazarProfili).toEqualTypeOf<
-      (kullaniciId: string) => Promise<{
-        kullaniciId: string;
-        ad: string;
-        unvan: string;
-        biyografi: string;
-        uzmanliklar: string[];
-        sosyalBaglantilar: { tur: string; url: string }[];
-        fotografMedyaId: string | null;
-      } | null>
+      (kullaniciId: string) => Promise<YazarProfili | null>
     >();
   });
 
   it("K-11 ayarlar", () => {
-    expectTypeOf(siteAyarlari).toEqualTypeOf<() => Promise<Ayarlar>>();
-    expectTypeOf(siteAyarlariPublic).toEqualTypeOf<() => Promise<Ayarlar>>();
+    expectTypeOf(siteAyarlari).toEqualTypeOf<() => Promise<SiteAyarlari>>();
+    expectTypeOf(siteAyarlariPublic).toEqualTypeOf<
+      () => Promise<SiteAyarlari>
+    >();
   });
 
   it("K-13 giriş yardımcısı", () => {

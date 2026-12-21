@@ -1,9 +1,13 @@
 // İçerik belgesi (Şerit B, docs/ekip-plani.md K-5): JSON olarak saklanır, HTML saklanmaz (docs/security.md).
 // Düğüm biçimi bilerek geniştir; editör kütüphanesi (B-15) B-50'de seçilir.
+// Bütün değerler JSON'dur; belge veritabanının JSON alanına dönüşümsüz yazılır (review L-2).
+type JsonDeger =
+  string | number | boolean | null | JsonDeger[] | { [ad: string]: JsonDeger };
+
 export type IcerikDugumu = {
   type: string;
   text?: string;
-  attrs?: Record<string, unknown>;
+  attrs?: Record<string, JsonDeger>;
   content?: IcerikDugumu[];
 };
 
