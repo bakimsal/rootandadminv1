@@ -15,7 +15,7 @@ Sürümler 2026-12-08'de npm kayıt deposundan (`npm view`), Node.js sürüm tak
 | Veritabanı | PostgreSQL | 18.7 (yerelde Docker `postgres:18.7`; canlıda Neon, PostgreSQL 18) | Olgun sürüm, `uuidv7()` yerleşik; 19.0 henüz ilk ara sürüm |
 | Veri erişimi | Prisma (`prisma-client` üreteci) + `@prisma/adapter-pg` + `pg` | 7.10.1 / 7.10.1 / 8.23.1 | Şema tek dosyada, migration'lar otomatik; npm'deki "latest" etiketi 8.0 RC'yi gösteriyor, kullanılmıyor. Prisma 7: bağlantı `prisma.config.ts`'te (`.env.local` `dotenv` ile yüklenir), sürücü bağdaştırıcısı zorunlu, istemci `src/modules/db/generated/`'a üretilir (git dışı, `postinstall`). `effect` alt bağımlılığı 3.22.6'ya override edildi ([B-23](../specs/backlog.md)). Canlıda uygulama Neon'un havuzlu adresine (`DATABASE_URL`) aynı `@prisma/adapter-pg` ile bağlanır; ardışık 50 istekte hata yok (spec 0005, A-7). Prisma CLI (migration) yalnız gerçek Vercel derlemesinde (`VERCEL` süreç ortamında, `.env.local`'den değil) `DATABASE_URL_UNPOOLED`'ı kullanır; yerelde ve CI'da her zaman `DATABASE_URL` (`prisma/database-url.ts`, review M-1 ve L-2) |
 | Doğrulama | zod | 4.6.7 | Her sınırda girdi şeması |
-| Şifre özeti | argon2 (argon2id) | 0.45.2 | [0003](decisions/0003-kimlik-ve-oturum.md) |
+| Şifre özeti | argon2 (argon2id) | 0.45.3 | [0003](decisions/0003-kimlik-ve-oturum.md) |
 | İki adımlı doğrulama | otplib (TOTP) | 13.6.0 | [0003](decisions/0003-kimlik-ve-oturum.md) |
 | Görsel işleme | sharp | 0.35.6 | Yeniden kodlama, WebP, metadata silme |
 | Dosya deposu | Cloudflare R2 (S3 API, `@aws-sdk/client-s3`) | 3.1186.0 | Çıkış ücreti yok; yerelde ve testte disk |
@@ -51,7 +51,7 @@ Bileşen sayfası `/gelistirme/bilesenler` (`app/gelistirme/bilesenler/page.tsx`
 | `media` | Yükleme, tür ve boyut denetimi, yeniden kodlama, SVG temizliği, depolama, kullanım sayısı (BR-7, BR-8) | Medya kayıtları, depodaki dosyalar |
 | `authors` | Yazar profilleri | Ünvan, biyografi, uzmanlık alanları, sosyal bağlantılar, profil fotoğrafı bağı |
 | `settings` | Site ve yayın ayarları | Ayarlar |
-| `db` (altyapı) | Prisma istemcisini oluşturur ve paylaşır (`createPrismaClient`, `getPrisma`); iş kuralı içermez | Hiçbir tablo; tablolar yukarıdaki modüllerindir. Şema `prisma/schema.prisma`, migration'lar `prisma/migrations/` |
+| `db` (altyapı) | Prisma istemcisini oluşturur ve paylaşır (`createPrismaClient`, `getPrisma`); iş kuralı içermez | Hiçbir tablo; tablolar yukarıdaki modüllerindir. Şema `prisma/schema/` (modül başına bir dosya, üreteç ve kaynak `_temel.prisma`; spec 0007), migration'lar `prisma/migrations/` |
 
 ## Communication
 
@@ -59,7 +59,8 @@ Bileşen sayfası `/gelistirme/bilesenler` (`app/gelistirme/bilesenler/page.tsx`
 - Bir modül başka bir modülün verisine o modülün `index.ts` fonksiyonlarıyla erişir (örn. `content`, kategori adını `taxonomy`'den alır); başka modülün tablosuna doğrudan sorgu yazmaz.
 - Olay ya da kuyruk yok; ilk sürümde gerekmiyor ([Out of scope](#out-of-scope)).
 - `content` iki ayrı giriş sunar: ziyaretçiye açık, yalnız yayımlanmış içeriği döndüren fonksiyonlar (`content/public`) ve panel fonksiyonları. Ziyaretçi sayfaları yalnız ilkini kullanır (FD-1).
-- Görünürlük kuralının tek yeri `content/visibility.ts`'tir; `content/public.ts` onu uygulamanın Prisma istemcisi ve gerçek saatle çağırır ve `server-only` içe aktarır. `server-only` `react-server` koşulu dışında hata verdiği için testler ve `prisma/seed.ts` `public.ts`'i değil `visibility.ts`'i ve `db`'yi kullanır (B-24). `/blog/[slug]` önbelleksizdir (`force-dynamic`); önbellek P-8'de.
+- Görünürlük kuralının tek yeri `content/visibility.ts`'tir; `content/public.ts` onu uygulamanın Prisma istemcisi ve gerçek saatle çağırır ve `server-only` içe aktarır. `server-only` `react-server` koşulu dışında hata verdiği için testler ve `prisma/seed.ts` `public.ts`'i değil `visibility.ts`'i ve `db`'yi kullanır (B-24). `/blog/[slug]` önbelleksizdir (`force-dynamic`); önbellek P-8'de. Ziyaretçi sorguları `content/ziyaretci-sorgulari.ts`'tedir (Şerit B) ve `visibility.ts`'in `gorunurKosulu`'nu `AND` içinde kullanır (spec 0007).
+- Şeritlerin birbirinden beklediği fonksiyon ve bileşenler (K-4…K-13) taslak olarak açıktır; imzaları `test/sozlesme/sozlesmeler.test.ts` korur. `requireSession` giriş sistemi gelene kadar herkesi `/yonetim/giris`'e yönlendirir. Paylaşılan bileşenler `src/ui/<alan>/`, editör `src/editor/` altındadır ([ekip-plani.md](ekip-plani.md)).
 
 ## Forbidden dependencies
 
@@ -124,3 +125,15 @@ Kararın gerekçesi: [0004](decisions/0004-barindirma.md).
 - Zamanlanmış iş ya da kuyruk altyapısı — zamanlanmış yayın dışında arka plan işi (ör. toplu e-posta) gerekirse açılır.
 - Arama altyapısı — arama 2. sürümde ([B-18](../specs/backlog.md)); o zaman PostgreSQL tam metin araması ile başlanması önerilir.
 - Ayrı test (staging) ortamı — Preview ortamları yetmezse açılır.
+
+## Şerit notları
+
+Her şerit kendi paketinin mimari notunu yalnız kendi başlığının altına yazar; böylece iki dal aynı satırları değiştirmez.
+
+### Şerit A — Baki
+
+- Henüz not yok.
+
+### Şerit B — Buğra
+
+- Henüz not yok.

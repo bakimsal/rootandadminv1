@@ -61,7 +61,7 @@ src/
   modules/content/         içerik modülü (visibility.ts = görünürlük kuralının tek yeri, SA-2)
   modules/db/              Prisma istemcisinin tek giriş noktası (FD-2)
   lib/                     modüle ait olmayan küçük yardımcılar
-prisma/                    şema, migration'lar, örnek veri (seed.ts)
+prisma/                    schema/ (modül başına bir dosya), migration'lar, örnek veri (seed.ts)
 scripts/                   denetim betikleri (client-files, raw-colors, smoke)
 test/                      mimari, araç, yapılandırma ve entegrasyon testleri
 e2e/                       Playwright uçtan uca testleri
@@ -92,6 +92,7 @@ Gerekenler: Windows/macOS/Linux, **Node.js 26** (tam sürüm `.nvmrc`'de: 26.14.
 | `npm run verify` | **Tek doğruluk ölçütü**: tip → lint → biçim → mimari + ham renk → birim → entegrasyon → derleme → uçtan uca |
 | `npm run verify:fast` | İlk beş adım (Docker gerektirmez), hızlı döngü |
 | `npm run arch` | Mimari sınırlar (FD-1…FD-4), istemci dosya adı, ham renk denetimi |
+| `npm run lanes` | Şerit denetimi: dalın yalnız kendi dosyalarını değiştiriyor mu (`verify`'ın parçası; dal adı şeridi belirler, [git.md](git.md)) |
 | `npm run test:unit` / `test:int` / `test:e2e` | Katman katman testler (int ve e2e Docker ister; kendi geçici veritabanlarını açıp kapatır, yerel veritabanına dokunmaz) |
 | `npm run format` | Prettier ile biçimle |
 | `npm run db:up` / `db:down` / `db:migrate` / `db:seed` | Yerel veritabanı |
@@ -175,6 +176,7 @@ Tam liste: [specs/backlog.md](../specs/backlog.md).
 | Uçtan uca testte 404 başlığı tutmuyor | Next'in iki 404 yolu farklı başlık verir | B-27'de tek `not-found.tsx` ile çözülecek; şimdilik sayfa içi 404'lerle karşılaştır |
 | `verify` kırmızıyken commit | Zincirde pipe çıkış kodunu yutuyor | `if npm run verify; then git commit …; fi` biçimi; pipe yok |
 | PowerShell yerine cmd açık | `$env:` komutları çalışmaz | Satır başında `PS` yoksa önce `powershell` yaz |
+| `Şerit — …` hatası | Dal başkasının ya da ortak bir dosyayı değiştirmiş, dosya sahipsiz ya da dal adı kalıba uymuyor | Mesaj dosyayı, sahibini ve yolu söyler; `origin/main` eskiyse `git fetch` |
 
 Daha fazlası: [conventions.md](conventions.md), Known traps.
 

@@ -19,17 +19,22 @@ decisions. Nothing lands here without a person's decision. Phase scope and exit 
 
 ## Work packages
 
+Her şerit yalnız kendi başlığının altındaki satırları değiştirir. Yeni kayıt numaraları çakışmasın: Şerit A `B-100`'den, Şerit B `B-200`'den başlar.
+
+### Ortak ve biten (P-1, T-0)
+
 - **B-10** — Next.js iskeleti ve araçlar (TypeScript, ESLint, Prettier, Tailwind, Node 26, verify betikleri) — Phase: P-1 — Kind: work package — Status: done — Spec: [0001](done/0001-nextjs-iskeleti.md) — Source: project-start 2026-12-08
 - **B-11** — Docker'da PostgreSQL 18.7, Prisma 7.10.1, en küçük Post modeli ve örnek veri — Phase: P-1 — Kind: work package — Status: done — Spec: [0002](done/0002-veritabani-temeli.md) — Source: project-start 2026-12-08
 - **B-12** — `content/public` girişi ve `/blog/[slug]` dikey dilimi — Phase: P-1 — Kind: work package — Status: done — Spec: [0003](done/0003-ilk-blog-sayfasi.md) — Source: project-start 2026-12-08
 - **B-13** — dependency-cruiser ile FD-1…FD-4 denetimi — Phase: P-1 — Kind: work package — Status: done — Spec: [0004](done/0004-mimari-sinir-denetimi.md) — Source: project-start 2026-12-08
 - **B-14** — GitHub Actions CI, Vercel ve Neon bağlantısı — Phase: P-1 — Kind: work package — Status: done — Spec: [0005](done/0005-ci-ve-canli-ortam.md) — Source: project-start 2026-12-08
 - **B-30** — Tasarım temelleri: renk, yazı tipi, boşluk ve köşe değişkenleri, yazı tipleri, bileşen sayfası iskeleti, ham renk kodu yasağı — Phase: P-2 — Kind: work package — Status: done — Spec: [0006](done/0006-tasarim-temelleri.md) — Source: P-2 planlama 2026-12-09
-- **B-31** — Etkileşim bileşenleri: Düğme, Form alanı, Etiket/filtre, Simge, Logo — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0100) — Status: planned — Source: P-2 planlama 2026-12-09
-- **B-32** — Yönetim bileşenleri: İçerik durumu, Bildirim, Anahtar — Phase: P-2 — Kind: work package — Owner: Şerit B — Buğra (spec 0202) — Status: planned — Source: P-2 planlama 2026-12-09
-- **B-33** — Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0101) — Status: planned — Source: P-2 planlama 2026-12-09
-- **B-34** — Site üst ve alt bilgisi, gezinme bağlantısı — Phase: P-2 — Kind: work package — Owner: Şerit B — Buğra (spec 0201) — Status: planned — Source: P-2 planlama 2026-12-09
 - **B-37** — T-0: ekip sözleşmesi altyapısı — şema klasörü, bileşen sayfası bölümleri, sözleşme taslakları, şerit denetimi, bilinen bağımlılıklar — Phase: ortak — Kind: work package — Owner: Baki (spec 0007) — Status: active — Spec: [0007](active/0007-ekip-altyapisi.md) — Source: ekip planı 2026-12-20
+
+### Şerit A — Baki
+
+- **B-31** — Etkileşim bileşenleri: Düğme, Form alanı, Etiket/filtre, Simge, Logo — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0100) — Status: planned — Source: P-2 planlama 2026-12-09
+- **B-33** — Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0101) — Status: planned — Source: P-2 planlama 2026-12-09
 - **B-38** — Erişim çekirdeği: kullanıcı, argon2id, oturum, `requireSession`, kilit, TOTP, yedek kod, sıfırlama, hesap betiği, Resend — Phase: P-3 — Kind: work package — Owner: Şerit A — Baki (spec 0102) — Status: planned — Source: ekip planı 2026-12-20
 - **B-39** — Giriş ekranları ve e2e giriş yardımcısı — Phase: P-3 — Kind: work package — Owner: Şerit A — Baki (spec 0103) — Status: planned — Source: ekip planı 2026-12-20
 - **B-40** — Kategoriler ve etiketler — Phase: P-4 — Kind: work package — Owner: Şerit A — Baki (spec 0104) — Status: planned — Source: ekip planı 2026-12-20
@@ -38,6 +43,11 @@ decisions. Nothing lands here without a person's decision. Phase scope and exit 
 - **B-43** — Slug yönlendirmesi, okuma süresi, önem seviyesi ve CVE — Phase: P-6 — Kind: work package — Owner: Şerit A — Baki (spec 0107) — Status: planned — Source: ekip planı 2026-12-20
 - **B-44** — Ayarlar — Phase: P-7 — Kind: work package — Owner: Şerit A — Baki (spec 0108) — Status: planned — Source: ekip planı 2026-12-20
 - **B-45** — Yedek ve geri yükleme, güvenlik başlıkları, canlı yazar hesapları, B-29 — Phase: P-9 — Kind: work package — Owner: Şerit A — Baki (spec 0109) — Status: planned — Source: ekip planı 2026-12-20
+
+### Şerit B — Buğra
+
+- **B-32** — Yönetim bileşenleri: İçerik durumu, Bildirim, Anahtar — Phase: P-2 — Kind: work package — Owner: Şerit B — Buğra (spec 0202) — Status: planned — Source: P-2 planlama 2026-12-09
+- **B-34** — Site üst ve alt bilgisi, gezinme bağlantısı — Phase: P-2 — Kind: work package — Owner: Şerit B — Buğra (spec 0201) — Status: planned — Source: P-2 planlama 2026-12-09
 - **B-46** — Medya çekirdeği (ekransız): yükleme hattı, SVG temizliği, depo bağdaştırıcıları, kullanım sayısı — Phase: P-5 — Kind: work package — Owner: Şerit B — Buğra (spec 0200) — Status: planned — Source: ekip planı 2026-12-20
 - **B-47** — Ziyaretçi sayfaları 1: Ana Sayfa, Bloglar, Blog detay — Phase: P-8 — Kind: work package — Owner: Şerit B — Buğra (spec 0203) — Status: planned — Source: ekip planı 2026-12-20
 - **B-48** — Ziyaretçi sayfaları 2: Haberler, Haber detay, Hakkımızda, Türkçe 404/500 (B-27), hâller — Phase: P-8 — Kind: work package — Owner: Şerit B — Buğra (spec 0204) — Status: planned — Source: ekip planı 2026-12-20
@@ -67,3 +77,11 @@ decisions. Nothing lands here without a person's decision. Phase scope and exit 
 - **B-29** — Örnek verinin canlıdan kaldırılması: canlı Neon veritabanında spec 0002'nin üç örnek yazısı var (`ornek-yayinda-yazi`, `ornek-taslak-yazi`, `ornek-zamanlanmis-yazi`); ön izleme dalları da onları kopyalar. Ayrıca Vercel'de `DATABASE_URL` değişkenlerinin "Sensitive" yapılması (Vercel "Needs Attention" uyarısı) ve kullanılmayan `vercel-dev` Neon dalının gözden geçirilmesi — Phase: P-9 — Kind: deferred decision — Source: spec 0005 (A-4) — öneri: gerçek içerik girilmeden önce sil; `npm run smoke` o zaman gerçek bir yazıya göre güncellenir — deferred by Abdulbaki Imsal, 2026-12-08, bugün canlıda yalnız örnek veri var
 - **B-35** — `text/muted` kontrastı: Figma'daki `text/muted` (#6b7280) `bg/base` (#0a0e14) üzerinde 3,98:1 (WCAG AA normal metin 4,5:1); `bg/surface`/`bg/elevated` üzerinde daha da düşük. Seçenekler: Figma'da rengi açmak (örn. 4,5:1'i sağlayan bir ton) ya da rengi yalnız büyük metin ve süs için kullanmak — Phase: P-2 — Kind: deferred decision — Source: spec 0006 öz-denetim G-1 — öneri: B-31 başlamadan Figma'da rengi açmak; bileşenlerde açıklama metni bu rengi kullanıyor olabilir — deferred by Abdulbaki Imsal, 2026-12-09, B-30 rengi değiştirmiyor
 - **B-36** — Ham renk denetiminin kalan açıkları: Tailwind keyfi özelliği (`[color:red]`) ve bileşik keyfi değer içinde adlandırılmış renk (`shadow-[0_0_4px_red]`) yakalanmıyor; `rgb(`/`#…` biçimleri ve `bg-[red]`, `text-[color:white]` yakalanıyor — Phase: P-2 — Kind: deferred decision — Source: spec 0006 doğrulama notu — öneri: B-31'de gölge ve kenarlık değerleri gelirken desen genişletilsin — deferred by Abdulbaki Imsal, 2026-12-09 ("kendi önerdiğin yollarla devam et"), ölçütün saydığı biçimler yakalanıyor
+
+### Yeni ertelenenler — Şerit A (Baki)
+
+- Henüz yok.
+
+### Yeni ertelenenler — Şerit B (Buğra)
+
+- Henüz yok.

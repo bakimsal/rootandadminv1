@@ -51,6 +51,8 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 - dependency-cruiser: FD-1…FD-4 ([architecture.md](architecture.md)).
 - `scripts/check-raw-colors.ts`: ham renk yasağı (`npm run arch` içinde).
 - axe (`@axe-core/playwright`): bileşen sayfasında WCAG 2.1 A/AA (uçtan uca testlerde).
+- `scripts/check-lanes.ts`: dosya sahipliği (`npm run lanes`; [ekip-plani.md](ekip-plani.md)). Bir kaza önleyicidir, güvenlik duvarı değil: betiğin kendisini değiştiren PR'ı onaylayan kişi görür.
+- `test/sozlesme/sozlesmeler.test.ts`: şeritler arası imzalar (`npm run typecheck`).
 - `npm audit --audit-level=high`: bilinen yüksek ve kritik açıklar.
 
 ## Known traps
@@ -59,3 +61,11 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 - Next.js'in sayfa ve veri önbelleği yanlış kurulursa panel verisini ya da yayımlanmamış içeriği ziyaretçiye sunabilir — panel sayfaları her zaman dinamik çalışır, ziyaretçi sayfaları yalnız `content/public` verisini önbelleğe alır, yayımlama/yayından kaldırma/silme ilgili önbelleği yeniler — Next.js belgeleri, "Caching".
 - Kullanıcının yüklediği SVG içine betik gömülebilir ve sitenin kendi adresinden sunulursa kalıcı XSS olur — SVG yüklenirken temizlenir ve dosyalar ayrı bir medya alan adından sunulur — OWASP File Upload Cheat Sheet.
 - Tailwind 4 bir tema değişkenini yalnız bir sınıfta kullanılıyorsa CSS'e yazar; `style={{ background: "var(--color-…)" }}` gibi doğrudan kullanılan değişken çıktıda yoksa öğe sessizce renksiz kalır — tema `@theme static` ile tanımlanır ve bileşen sayfasındaki renk kutuları uçtan uca testte hesaplanmış renkle denetlenir — Tailwind CSS belgeleri, "Theme variables"; spec 0006.
+
+## Known traps — Şerit A (Baki)
+
+- Henüz yok.
+
+## Known traps — Şerit B (Buğra)
+
+- Henüz yok.

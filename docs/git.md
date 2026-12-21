@@ -4,10 +4,10 @@
 
 - New behavior: `feature/<spec number>-<short name>`; there is no branch without a spec. ANALYZE creates it when the spec gets its number, and the spec, the plan and every gate record are committed there.
 - Changed behavior: `change/<spec number>-<short name>`, from a mini-spec.
-- Defects: `fix/<report id>-<short name>`.
-- Small changes: `trivial/<short name>` (see below).
-- Spec numbers are reserved per lane ([ekip-plani.md](ekip-plani.md)): Şerit A (Baki) `01xx`, Şerit B (Buğra) `02xx`; the branch number decides the lane that the lane check (`npm run lanes`, from T-0) allows.
-- Adding a dependency: `deps/<paket>` — only `package.json` dependencies and `package-lock.json`, merged the same day.
+- Defects: `fix/a-<report id>-<short name>` (Baki), `fix/b-…` (Buğra).
+- Small changes: `trivial/a-<short name>` (Baki), `trivial/b-…` (Buğra) (see below).
+- Spec numbers are reserved per lane ([ekip-plani.md](ekip-plani.md)): Şerit A (Baki) `01xx`, Şerit B (Buğra) `02xx`; the branch name decides which files `npm run lanes` allows ([sahiplik.json](sahiplik.json), spec 0007). A branch name it cannot place is an error. New backlog entries and decision records follow the same split: A `B-100…` / `01xx`, B `B-200…` / `02xx`.
+- Adding a dependency: `deps/<paket>` — only `package-lock.json` and the dependency sections of `package.json` (`dependencies`, `devDependencies`, `overrides`, `allowScripts`), merged the same day.
 - Changing a frozen shared file or a contract: `chore/ortak-<kısa ad>`, approved by both.
 - The output of Project Start: `chore/project-start`.
 
@@ -27,7 +27,7 @@
 
 ## Small changes
 
-Policy: küçük değişiklik (yazım hatası, etiket metni) spec gerektirmez; `trivial/<kısa ad>` dalında tek dar bir commit ve bir pull request ile girer, tek kişi inceler. Ekip arkadaşı katılana kadar inceleyen depo sahibidir ve CI yeşil olmalıdır; katıldıktan sonra her pull request'i diğer kişi inceler.
+Policy: küçük değişiklik (yazım hatası, etiket metni) spec gerektirmez; `trivial/a-<kısa ad>` ya da `trivial/b-<kısa ad>` dalında tek dar bir commit ve bir pull request ile girer, tek kişi inceler. Ekip arkadaşı katılana kadar inceleyen depo sahibidir ve CI yeşil olmalıdır; katıldıktan sonra her pull request'i diğer kişi inceler.
 
 Applies only to a change that alters no acceptance criterion and touches no shared code
 ([process.md](process.md), Change requests). It is always one narrow commit with the verification command
