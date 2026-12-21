@@ -64,7 +64,13 @@ export function sahiplikHatalari(harita: Harita, dosyalar: string[]): string[] {
 }
 
 export function izinBul(dal: string): Izin | null {
-  if (/^chore\/ortak-./.test(dal) || /^feature\/0007-./.test(dal)) {
+  // GitHub'ın "Revert" düğmesi `revert-<PR>-<dal>` açar; geri alma ortak iştir (docs/git.md).
+  // Son ad yalnız bu denetimi getiren daldır; birleşince silinir.
+  if (
+    /^chore\/ortak-./.test(dal) ||
+    /^revert-\d+-./.test(dal) ||
+    dal === "feature/0007-ekip-altyapisi"
+  ) {
     return "hepsi";
   }
   if (/^deps\/./.test(dal)) return "bagimlilik";
@@ -173,6 +179,8 @@ export function denetle(kok: string, ortam: Ortam = {}): string[] {
     ];
   }
 
+  if (izin === "hepsi") return hatalar;
+
   // Taşıma, silme + ekleme sayılır; commit'lenmemiş değişiklikler de dahil.
   const degisen = [
     ...liste("diff", "--name-only", "--no-renames", "-z", ata),
@@ -180,8 +188,15 @@ export function denetle(kok: string, ortam: Ortam = {}): string[] {
   ];
   // Dal kendi haritasıyla kendine izin veremez: main'deki harita uygulanır.
   const anaHarita = dene("show", `${ANA_DAL}:${HARITA_YOLU}`);
-  const harita = anaHarita ? (JSON.parse(anaHarita) as Harita) : buradaki;
-  hatalar.push(...seritHatalari(harita, izin, degisen));
+  if (!anaHarita) {
+    return [
+      ...hatalar,
+      `Şerit — ${ANA_DAL}'de ${HARITA_YOLU} yok, sahiplik denetlenemiyor. \`git fetch origin main\` çalıştır.`,
+    ];
+  }
+  hatalar.push(
+    ...seritHatalari(JSON.parse(anaHarita) as Harita, izin, degisen),
+  );
   if (izin === "bagimlilik" && degisen.includes("package.json")) {
     hatalar.push(
       ...paketHatalari(

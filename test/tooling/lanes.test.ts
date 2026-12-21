@@ -92,6 +92,9 @@ describe("dal adı → izin", () => {
     ["deps/sharp", "bagimlilik"],
     ["chore/ortak-x", "hepsi"],
     ["feature/0007-ekip-altyapisi", "hepsi"],
+    ["feature/0007-baska-is", null],
+    ["revert-12-feature/0200-medya", "hepsi"],
+    ["revert-medya", null],
     ["feature/0300-x", null],
     ["feature/medya", null],
     ["fix/x", null],
@@ -200,6 +203,17 @@ describe("geçici git deposunda denetim", () => {
     expect(denetle(depo)).toEqual([
       expect.stringContaining("a/bir.ts Baki'nin"),
       expect.stringContaining("docs/sahiplik.json ortak"),
+    ]);
+  });
+
+  it("main'de harita yoksa dalın kendi haritası geçerli olmaz", () => {
+    git("rm", "-q", "--cached", "docs/sahiplik.json");
+    git("commit", "-q", "-m", "haritasız main");
+    git("update-ref", "refs/remotes/origin/main", "HEAD");
+    dal("feature/0200-x");
+    kaydet();
+    expect(denetle(depo)).toEqual([
+      expect.stringContaining("origin/main'de docs/sahiplik.json yok"),
     ]);
   });
 

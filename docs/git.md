@@ -9,6 +9,7 @@
 - Spec numbers are reserved per lane ([ekip-plani.md](ekip-plani.md)): Şerit A (Baki) `01xx`, Şerit B (Buğra) `02xx`; the branch name decides which files `npm run lanes` allows ([sahiplik.json](sahiplik.json), spec 0007). A branch name it cannot place is an error. New backlog entries and decision records follow the same split: A `B-100…` / `01xx`, B `B-200…` / `02xx`.
 - Adding a dependency: `deps/<paket>` — only `package-lock.json` and the dependency sections of `package.json` (`dependencies`, `devDependencies`, `overrides`, `allowScripts`), merged the same day.
 - Changing a frozen shared file or a contract: `chore/ortak-<kısa ad>`, approved by both.
+- Undoing a merged pull request: GitHub's "Revert" button opens `revert-<PR>-…`; it counts as shared work and needs both approvals.
 - The output of Project Start: `chore/project-start`.
 
 ## Commits
