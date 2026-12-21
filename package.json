@@ -32,11 +32,14 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "argon2": "0.45.3",
     "next": "16.5.1",
+    "otplib": "13.6.0",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -60,13 +63,15 @@
     "vitest": "5.1.2"
   },
   "overrides": {
-    "effect": "3.22.6"
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
   },
   "allowScripts": {
     "@prisma/engines@7.10.1": true,
     "prisma@7.10.1": true,
     "esbuild@0.28.2": true,
     "ssh2": false,
-    "protobufjs": false
+    "protobufjs": false,
+    "argon2": false
   }
 }
