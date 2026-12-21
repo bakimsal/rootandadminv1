@@ -12,7 +12,10 @@ for (const sunucu of ["http://localhost:3100", "http://localhost:3101"]) {
     });
     expect(response.status()).toBe(307);
     expect(response.headers().location).toBe("/yonetim/giris");
-    expect(await response.text()).not.toContain("Gösterge Paneli");
+    // Ne sayfanın ne de panel yerleşiminin içeriği gider.
+    const govde = await response.text();
+    expect(govde).not.toContain("Gösterge Paneli");
+    expect(govde).not.toContain("data-panel");
 
     // Giriş ekranı B-39'da gelir (bugün 404); bu test onun gelmesiyle değişmez.
     await page.goto(`${sunucu}/yonetim`);

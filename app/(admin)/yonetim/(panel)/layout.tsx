@@ -1,0 +1,17 @@
+// Panel yerleşimi (Şerit A). Görünümü B-33 ile gelir.
+import { requireSession } from "@/src/modules/auth";
+
+export const dynamic = "force-dynamic";
+
+// Yerleşim de oturumu kendisi denetler: Next.js yerleşimi sayfanın yönlendirmesinden bağımsız çizer ve
+// denetlemeseydi içeriği oturumsuz isteğe giderdi (SA-1, spec 0007 review M-1). Giriş ekranları bu
+// yüzden `(panel)` dışında, `(giris)` grubundadır.
+export default async function PanelLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  await requireSession();
+
+  return <div data-panel>{children}</div>;
+}
