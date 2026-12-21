@@ -177,15 +177,17 @@ test.describe("tasarım temelleri (spec 0006)", () => {
     page,
   }) => {
     await page.goto(BILESENLER);
-    await expect(page.locator("h2")).toHaveText([
-      "Renkler",
-      "Tipografi",
-      "Boşluk ve köşeler",
-      "Etkileşim bileşenleri",
-      "Yönetim bileşenleri",
-      "Panel yerleşimi",
-      "Site üst ve alt bilgisi",
-      "Editör",
+    // Yalnız bölüm başlıkları: sahibi bölümünün içine yeni başlık eklerse bu test değişmez.
+    const sira = await page
+      .locator('#renkler, h2[id^="bolum-"]')
+      .evaluateAll((basliklar) => basliklar.map((baslik) => baslik.id));
+    expect(sira).toEqual([
+      "renkler",
+      "bolum-etkilesim",
+      "bolum-yonetim",
+      "bolum-panel",
+      "bolum-site",
+      "bolum-editor",
     ]);
   });
 
