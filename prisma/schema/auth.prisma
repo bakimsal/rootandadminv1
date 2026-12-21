@@ -1,0 +1,2 @@
+// Erişim (auth modülü, Şerit A). Tablolar B-38 ile gelir.
+// Başka modüle bağ Prisma ilişkisi değil, düz kimlik alanıdır (docs/ekip-plani.md, K-1).

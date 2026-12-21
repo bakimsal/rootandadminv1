@@ -6,14 +6,9 @@ export default defineConfig({
       {
         test: {
           name: "unit",
-          include: [
-            "src/**/*.test.ts",
-            "test/architecture/**/*.test.ts",
-            "test/smoke/**/*.test.ts",
-            "test/config/**/*.test.ts",
-            "test/tooling/**/*.test.ts",
-          ],
-          exclude: ["src/**/*.int.test.ts"],
+          // Yeni bir test klasörü için bu dosyaya dokunmak gerekmez (spec 0007, AC-10).
+          include: ["{src,app,test,scripts}/**/*.test.{ts,tsx}"],
+          exclude: ["**/*.int.test.ts"],
           // testing.md (Determinism): testler makinenin saat diliminden bağımsız.
           env: { TZ: "UTC" },
         },
@@ -21,7 +16,7 @@ export default defineConfig({
       {
         test: {
           name: "integration",
-          include: ["src/**/*.int.test.ts"],
+          include: ["{src,test}/**/*.int.test.ts"],
           globalSetup: ["test/integration/global-setup.ts"],
           // testing.md (Determinism): testler makinenin saat diliminden bağımsız.
           env: { TZ: "UTC" },

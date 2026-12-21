@@ -1,0 +1,10 @@
+// Üreteç ve veri kaynağı (ortak dosya). Modeller modül başına kendi dosyasındadır (docs/ekip-plani.md, K-1).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/modules/db/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}

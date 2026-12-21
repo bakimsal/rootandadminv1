@@ -1,13 +1,5 @@
-// Veri modeli. Kurallar: docs/domain.md (BR, INV), docs/conventions.md (Data rules).
-
-generator client {
-  provider = "prisma-client"
-  output   = "../src/modules/db/generated"
-}
-
-datasource db {
-  provider = "postgresql"
-}
+// İçerik (content modülü, Şerit A). Kurallar: docs/domain.md (BR, INV), docs/conventions.md (Data rules).
+// Başka modüle bağ Prisma ilişkisi değil, düz kimlik alanıdır (docs/ekip-plani.md, K-1).
 
 enum PostType {
   BLOG
