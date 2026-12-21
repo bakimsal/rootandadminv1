@@ -173,6 +173,22 @@ test.describe("tasarım temelleri (spec 0006)", () => {
     );
   });
 
+  test("bölümler sabit sırayla gösterilir (spec 0007, AC-5)", async ({
+    page,
+  }) => {
+    await page.goto(BILESENLER);
+    await expect(page.locator("h2")).toHaveText([
+      "Renkler",
+      "Tipografi",
+      "Boşluk ve köşeler",
+      "Etkileşim bileşenleri",
+      "Yönetim bileşenleri",
+      "Panel yerleşimi",
+      "Site üst ve alt bilgisi",
+      "Editör",
+    ]);
+  });
+
   test("bileşen sayfası kapalıyken bulunamayan bir içerikle aynı 404 (AC-5)", async ({
     page,
   }) => {
