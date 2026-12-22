@@ -8,6 +8,8 @@ export type IcerikDugumu = {
   type: string;
   text?: string;
   attrs?: Record<string, JsonDeger>;
+  // Metin biçimleri (kalın, bağlantı…); gösterimi B-50'de gelir.
+  marks?: { type: string; attrs?: Record<string, JsonDeger> }[];
   content?: IcerikDugumu[];
 };
 

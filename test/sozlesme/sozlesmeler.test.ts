@@ -55,6 +55,7 @@ it("paylaşılan tipler", () => {
     type: string;
     text?: string;
     attrs?: Record<string, Json>;
+    marks?: { type: string; attrs?: Record<string, Json> }[];
   }>();
   expectTypeOf<IcerikDugumu["content"]>().toEqualTypeOf<
     IcerikDugumu[] | undefined
