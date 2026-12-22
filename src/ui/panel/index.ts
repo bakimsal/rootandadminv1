@@ -1,2 +1,5 @@
-// Panel yerleşimi (Şerit A, docs/ekip-plani.md K-2) B-33'te gelir.
-export {};
+// Panel yerleşimi (Şerit A, spec 0101). Yalnız app/(admin)/yonetim/(panel)/layout.tsx kullanır.
+export {
+  PanelYerlesimi,
+  type PanelYerlesimiProps,
+} from "./panel-yerlesimi.client";
