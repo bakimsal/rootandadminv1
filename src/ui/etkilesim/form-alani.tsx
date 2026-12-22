@@ -11,7 +11,7 @@ type Ortak = {
 };
 type Kendi<Oge extends "input" | "textarea" | "select"> = Omit<
   ComponentProps<Oge>,
-  "className" | "aria-invalid" | "aria-describedby"
+  "className" | "aria-invalid"
 >;
 
 export type FormAlaniProps = Ortak &
@@ -56,7 +56,11 @@ export function FormAlani(props: FormAlaniProps) {
         {...props}
         id={id}
         aria-invalid={hata ? true : undefined}
-        aria-describedby={aciklama ? aciklamaId : undefined}
+        aria-describedby={
+          [aciklama && aciklamaId, props["aria-describedby"]]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
       />
       {aciklama && (
         <p
