@@ -23,6 +23,8 @@ const RAW_COLOR = new RegExp(
     String.raw`(?<![\w&])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])`,
     String.raw`\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(`,
     String.raw`-\[(?:color:)?(?:${NAMED_COLORS.join("|")})\]`,
+    // B-36: keyfi özellik (`[color:red]`) ve bileşik keyfi değer (`shadow-[0_0_4px_red]`).
+    String.raw`(?<=-\[[^\]\s"']*[_,(:]|\[[a-z-]+:(?:[^\]\s"']*[_,(])?)(?:${NAMED_COLORS.join("|")})(?=[\]_,)/])`,
   ].join("|"),
   "gi",
 );

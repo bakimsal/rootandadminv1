@@ -16,17 +16,20 @@
     "bg/elevated": "#1a2230",
     "text/primary": "#e5e7eb",
     "text/secondary": "#9ca3af",
-    "text/muted": "#6b7280",
+    "text/muted": "#848a98",
     "text/on-accent": "#0a0e14",
     "accent/primary": "#22d3ee",
     "accent/hover": "#67e8f9",
+    "accent/pressed": "#0891b2",
     "accent/muted": "#22d3ee1f",
     "accent/secondary": "#818cf8",
     "border/default": "#1f2937",
     "border/strong": "#2d3748",
     "status/success": "#22c55e",
     "status/warning": "#f59e0b",
-    "status/danger": "#ef4444"
+    "status/danger": "#ef4444",
+    "status/danger-hover": "#f87171",
+    "status/danger-pressed": "#b91c1c"
   },
   "typography": {
     "Display": {
