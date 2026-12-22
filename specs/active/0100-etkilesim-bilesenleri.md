@@ -1,6 +1,6 @@
 # Spec 0100 — Etkileşim bileşenleri
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0100-plan.md
 Sensitive area: none
