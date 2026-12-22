@@ -142,7 +142,7 @@ function Kontrol(
       const oge = ogeOzellikleri(props);
       return (
         <label
-          className={`flex min-h-11 items-center gap-3 text-small ${props.disabled ? "text-text-muted" : "text-text-secondary"}`}
+          className={`flex min-h-11 items-center gap-3 pointer-coarse:min-w-11 text-small ${props.disabled ? "text-text-muted" : "text-text-secondary"}`}
         >
           <span className="relative flex shrink-0">
             <input {...oge} type="checkbox" className={`${KUTU} ${kenarlik}`} />

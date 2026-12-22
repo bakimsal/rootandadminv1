@@ -674,11 +674,11 @@ test.describe("etkileşim bileşenleri (spec 0100)", () => {
             return { ad: el.textContent || el.ariaLabel, width, height };
           }),
         );
-      expect(kutular.length).toBeGreaterThan(25);
-      for (const { ad, width, height } of kutular) {
-        expect(width, ad!).toBeGreaterThanOrEqual(44);
-        expect(height, ad!).toBeGreaterThanOrEqual(44);
-      }
+      expect(kutular.length).toBeGreaterThan(30);
+      // Hepsi birden söylenir: biri düzeltilince diğeri gizli kalmasın.
+      expect(
+        kutular.filter(({ width, height }) => width < 44 || height < 44),
+      ).toEqual([]);
     });
   });
 });

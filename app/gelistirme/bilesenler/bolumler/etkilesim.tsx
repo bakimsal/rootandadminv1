@@ -83,9 +83,6 @@ export default function Bolum() {
           <DugmeBaglantisi href="#bolum-etkilesim" sagSimge="arrow-right">
             Bağlantı
           </DugmeBaglantisi>
-          <Dugme tur="tehlike" boyut="kucuk">
-            Sil
-          </Dugme>
           <IkonDugmesi simge="menu" etiket="Menüyü aç" />
           <IkonDugmesi simge="pencil" etiket="Düzenle" boyut="kucuk" />
           <IkonDugmesi simge="trash" etiket="Sil (devre dışı)" disabled />
@@ -134,6 +131,26 @@ export default function Bolum() {
           ))}
           <FormAlani tur="metin" etiket="Gizli etiket" etiketGizli />
           <FormAlani tur="onay" etiket="Beni hatırla" defaultChecked />
+        </div>
+      </Grup>
+
+      <Grup baslik="En dar hâller">
+        <p className="text-small text-text-secondary">
+          Dokunmatik ekranda her biri en az 44 × 44 px dokunma alanı kaplar.
+        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          {BOYUTLAR.map(([boyut]) => (
+            <Dugme key={boyut} tur="ikincil" boyut={boyut}>
+              1
+            </Dugme>
+          ))}
+          <DugmeBaglantisi href="#bolum-etkilesim" tur="ikincil" boyut="kucuk">
+            2
+          </DugmeBaglantisi>
+          <Filtre secili={false}>3</Filtre>
+          <div className="w-fit">
+            <FormAlani tur="onay" etiket="Satırı seç" etiketGizli />
+          </div>
         </div>
       </Grup>
 
