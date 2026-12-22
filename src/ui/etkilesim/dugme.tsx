@@ -11,8 +11,9 @@ type Gorunum = {
 };
 
 // Klavye odağı: 2 px camgöbeği halka, 2 px boşluk (Figma, "Odak görünür olmalı").
+// Dokunmatikte her boy ve tür en az 44 × 44 px (spec 0100, D-4).
 const ORTAK =
-  "inline-flex shrink-0 items-center justify-center border cursor-pointer outline-offset-2 outline-accent-primary focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-35";
+  "inline-flex shrink-0 items-center justify-center border cursor-pointer outline-offset-2 outline-accent-primary focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-35 pointer-coarse:min-h-11 pointer-coarse:min-w-11";
 const YAZI = "gap-2 rounded-control text-small leading-5 font-semibold";
 
 // Tehlike yazısı Figma'nın ilk hâlinden koyu: açık yazı kırmızıda okunmuyordu (spec 0100, D-1).
@@ -27,10 +28,10 @@ const TUR = {
     "border-transparent bg-status-danger text-text-on-accent not-disabled:hover:bg-status-danger-hover not-disabled:active:bg-status-danger-pressed not-disabled:active:text-text-primary",
 };
 
-// İç boşluk Figma'da 12/16/24 px; 1 px'i kenarlık. Dokunmatikte en az 44 px (D-4).
+// İç boşluk Figma'da 12/16/24 px; 1 px'i kenarlık.
 const BOYUT = {
-  kucuk: "h-8 px-[11px] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
-  orta: "h-10 px-[15px] pointer-coarse:min-h-11",
+  kucuk: "h-8 px-[11px]",
+  orta: "h-10 px-[15px]",
   buyuk: "h-12 px-[23px]",
 };
 
@@ -115,7 +116,7 @@ export function IkonDugmesi({
       aria-label={etiket}
       className={`${ORTAK} ${
         kucuk
-          ? `size-8 rounded-small pointer-coarse:size-11 ${TUR.ikincil}`
+          ? `size-8 rounded-small ${TUR.ikincil}`
           : `size-11 rounded-control ${TUR.yalin}`
       }`}
     >
