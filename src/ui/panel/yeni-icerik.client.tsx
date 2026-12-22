@@ -57,7 +57,10 @@ export function YeniIcerik() {
               <Link
                 href={yol}
                 prefetch={false}
-                onClick={() => setAcik(false)}
+                onClick={() => {
+                  setAcik(false);
+                  dugmeRef.current?.focus();
+                }}
                 className="flex h-11 items-center gap-3 rounded-small px-3 text-small text-text-primary outline-accent-primary hover:bg-accent-muted focus-visible:outline-2 active:bg-bg-surface"
               >
                 <span className="text-accent-primary">
