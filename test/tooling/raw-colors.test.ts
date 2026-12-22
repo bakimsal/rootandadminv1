@@ -21,9 +21,15 @@ describe("ham renk denetimi (scripts/check-raw-colors.ts)", () => {
         { file: "app/buyuk-harf.ts", line: 1, value: "RGB(" },
         { file: "app/buyuk-harf.ts", line: 2, value: "-[red]" },
         { file: "app/buyuk-harf.ts", line: 2, value: "-[color:White]" },
+        // B-36: keyfi özellik ve bileşik keyfi değerin içindeki adlandırılmış renk.
+        { file: "app/keyfi-ozellik.ts", line: 1, value: "red" },
+        { file: "app/keyfi-ozellik.ts", line: 1, value: "Blue" },
+        { file: "app/keyfi-ozellik.ts", line: 3, value: "red" },
+        { file: "app/keyfi-ozellik.ts", line: 3, value: "white" },
+        { file: "app/keyfi-ozellik.ts", line: 3, value: "black" },
       ]),
     );
-    expect(found).toHaveLength(10);
+    expect(found).toHaveLength(15);
   });
 
   it("tema dosyası, değişkenler, bağlantı çapaları, HTML varlıkları ve renk olmayan keyfi değerler serbest", () => {
