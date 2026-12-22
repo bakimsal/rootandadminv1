@@ -3,8 +3,9 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./generated/client";
 
-export { PostStatus, PostType } from "./generated/client";
-export type { Post, PrismaClient } from "./generated/client";
+// Üretilen bütün model ve enum tipleri buradan açılır; yeni tablo ekleyen paket bu ortak dosyaya dokunmaz
+// (spec 0007 review R2-L-2).
+export * from "./generated/client";
 
 export function createPrismaClient(connectionString: string): PrismaClient {
   // pg'nin varsayılan bağlantı zaman aşımı yok (Prisma 7); askıda kalmasın.

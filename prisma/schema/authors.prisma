@@ -1,0 +1,2 @@
+// Yazar profilleri (authors modülü, Şerit B). Tablolar B-51 ile gelir.
+// Başka modüle bağ Prisma ilişkisi değil, düz kimlik alanıdır (docs/ekip-plani.md, K-1).

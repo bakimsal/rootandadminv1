@@ -1,0 +1,2 @@
+// Ayarlar (settings modülü, Şerit A). Tablolar B-44 ile gelir.
+// Başka modüle bağ Prisma ilişkisi değil, düz kimlik alanıdır (docs/ekip-plani.md, K-1).

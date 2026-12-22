@@ -35,7 +35,7 @@ Spec numaraları **önceden ayrıldı** ve hiç çakışmaz: T-0 → `0007`; Şe
 |---|---|---|---|---|---|---|
 | **B-37** | 0007 | A (tek başına) | ortak | **T-0: sözleşme altyapısı** (bölüm 5) | — | 1 |
 | B-31 | 0100 | A | P-2 | Etkileşim bileşenleri: Düğme (birincil, ikincil, ikon; bütün durumlar), Form alanı, Etiket/filtre, Simge, Logo; `text/muted` → `#848a98` (B-35); ham renk açıkları (B-36) | — | 3 |
-| B-33 | 0101 | A | P-2 | Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü (`app/(admin)/yonetim/layout.tsx`) | — | 2 |
+| B-33 | 0101 | A | P-2 | Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü (`app/(admin)/yonetim/(panel)/layout.tsx`) | — | 2 |
 | B-38 | 0102 | A | P-3 | Erişim çekirdeği: kullanıcı, şifre (argon2id), oturum, `requireSession`, kaba kuvvet kilidi, TOTP + yedek kodlar, sıfırlama jetonu, hesap oluşturma betiği, Resend | SA-1 | 4 |
 | B-39 | 0103 | A | P-3 | Giriş ekranları: giriş, giriş hatası, 2FA, yedek kod, şifremi unuttum, bağlantı gönderildi, yeni şifre (masaüstü + mobil); e2e giriş yardımcısı | SA-1 | 3 |
 | B-40 | 0104 | A | P-4 | Kategoriler ve etiketler: modül, ekranlar, BR-6, silme onayı | — | 3 |
@@ -85,6 +85,8 @@ Hedef: **yaklaşık 6 hafta** (29 iş günü + inceleme bekleme payı). Her sat�
 | S-5 | Buğra (B-53, B-52) | B-41 içerik modeli + B-40 `taxonomy/public` | Hafta 6 | B-51 yazarlar |
 | S-6 | Baki (B-42, B-43) | B-53'ün önbellek yenileme fonksiyonu (K-6) | — | T-0'da boş fonksiyon olarak var; Baki baştan çağırır, Buğra içini doldurur |
 
+**Beklenen ortak PR'lar** (dondurulmuş bir dosya gerektiği için; `chore/ortak-…`, ikinizin onayı, paketten bir gün önce açılır): B-38 — `playwright.config.ts` ve `test/e2e/run.ts` (giriş testlerinin ayarları); B-49 — `next.config.ts` (medya adresleri); B-45 — `next.config.ts` (güvenlik başlıkları); B-43 ve B-52'den önce — eksik sözleşmeler (B-102); B-53'ten önce — FD-1'in genişlemesi (B-101).
+
 Bir bekleme noktası kayarsa: bekleyen kişi sıradaki bağımsız paketine geçer (her şeritte en az bir bağımsız paket sırada durur); sıra değişikliği bu tabloya yazılır.
 
 ## 4. Dosya sahipliği
@@ -98,12 +100,9 @@ src/modules/settings/**
 src/modules/content/**            (public.ts HARİÇ — o Şerit B'nin)
 src/ui/etkilesim/**               Düğme, FormAlani, Etiket, Simge, Logo
 src/ui/panel/**                   panel yerleşimi
-app/(admin)/yonetim/layout.tsx
-app/(admin)/yonetim/giris/**      ve diğer giriş/şifre ekranları
-app/(admin)/yonetim/bloglar/**
-app/(admin)/yonetim/haberler/**
-app/(admin)/yonetim/kategoriler/**
-app/(admin)/yonetim/ayarlar/**
+app/(admin)/yonetim/(panel)/{layout,error,loading,not-found}.tsx
+app/(admin)/yonetim/(panel)/{bloglar,haberler,kategoriler,ayarlar}/**
+app/(admin)/yonetim/(giris)/**    giriş ve şifre ekranları (panel yerleşiminin dışında)
 app/api/auth/**
 app/theme.css, design/figma-tokens.json   (tasarım değerleri; B-31 ve sonrası)
 prisma/schema/auth.prisma, taxonomy.prisma, content.prisma, settings.prisma
@@ -111,7 +110,7 @@ scripts/hesap-olustur.ts
 e2e/giris.spec.ts, e2e/icerik-paneli.spec.ts, e2e/kategoriler.spec.ts, e2e/ayarlar.spec.ts
 e2e/yardimci/giris.ts             giriş yardımcısı (B-39 teslim eder)
 app/gelistirme/bilesenler/bolumler/{temeller,etkilesim,panel}.tsx
-specs/{active,done,plans}/01??-*  ve 0007
+specs/{active,done,plans}/01??-*  (0007 ortaktır)
 ```
 
 ### 4.2 Şerit B — yalnız Buğra değiştirir
@@ -128,9 +127,9 @@ app/(site)/**                     bütün ziyaretçi sayfaları
 app/page.tsx                      bugünkü ana sayfa yer tutucusu (B-47'de app/(site)'a taşınır)
 app/not-found.tsx, app/error.tsx, app/global-error.tsx   (B-27)
 app/sitemap.ts, app/robots.ts
-app/(admin)/yonetim/page.tsx      gösterge paneli
-app/(admin)/yonetim/medya/**
-app/(admin)/yonetim/yazarlar/**
+app/(admin)/yonetim/(panel)/page.tsx      gösterge paneli
+app/(admin)/yonetim/(panel)/medya/**
+app/(admin)/yonetim/(panel)/yazarlar/**
 app/api/medya/**
 prisma/schema/media.prisma, authors.prisma
 e2e/site.spec.ts, e2e/medya.spec.ts, e2e/yazarlar.spec.ts, e2e/gosterge.spec.ts (+ mevcut e2e/blog.spec.ts)
@@ -148,6 +147,8 @@ specs/{active,done,plans}/02??-*
 
 **Belgeler:** her paket kendi spec ve plan dosyasına yazar (çakışmaz). Ortak belgelerde (`docs/architecture.md`, `docs/conventions.md`, `docs/testing.md`, `specs/backlog.md`) T-0 her şerit için **ayrı bölüm** açar; herkes yalnız kendi bölümüne yazar. Ayrı bölümlere yapılan değişiklikler git'te çakışmaz. Bir şeridin bölümü dışında belge değişikliği gerekiyorsa ortak PR.
 
+**Yukarıda yazmayan sahipler** (spec 0007): A — `prisma/seed.ts`, `scripts/hesap-olustur*`, `scripts/yedek*`, ham renk denetimi ve testi, `src/lib/result*`, `proxy.ts`, `e2e/tasarim.spec.ts`, `test/config/tokens.test.ts`, `.github/workflows/yedek.yml`; B — `src/lib/format-date*`, `src/modules/content/ziyaretci-sorgulari*`, `public/**`, `app/icon*`, `app/opengraph-image*`. Bir bileşenin görseli (ör. logo) bileşenin kendi klasöründe durur. Yeni bir yardımcı önce kendi modülüne konur; iki şeridin de kullanacağı `src/lib/` dosyası ortak PR ile gelir. Migration klasörü, zamandan hemen sonraki modülün sahibinindir (`20270101000000_media_ilk` → B, `…_content_media_id` → A). İkisine açık belgeler: `specs/backlog.md`, `docs/architecture.md`, `docs/conventions.md`, `docs/testing.md`, `docs/security.md`, `docs/decisions/**`, `.env.example`. Dal adları: [git.md](git.md).
+
 **Sahiplik haritası** makinece okunur hâliyle `docs/sahiplik.json`'dadır (T-0); `npm run lanes` ve CI onu okur. Bu bölüm ile dosya çelişirse dosya geçerlidir ve bu bölüm düzeltilir.
 
 ## 5. T-0 — sözleşme altyapısı (B-37, spec 0007, Baki, gün 1)
@@ -156,31 +157,31 @@ Paralel çalışmadan önce **bir kez** ve **tek kişi** tarafından yapılır; 
 
 1. **Prisma şemasını klasöre böl** (K-1): `prisma/schema/_temel.prisma` (generator + datasource), `prisma/schema/content.prisma` (bugünkü `Post`), boş `auth/taxonomy/settings/media/authors.prisma`. `prisma.config.ts` `schema: "prisma/schema"`. Migration üretilmez (şema aynı); `npx prisma validate` ve `npm run verify` yeşil.
 2. **Bileşen sayfasını bölümlere ayır** (K-3): `app/gelistirme/bilesenler/bolumler/` altında her şerit bölümü için bir dosya; `page.tsx` hepsini sırayla gösterir ve bir daha değişmez.
-3. **Klasörleri ve sözleşme taslaklarını aç** (K-4…K-11): her sözleşmenin dosyası, tipi ve fonksiyon imzası; içi en basit güvenli hâliyle (aşağıda her biri için yazılı). Taslakların her birinin bir birim testi var: imza değişirse test kırmızı. Ayrıca `app/(admin)/yonetim/page.tsx` (Buğra'nın gösterge paneli) ilk satırında `requireSession()` çağıran bir yer tutucu olarak açılır, böylece B-33 panel yerleşimini bu sayfayla geliştirir.
+3. **Klasörleri ve sözleşme taslaklarını aç** (K-4…K-11): her sözleşmenin dosyası, tipi ve fonksiyon imzası; içi en basit güvenli hâliyle (aşağıda her biri için yazılı). Taslakların her birinin bir birim testi var: imza değişirse test kırmızı. Ayrıca `app/(admin)/yonetim/(panel)/page.tsx` (Buğra'nın gösterge paneli) ilk satırında `requireSession()` çağıran bir yer tutucu olarak açılır, ve herkesi girişe yönlendirir. B-33 panel yerleşimini bu kapalı sayfada değil, bileşen sayfasının "panel" bölümünde geliştirir (spec 0007, D-2).
 4. **Test yollarını genelleştir**: `vitest.config.ts` birim projesi `src/**/*.test.ts` ve `test/**/*.test.ts` (entegrasyon `*.int.test.ts` hariç); böylece yeni test klasörü için kimse yapılandırmaya dokunmaz.
-5. **Şerit denetimi**: `docs/sahiplik.json` + `scripts/check-lanes.ts` + `npm run lanes` + CI adımı. Kural: dal `feature/01xx-…` → yalnız A dosyaları; `feature/02xx-…` → yalnız B dosyaları; `deps/…` → yalnız `package.json` dependencies ve `package-lock.json`; `chore/ortak-…` ya da `feature/0007-…` → her şey (ikinizin onayı GitHub'da zorunlu). Örnek dosyalı testiyle (0004'teki gibi).
+5. **Şerit denetimi**: `docs/sahiplik.json` + `scripts/check-lanes.ts` + `npm run lanes` + CI adımı. Kural: dal `feature/01xx-…` → yalnız A dosyaları; `feature/02xx-…` → yalnız B dosyaları; `deps/…` → yalnız `package.json` dependencies ve `package-lock.json`; `chore/ortak-…` ve GitHub'ın açtığı `revert-<PR>-…` → her şey (ikinizin onayı GitHub'da zorunlu); `feature/0007-ekip-altyapisi` yalnız bu işin dalı olarak serbesttir. Tam tablo: spec 0007. Örnek dosyalı testiyle (0004'teki gibi).
 6. **Bilinen bağımlılıkları kur**: zod, argon2, otplib — sürümleri o gün `npm view` ile denetlenip architecture.md'ye yazılır (lisans kuralı).
 7. **Belgelerde şerit bölümleri**: backlog "Work packages" altında "Şerit A — Baki", "Şerit B — Buğra", "Ortak"; architecture.md, conventions.md (Known traps) ve testing.md'de şerit başlıkları.
-8. **GitHub** (Baki, ayar): `main` korumasında onay sayısı 1 ("diğer kişi onaylamadan birleşmez"); `.github/CODEOWNERS` Buğra'nın GitHub kullanıcı adıyla (sahiplik haritasından üretilir).
+8. **GitHub** (Baki, ayar; T-0 birleştikten ve Buğra daveti kabul ettikten sonra, önce yapılırsa hiçbir PR birleşemez): `main` korumasında onay sayısı 1 ("diğer kişi onaylamadan birleşmez"); `.github/CODEOWNERS` Buğra'nın GitHub kullanıcı adıyla (sahiplik haritasından üretilir).
 
 ## 6. Sözleşmeler
 
-Her sözleşmenin **sahibi** içini doldurur; imzayı (dosya, ad, tip) değiştirmek **ortak PR** ister. Tipler ve fonksiyon adları Türkçedir (kod dili İngilizce olan yerlerde mevcut adlar korunur: `requireSession` gibi).
+Her sözleşmenin **sahibi** içini doldurur; imzayı (dosya, ad, tip) değiştirmek **ortak PR** ister. Sözleşmedeki dışa açık adlar Türkçedir (var olan `requireSession` gibi adlar korunur); bunların içindeki kod ve bütün veritabanı adları İngilizcedir ([conventions.md](conventions.md), Language).
 
 | # | Sözleşme | Sahibi | Kullanan | T-0 taslağı |
 |---|---|---|---|---|
-| K-1 | **Şema bölümü:** her modülün tabloları kendi `prisma/schema/<modül>.prisma` dosyasında. Modüller arası bağ **Prisma ilişkisi değil, düz kimlik alanıdır** (`kapakMedyaId String? @db.Uuid`, `yazarId String @db.Uuid`); bütünlüğü sahibi modülün fonksiyonu korur. Böylece iki dosyaya birden ilişki alanı yazmak gerekmez. Migration'lar yalnız ekleme yönünde; her PR en fazla bir migration, adı `<zaman>_<modül>_<ne>`; PR'dan önce `main`'de yeni migration varsa kendi migration'ını silip `npm run db:migrate` ile yeniden üret (zaman sırası doğru kalsın). | Her modülün sahibi | — | Klasör ve boş dosyalar |
+| K-1 | **Şema bölümü:** her modülün tabloları kendi `prisma/schema/<modül>.prisma` dosyasında. Modüller arası bağ **Prisma ilişkisi değil, düz kimlik alanıdır** (`coverMediaId String? @db.Uuid`, `authorId String @db.Uuid`); bütünlüğü sahibi modülün fonksiyonu korur. Böylece iki dosyaya birden ilişki alanı yazmak gerekmez. Migration'lar yalnız ekleme yönünde; her PR en fazla bir migration, adı `<zaman>_<modül>_<ne>`; PR'dan önce `main`'de yeni migration varsa kendi migration'ını silip `npm run db:migrate` ile yeniden üret (zaman sırası doğru kalsın). | Her modülün sahibi | — | Klasör ve boş dosyalar |
 | K-2 | **Arayüz klasörleri:** paylaşılan bileşenler `src/ui/<alan>/` altında, dışarıya yalnız `src/ui/<alan>/index.ts`'ten. Bir alan başka alanın iç dosyasını içe aktarmaz. | Alanın sahibi | Herkes | Boş `index.ts`'ler |
 | K-3 | **Bileşen sayfası bölümleri:** `app/gelistirme/bilesenler/bolumler/<bölüm>.tsx`, her biri `export default function Bolum()`; sıra `page.tsx`'te sabit: temeller, etkilesim, yonetim, panel, site, editor. | Bölümün sahibi | — | "Henüz yok" yazan bölümler |
-| K-4 | **Erişim:** `src/modules/auth/index.ts` → `requireSession(): Promise<Oturum>`; `type Oturum = { kullaniciId: string; eposta: string; ad: string }`. Oturum yoksa `/yonetim/giris`'e yönlendirir. Her panel sayfası, Server Action ve rota işleyicisi **ilk satırında** çağırır ([security.md](security.md)). | A | B (medya, yazarlar, gösterge) | **Her zaman yönlendiren** (yani reddeden) bir fonksiyon: B-38 bitmeden hiçbir panel sayfası açılmaz — güvenli varsayılan |
+| K-4 | **Erişim:** `src/modules/auth/index.ts` → `requireSession(): Promise<Oturum>`; `type Oturum = { kullaniciId: string; eposta: string; ad: string }`. Oturum yoksa `/yonetim/giris`'e yönlendirir. Her panel sayfası, Server Action, rota işleyicisi **ve panel yerleşimi** ilk satırında çağırır ([security.md](security.md)); yerleşim sayfadan bağımsız çizildiği için yalnız sayfanın denetlemesi yetmez. | A | B (medya, yazarlar, gösterge) | **Her zaman yönlendiren** (yani reddeden) bir fonksiyon: B-38 bitmeden hiçbir panel sayfası açılmaz — güvenli varsayılan |
 | K-5 | **Editör:** `src/editor/index.ts` → `type IcerikBelgesi` (JSON belge), `IcerikEditoru` (`src/editor/icerik-editoru.client.tsx`; props `{ deger: IcerikBelgesi; degisince: (d: IcerikBelgesi) => void; etiket: string }`), `IcerikGosterimi` (sunucu bileşeni, props `{ belge: IcerikBelgesi }`), `icerikMetni(belge): string` (okuma süresi için düz metin), `bosBelge(): IcerikBelgesi`. Gösterim HTML'i asla ham basmaz (XSS). | B | A (B-42 formlar, B-43 okuma süresi) | Düz metin `<textarea>` + paragraflardan oluşan JSON |
 | K-6 | **Önbellek:** `src/lib/onbellek.ts` → `icerikDegisti(tur: "BLOG" \| "NEWS", slug: string, eskiSlug?: string): Promise<void>`. Yayımla, yayından kaldır, sil, slug değiştir sonrasında çağrılır. | B | A (B-42, B-43) | Boş fonksiyon (bugün sayfalar önbelleksiz) |
 | K-7 | **Medya:** `src/modules/media/index.ts` → `type Medya = { id; ad; url; altMetin; genislik; yukseklik; tur }`, `medyaGetir(id): Promise<Medya \| null>`, `kullanimlariGuncelle(icerikId: string, medyaIdleri: string[]): Promise<void>` (BR-7 sayacı), `icerikSilindi(icerikId): Promise<void>`. Seçici bileşen `src/ui/yonetim` → `MedyaSecici` (props `{ deger: string \| null; degisince: (id: string \| null) => void }`). | B | A (B-41, B-42) | `null` döndüren / hiçbir şey yapmayan fonksiyonlar; seçici "Henüz yok" yazar |
-| K-8 | **Kategori/etiket:** `src/modules/taxonomy/index.ts` (panel) ve `taxonomy/public.ts` → `yayindakiKategoriler()`, `kategoriGetir(slug)`. Kategori silinince içerik "Kategorisiz" olur: taxonomy, `content`'in `kategoriKaldirildi(kategoriId)` fonksiyonunu çağırır (A içinde). | A | B (B-53) | Boş liste döndüren fonksiyonlar |
-| K-9 | **Ziyaretçi içeriği:** `src/modules/content/public.ts` (B) — her sorgu `visibility.ts`'teki kuraldan geçer (A). A'nın şema değişiklikleri **yalnız ekleme** (yeni alanlar boş olabilir) olduğu için B'nin sorguları kırılmaz. | B (dosya), A (kural) | site sayfaları | Bugünkü `getVisibleBlogPost` |
-| K-10 | **Yazar:** `src/modules/authors/index.ts` → `yazarProfili(kullaniciId): Promise<YazarProfili \| null>`. İçerik, yazarı `auth` kullanıcı kimliğiyle tutar. | B | A (listeler), B (site) | `null` |
+| K-8 | **Kategori/etiket:** `src/modules/taxonomy/index.ts` (panel) ve `taxonomy/public.ts` → `yayindakiKategoriler(): Promise<Kategori[]>`, `kategoriGetir(slug): Promise<Kategori \| null>`; `type Kategori = { id; ad; slug }`. Kategori silinince içerik "Kategorisiz" olur: taxonomy, `content`'in `kategoriKaldirildi(kategoriId)` fonksiyonunu çağırır (A içinde). | A | B (B-53) | Boş liste döndüren fonksiyonlar |
+| K-9 | **Ziyaretçi içeriği:** `src/modules/content/public.ts` ve testlerden çağrılabilen `ziyaretci-sorgulari.ts` (B) — her sorgu `visibility.ts`'teki `gorunurKosulu(tur, now)`'u (A) `AND` içinde kullanır, kuralı kopyalamaz. A'nın şema değişiklikleri **yalnız ekleme** (yeni alanlar boş olabilir) olduğu için B'nin sorguları kırılmaz. | B (dosya), A (kural) | site sayfaları | Bugünkü `getVisibleBlogPost` |
+| K-10 | **Yazar:** `src/modules/authors/index.ts` → `yazarProfili(kullaniciId): Promise<YazarProfili \| null>`; `type YazarProfili = { kullaniciId; ad; unvan; biyografi; uzmanliklar: string[]; sosyalBaglantilar: { tur; url }[]; fotografMedyaId: string \| null }`. İçerik, yazarı `auth` kullanıcı kimliğiyle tutar. | B | A (listeler), B (site) | `null` |
 | K-11 | **Ayarlar:** `src/modules/settings/index.ts` (panel) ve `settings/public.ts` → `siteAyarlari(): Promise<{ siteAdi; aciklama; sayfaBasinaIcerik; otomatikOkumaSuresi }>`. | A | B (site), A (okuma süresi) | Sabit varsayılanlar (`sayfaBasinaIcerik: 10`, `otomatikOkumaSuresi: true`) |
-| K-12 | **Adresler:** panel `/yonetim` (B), `/yonetim/giris` ve şifre ekranları (A), `/yonetim/bloglar`, `/yonetim/haberler`, `/yonetim/kategoriler`, `/yonetim/ayarlar` (A), `/yonetim/medya`, `/yonetim/yazarlar` (B). Site: `/`, `/blog`, `/blog/[slug]`, `/haberler`, `/haberler/[slug]`, `/hakkimizda`, `/kategori/[slug]` (B). Kenar çubuğundaki bağlantılar bu tabloyla sabit (B-33). | Tablodaki | — | — |
+| K-12 | **Adresler:** (panel sayfaları `(panel)`, giriş ve şifre ekranları `(giris)` klasör grubunda; grup adı adreste görünmez) panel `/yonetim` (B), `/yonetim/giris` ve şifre ekranları (A), `/yonetim/bloglar`, `/yonetim/haberler`, `/yonetim/kategoriler`, `/yonetim/ayarlar` (A), `/yonetim/medya`, `/yonetim/yazarlar` (B). Site: `/`, `/blog`, `/blog/[slug]`, `/haberler`, `/haberler/[slug]`, `/hakkimizda`, `/kategori/[slug]` (B). Kenar çubuğundaki bağlantılar bu tabloyla sabit (B-33). | Tablodaki | — | — |
 | K-13 | **Uçtan uca testler:** her şerit kendi `e2e/<alan>.spec.ts` dosyasına yazar. Panel testleri girişi `e2e/yardimci/giris.ts` → `girisYap(page)` ile yapar (A, B-39 teslim eder). Testler kendi verisini kendi oluşturur; başka testin verisine güvenmez. | Dosyanın sahibi | — | `girisYap` "henüz yok" hatası atar |
 | K-14 | **Tasarım değerleri:** yalnız `app/theme.css` (A). B yeni bir renk/değer isterse A'ya iş açar; Figma'daki her değişiklik önce `design/figma-tokens.json`'a. | A | Herkes | — (spec 0006) |
 

@@ -11,6 +11,7 @@ counts as proof.
 | Tip kontrolü | `next typegen && tsc --noEmit` (`npm run typecheck`) | evet |
 | Lint ve biçim | `eslint . --max-warnings=0` (`npm run lint`) ve `prettier --check .` (`npm run format:check`) | evet |
 | Mimari sınırlar (FD-1…FD-4) ve ham renk yasağı | `depcruise app src prisma test e2e --config .dependency-cruiser.cjs` + `tsx scripts/check-client-files.ts` + `tsx scripts/check-raw-colors.ts` (`npm run arch`) | evet |
+| Dosya sahipliği (şerit denetimi) | `tsx scripts/check-lanes.ts` (`npm run lanes`) | evet |
 | Birim testleri | `vitest run --project unit` (`npm run test:unit`) | evet |
 | Bağımlılık açıkları | `npm audit --audit-level=high` | hayır |
 | Entegrasyon testleri | `vitest run --project integration` (`npm run test:int`; Testcontainers ile geçici `postgres:18.7`, `prisma migrate deploy`, bitince kaldırılır) | hayır |
@@ -19,7 +20,7 @@ counts as proof.
 
 Hızlı döngü: `npm run verify:fast` (yalnız "evet" adımları).
 
-Durum (2026-12-08, spec 0004): tip kontrolü, lint, biçim denetimi, mimari sınırlar, birim testleri, entegrasyon testleri, derleme ve uçtan uca testler `npm run verify` içinde gerçek ve çalışıyor; `npm run verify:fast` ilk beşini çalıştırır. Entegrasyon adımı çalışan bir Docker ister; yoksa açık bir mesajla durur. CI (spec 0005): her pull request'te ve `main`'de GitHub Actions `npm ci` + `npm run verify` (`.github/workflows/ci.yml`), `main`'e birleştirme için zorunlu; bağımlılık açıkları adımı henüz planlı. Canlı ya da ön izleme ortamının sağlığı `npm run smoke -- <adres>` ile denetlenir (görünürlük kuralı + ardışık 50 istek); internete çıktığı için doğrulama komutunda değildir, kendisi `test/smoke/smoke.test.ts` ile korunur. Uçtan uca yolculuklardan 2. (taslak ve zamanı gelmemiş içerik 404) gerçek; 1. (giriş + yayımlama) P-3/P-6'da, 3. (geçersiz yükleme) P-5'te gelir; eklendikçe bu satır güncellenir. Tasarım (spec 0006): `test/config/tokens.test.ts` `app/theme.css`'i Figma dışa aktarımıyla karşılaştırır; `e2e/tasarim.spec.ts` temel görünümü, yazı tiplerinin kaynağını, bileşen sayfasını (açık/kapalı, renk kutuları) ve axe'yi denetler. Figma ile görsel karşılaştırma elle yapılır ve spec'in planına yazılır (P-2 kararı). Prettier yalnız kodu ve yapılandırma dosyalarını denetler; `docs/`, `specs/` ve Markdown dosyaları hariçtir (`.prettierignore`).
+Durum (2026-12-08, spec 0004): tip kontrolü, lint, biçim denetimi, mimari sınırlar, birim testleri, entegrasyon testleri, derleme ve uçtan uca testler `npm run verify` içinde gerçek ve çalışıyor; `npm run verify:fast` ilk beşini (ve şerit denetimini) çalıştırır. Entegrasyon adımı çalışan bir Docker ister; yoksa açık bir mesajla durur. CI (spec 0005): her pull request'te ve `main`'de GitHub Actions `npm ci` + `npm run verify` (`.github/workflows/ci.yml`), `main`'e birleştirme için zorunlu; bağımlılık açıkları adımı henüz planlı. Canlı ya da ön izleme ortamının sağlığı `npm run smoke -- <adres>` ile denetlenir (görünürlük kuralı + ardışık 50 istek); internete çıktığı için doğrulama komutunda değildir, kendisi `test/smoke/smoke.test.ts` ile korunur. Uçtan uca yolculuklardan 2. (taslak ve zamanı gelmemiş içerik 404) gerçek; 1. (giriş + yayımlama) P-3/P-6'da, 3. (geçersiz yükleme) P-5'te gelir; eklendikçe bu satır güncellenir. Tasarım (spec 0006): `test/config/tokens.test.ts` `app/theme.css`'i Figma dışa aktarımıyla karşılaştırır; `e2e/tasarim.spec.ts` temel görünümü, yazı tiplerinin kaynağını, bileşen sayfasını (açık/kapalı, renk kutuları) ve axe'yi denetler. Figma ile görsel karşılaştırma elle yapılır ve spec'in planına yazılır (P-2 kararı). Ekip altyapısı (spec 0007): birim projesi `src`, `app`, `test`, `scripts` altındaki her `*.test.ts(x)` dosyasını, entegrasyon projesi `src` ve `test` altındaki her `*.int.test.ts` dosyasını bulur; `test/integration/sema.int.test.ts` veri modeli ile migration'ların uyuştuğunu denetler. Prettier yalnız kodu ve yapılandırma dosyalarını denetler; `docs/`, `specs/` ve Markdown dosyaları hariçtir (`.prettierignore`).
 
 ## Layers
 
@@ -51,3 +52,11 @@ Durum (2026-12-08, spec 0004): tip kontrolü, lint, biçim denetimi, mimari sın
 - Saved logs, screenshots and coverage dumps are not committed; a run can be repeated instead.
 - Nothing is copied or cloned into the working tree to prove something.
 - A run of the verification command leaves no process or server running and no data that the next run would see.
+
+## Şerit A — Baki
+
+- Henüz not yok. Yeni testler kodun yanında durur (`src/**`, `app/**`); ortak yapılandırma değişmez.
+
+## Şerit B — Buğra
+
+- Henüz not yok. Yeni testler kodun yanında durur (`src/**`, `app/**`); ortak yapılandırma değişmez.

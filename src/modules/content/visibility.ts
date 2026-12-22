@@ -18,7 +18,16 @@ export type VisibleBlogPost = {
 
 type PostReader = Pick<PrismaClient, "post">;
 
-// Görünür: tür Blog, durum Yayında ya da Zamanlanmış, yayın tarihi dolu ve `now`'dan ileride değil.
+// Görünür: durum Yayında ya da Zamanlanmış, yayın tarihi dolu ve `now`'dan ileride değil.
+// Her ziyaretçi sorgusu bu koşulu `AND` içinde kullanır; kural kopyalanmaz (spec 0007, R-7).
+export function gorunurKosulu(tur: PostType, now: Date) {
+  return {
+    type: tur,
+    status: { in: [PostStatus.PUBLISHED, PostStatus.SCHEDULED] },
+    publishedAt: { lte: now },
+  };
+}
+
 // Geçersiz slug veritabanına hiç gitmez (AC-11).
 export async function findVisibleBlogPost(
   db: PostReader,
@@ -28,12 +37,7 @@ export async function findVisibleBlogPost(
   if (!isValidSlug(slug)) return null;
 
   const post = await db.post.findFirst({
-    where: {
-      type: PostType.BLOG,
-      slug,
-      status: { in: [PostStatus.PUBLISHED, PostStatus.SCHEDULED] },
-      publishedAt: { lte: now },
-    },
+    where: { AND: [gorunurKosulu(PostType.BLOG, now), { slug }] },
     select: { id: true, title: true, slug: true, publishedAt: true },
   });
 

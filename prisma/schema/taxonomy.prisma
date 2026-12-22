@@ -1,0 +1,2 @@
+// Kategoriler ve etiketler (taxonomy modülü, Şerit A). Tablolar B-40 ile gelir.
+// Başka modüle bağ Prisma ilişkisi değil, düz kimlik alanıdır (docs/ekip-plani.md, K-1).

@@ -6,6 +6,7 @@
 - Documents (docs/, specs, plans, decision records, reports): tr
 - Always English: headings, and every field name and value listed in docs/process.md (Fields).
 - Identifiers in code and user-facing messages: koddaki her ad (değişken, fonksiyon, tip, dosya, veritabanı tablosu ve kolonu, enum değeri) İngilizce; kullanıcının gördüğü her metin (arayüz, doğrulama ve hata mesajları, e-postalar) ve ziyaretçi/panel adresleri Türkçe (`/blog`, `/haberler`, `/hakkimizda`, `/yonetim`).
+  - İstisna (spec 0007 review L-5): şeritler arası sözleşmelerin (K tablosu, [ekip-plani.md](ekip-plani.md)) dışa açık adları ile `src/ui/` bileşenlerinin ve onların dosyalarının adları Türkçedir; Figma'daki bileşen adlarıyla aynı kalırlar. Bunların içindeki kod ve bütün veritabanı adları İngilizcedir. Spec 0007'nin denetim betiğindeki Türkçe adlar olduğu gibi kalır.
 
 ## Naming
 
@@ -51,6 +52,8 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 - dependency-cruiser: FD-1…FD-4 ([architecture.md](architecture.md)).
 - `scripts/check-raw-colors.ts`: ham renk yasağı (`npm run arch` içinde).
 - axe (`@axe-core/playwright`): bileşen sayfasında WCAG 2.1 A/AA (uçtan uca testlerde).
+- `scripts/check-lanes.ts`: dosya sahipliği (`npm run lanes`; [ekip-plani.md](ekip-plani.md)). Bir kaza önleyicidir, güvenlik duvarı değil: betiğin kendisini değiştiren PR'ı onaylayan kişi görür.
+- `test/sozlesme/sozlesmeler.test.ts`: şeritler arası imzalar (`npm run typecheck`).
 - `npm audit --audit-level=high`: bilinen yüksek ve kritik açıklar.
 
 ## Known traps
@@ -59,3 +62,12 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 - Next.js'in sayfa ve veri önbelleği yanlış kurulursa panel verisini ya da yayımlanmamış içeriği ziyaretçiye sunabilir — panel sayfaları her zaman dinamik çalışır, ziyaretçi sayfaları yalnız `content/public` verisini önbelleğe alır, yayımlama/yayından kaldırma/silme ilgili önbelleği yeniler — Next.js belgeleri, "Caching".
 - Kullanıcının yüklediği SVG içine betik gömülebilir ve sitenin kendi adresinden sunulursa kalıcı XSS olur — SVG yüklenirken temizlenir ve dosyalar ayrı bir medya alan adından sunulur — OWASP File Upload Cheat Sheet.
 - Tailwind 4 bir tema değişkenini yalnız bir sınıfta kullanılıyorsa CSS'e yazar; `style={{ background: "var(--color-…)" }}` gibi doğrudan kullanılan değişken çıktıda yoksa öğe sessizce renksiz kalır — tema `@theme static` ile tanımlanır ve bileşen sayfasındaki renk kutuları uçtan uca testte hesaplanmış renkle denetlenir — Tailwind CSS belgeleri, "Theme variables"; spec 0006.
+- Next.js yerleşimi (`layout.tsx`) sayfadan bağımsız çizer; yalnız sayfa `redirect()` ederse yerleşimin içeriği yine 307 gövdesinde gider — panel yerleşimi `requireSession()`'ı kendisi çağırır, giriş ekranları onun dışındaki `(giris)` grubundadır; `(panel)/loading.tsx`'in metni ise oturumsuz isteğe yine gider, bu yüzden yalnız veri taşımayan genel bir iskelet içerir — spec 0007 review M-1 ve R2-I-1.
+
+## Known traps — Şerit A (Baki)
+
+- Henüz yok.
+
+## Known traps — Şerit B (Buğra)
+
+- Henüz yok.

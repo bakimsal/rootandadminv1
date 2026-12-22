@@ -173,6 +173,24 @@ test.describe("tasarım temelleri (spec 0006)", () => {
     );
   });
 
+  test("bölümler sabit sırayla gösterilir (spec 0007, AC-5)", async ({
+    page,
+  }) => {
+    await page.goto(BILESENLER);
+    // Yalnız bölüm başlıkları: sahibi bölümünün içine yeni başlık eklerse bu test değişmez.
+    const sira = await page
+      .locator('#renkler, h2[id^="bolum-"]')
+      .evaluateAll((basliklar) => basliklar.map((baslik) => baslik.id));
+    expect(sira).toEqual([
+      "renkler",
+      "bolum-etkilesim",
+      "bolum-yonetim",
+      "bolum-panel",
+      "bolum-site",
+      "bolum-editor",
+    ]);
+  });
+
   test("bileşen sayfası kapalıyken bulunamayan bir içerikle aynı 404 (AC-5)", async ({
     page,
   }) => {
