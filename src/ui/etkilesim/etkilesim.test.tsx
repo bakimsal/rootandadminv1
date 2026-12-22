@@ -166,6 +166,35 @@ describe("form alanı (AC-5, AC-6)", () => {
     expect(input).toContain('aria-invalid="true"');
   });
 
+  it("yanında cümle olmayan onay kutusunda da etiket gizlenir (review M-1)", () => {
+    const gizli = html(
+      <FormAlani tur="onay" etiket="Satırı seç" etiketGizli />,
+    );
+    expect(gizli).toContain('<span class="sr-only">Satırı seç</span>');
+    const acik = html(<FormAlani tur="onay" etiket="Beni hatırla" />);
+    expect(acik).toContain("Beni hatırla");
+    expect(acik).not.toContain("sr-only");
+  });
+
+  it("çağıranın açıklaması alanın kendi açıklamasıyla birleşir (review L-2)", () => {
+    const aciklama = (alan: ReactElement) =>
+      /aria-describedby="([^"]*)"/.exec(html(alan))![1];
+    expect(
+      aciklama(
+        <FormAlani
+          tur="cok-satirli"
+          id="mesaj"
+          etiket="Mesaj"
+          yardim="En fazla 500 karakter."
+          aria-describedby="sayac"
+        />,
+      ),
+    ).toBe("mesaj-aciklama sayac");
+    expect(
+      aciklama(<FormAlani tur="metin" etiket="Ad" aria-describedby="sayac" />),
+    ).toBe("sayac");
+  });
+
   it("boş hata metni alanı hatalı yapmaz", () => {
     const cizim = html(<FormAlani tur="metin" etiket="Ad" hata="" />);
     expect(cizim).not.toContain("aria-invalid");

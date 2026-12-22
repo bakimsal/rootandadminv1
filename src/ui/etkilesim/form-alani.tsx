@@ -146,7 +146,12 @@ function Kontrol(
               <Simge ad="check" boyut={14} />
             </span>
           </span>
-          {props.metin || props.etiket}
+          {props.metin ||
+            (props.etiketGizli ? (
+              <span className="sr-only">{props.etiket}</span>
+            ) : (
+              props.etiket
+            ))}
         </label>
       );
     }
