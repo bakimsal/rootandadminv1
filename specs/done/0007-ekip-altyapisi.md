@@ -1,6 +1,6 @@
 # Spec 0007 — Ekip altyapısı (T-0)
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0007-plan.md
 Sensitive area: SA-1, SA-2
@@ -58,21 +58,21 @@ Baki ve Buğra bundan sonra aynı anda kod yazacak. Bugün ikisinin de değişti
 
 ## Acceptance criteria
 
-- [ ] AC-1 — Depodaki izlenen her dosyanın tam bir sahibi vardır; sahipsiz bir dosya eklenirse doğrulama dosyanın adıyla kırmızıya döner.
-- [ ] AC-2 — Şerit A dalında Şerit B'nin ya da ortak bir dosya eklenir, değiştirilir, silinir ya da taşınırsa (ve tersi) doğrulama, dosyayı ve sahibini söyleyen Türkçe bir mesajla kırmızıya döner; kendi dosyaları ve ikisine açık belgeler serbesttir. Yukarıdaki dal tablosunun her satırı testle kanıtlıdır.
-- [ ] AC-3 — Şerit denetimi CI'da her pull request'te ve yerelde çalışır; `main`'de engel olmaz. Bir dal sahiplik haritasını değiştirerek denetimden kaçamaz: harita `main`'deki hâliyle uygulanır. CI karşılaştıracağı `main`'i bulamazsa sessizce geçmez, kırmızıya döner.
-- [ ] AC-4 — Veri modeli modül başına dosyalardadır; yeni model ile eskisi arasında fark yoktur, yeni migration yoktur ve entegrasyon testleri yeşildir. Veri modeli değişip migration'ı unutulursa ya da iki daldan gelen migration'lar modelle uyuşmazsa entegrasyon testleri kırmızıya döner.
-- [ ] AC-5 — Bileşen sayfası altı bölümü (temeller, etkileşim, yönetim, panel, site, editör) ayrı dosyalardan sırayla gösterir; temeller bölümünün bugünkü testleri değişmeden geçer ve sayfa erişilebilirlik denetiminden hatasız geçer.
-- [ ] AC-6 — K-4…K-11 ve K-13'teki her fonksiyon, tip ve bileşen kararlaştırılan dosyadadır ve kararlaştırılan imzayı taşır; imza değişirse doğrulama kırmızıya döner. Taslaklar veri uydurmaz: boş ya da varsayılan değer döner.
-- [ ] AC-7 — `/yonetim` ve altındaki var olan her sayfa, oturum olmadığı sürece panel içeriği göndermeden `/yonetim/giris`'e yönlendirir; bu, geliştirme ayarları açıkken de böyledir (uçtan uca test).
-- [ ] AC-8 — Görünürlük koşulu tek yerde tanımlıdır ve Şerit B'nin sorgu dosyasından kullanılabilir; var olan görünürlük testlerinin hepsi değişmeden geçer. Koşulun herhangi bir parçası (tür, durum, yayın tarihi) bozulursa testler kırmızıya döner.
-- [ ] AC-9 — Editör taslağının gösterimi yazarın metnindeki HTML'i çalıştırmaz, düz metin olarak gösterir; `icerikMetni` aynı metni verir.
-- [ ] AC-10 — Yeni bir klasördeki birim testi yapılandırma değişmeden çalışır; üç paket kuruludur ve yüksek seviyeli açık yoktur; ekip-plani.md, architecture.md, conventions.md, testing.md, git.md ve backlog yeni düzeni ve şerit bölümlerini anlatır.
+- [x] AC-1 — Depodaki izlenen her dosyanın tam bir sahibi vardır; sahipsiz bir dosya eklenirse doğrulama dosyanın adıyla kırmızıya döner.
+- [x] AC-2 — Şerit A dalında Şerit B'nin ya da ortak bir dosya eklenir, değiştirilir, silinir ya da taşınırsa (ve tersi) doğrulama, dosyayı ve sahibini söyleyen Türkçe bir mesajla kırmızıya döner; kendi dosyaları ve ikisine açık belgeler serbesttir. Yukarıdaki dal tablosunun her satırı testle kanıtlıdır.
+- [x] AC-3 — Şerit denetimi CI'da her pull request'te ve yerelde çalışır; `main`'de engel olmaz. Bir dal sahiplik haritasını değiştirerek denetimden kaçamaz: harita `main`'deki hâliyle uygulanır. CI karşılaştıracağı `main`'i bulamazsa sessizce geçmez, kırmızıya döner.
+- [x] AC-4 — Veri modeli modül başına dosyalardadır; yeni model ile eskisi arasında fark yoktur, yeni migration yoktur ve entegrasyon testleri yeşildir. Veri modeli değişip migration'ı unutulursa ya da iki daldan gelen migration'lar modelle uyuşmazsa entegrasyon testleri kırmızıya döner.
+- [x] AC-5 — Bileşen sayfası altı bölümü (temeller, etkileşim, yönetim, panel, site, editör) ayrı dosyalardan sırayla gösterir; temeller bölümünün bugünkü testleri değişmeden geçer ve sayfa erişilebilirlik denetiminden hatasız geçer.
+- [x] AC-6 — K-4…K-11 ve K-13'teki her fonksiyon, tip ve bileşen kararlaştırılan dosyadadır ve kararlaştırılan imzayı taşır; imza değişirse doğrulama kırmızıya döner. Taslaklar veri uydurmaz: boş ya da varsayılan değer döner.
+- [x] AC-7 — `/yonetim` ve altındaki var olan her sayfa, oturum olmadığı sürece panel içeriği göndermeden `/yonetim/giris`'e yönlendirir; bu, geliştirme ayarları açıkken de böyledir (uçtan uca test).
+- [x] AC-8 — Görünürlük koşulu tek yerde tanımlıdır ve Şerit B'nin sorgu dosyasından kullanılabilir; var olan görünürlük testlerinin hepsi değişmeden geçer. Koşulun herhangi bir parçası (tür, durum, yayın tarihi) bozulursa testler kırmızıya döner.
+- [x] AC-9 — Editör taslağının gösterimi yazarın metnindeki HTML'i çalıştırmaz, düz metin olarak gösterir; `icerikMetni` aynı metni verir.
+- [x] AC-10 — Yeni bir klasördeki birim testi yapılandırma değişmeden çalışır; üç paket kuruludur ve yüksek seviyeli açık yoktur; ekip-plani.md, architecture.md, conventions.md, testing.md, git.md ve backlog yeni düzeni ve şerit bölümlerini anlatır.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`

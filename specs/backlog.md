@@ -29,7 +29,7 @@ Her şerit yalnız kendi başlığının altındaki satırları değiştirir. Ye
 - **B-13** — dependency-cruiser ile FD-1…FD-4 denetimi — Phase: P-1 — Kind: work package — Status: done — Spec: [0004](done/0004-mimari-sinir-denetimi.md) — Source: project-start 2026-12-08
 - **B-14** — GitHub Actions CI, Vercel ve Neon bağlantısı — Phase: P-1 — Kind: work package — Status: done — Spec: [0005](done/0005-ci-ve-canli-ortam.md) — Source: project-start 2026-12-08
 - **B-30** — Tasarım temelleri: renk, yazı tipi, boşluk ve köşe değişkenleri, yazı tipleri, bileşen sayfası iskeleti, ham renk kodu yasağı — Phase: P-2 — Kind: work package — Status: done — Spec: [0006](done/0006-tasarim-temelleri.md) — Source: P-2 planlama 2026-12-09
-- **B-37** — T-0: ekip sözleşmesi altyapısı — şema klasörü, bileşen sayfası bölümleri, sözleşme taslakları, şerit denetimi, bilinen bağımlılıklar — Phase: ortak — Kind: work package — Owner: Baki (spec 0007) — Status: active — Spec: [0007](active/0007-ekip-altyapisi.md) — Source: ekip planı 2026-12-20
+- **B-37** — T-0: ekip sözleşmesi altyapısı — şema klasörü, bileşen sayfası bölümleri, sözleşme taslakları, şerit denetimi, bilinen bağımlılıklar — Phase: ortak — Kind: work package — Owner: Baki (spec 0007) — Status: done — Spec: [0007](done/0007-ekip-altyapisi.md) — Source: ekip planı 2026-12-20
 
 ### Şerit A — Baki
 
