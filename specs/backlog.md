@@ -33,7 +33,7 @@ Her şerit yalnız kendi başlığının altındaki satırları değiştirir. Ye
 
 ### Şerit A — Baki
 
-- **B-31** — Etkileşim bileşenleri: Düğme, Form alanı, Etiket/filtre, Simge, Logo — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0100) — Status: active — Spec: [0100](active/0100-etkilesim-bilesenleri.md) — Source: P-2 planlama 2026-12-09
+- **B-31** — Etkileşim bileşenleri: Düğme, Form alanı, Etiket/filtre, Simge, Logo — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0100) — Status: done — Spec: [0100](done/0100-etkilesim-bilesenleri.md) — Source: P-2 planlama 2026-12-09
 - **B-33** — Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0101) — Status: planned — Source: P-2 planlama 2026-12-09
 - **B-38** — Erişim çekirdeği: kullanıcı, argon2id, oturum, `requireSession`, kilit, TOTP, yedek kod, sıfırlama, hesap betiği, Resend — Phase: P-3 — Kind: work package — Owner: Şerit A — Baki (spec 0102) — Status: planned — Source: ekip planı 2026-12-20
 - **B-39** — Giriş ekranları ve e2e giriş yardımcısı — Phase: P-3 — Kind: work package — Owner: Şerit A — Baki (spec 0103) — Status: planned — Source: ekip planı 2026-12-20

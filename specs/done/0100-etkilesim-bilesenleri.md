@@ -1,6 +1,6 @@
 # Spec 0100 — Etkileşim bileşenleri
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0100-plan.md
 Sensitive area: none
@@ -56,21 +56,21 @@ Tasarım: Figma "Design System" — Düğme `7:10648`, Form alanı `7:11038`, Et
 
 ## Acceptance criteria
 
-- [ ] AC-1 — Düğme dört tür ve üç boyutta, simgeli ve simgesiz, Figma'daki renk, boy, köşe ve yazıyla çizilir; varsayılan, üzerine gelme ve basılı görünümleri Figma ile (D-1, D-2 dahil) aynıdır. Aynı görünümlü bağlantı gerçek bir bağlantıdır.
-- [ ] AC-2 — Devre dışı düğmeye tıklamak ve klavyeyle gitmek hiçbir şey yapmaz; düğme, istenmedikçe içinde bulunduğu formu göndermez.
-- [ ] AC-3 — Klavyeyle gezilince düğme, ikon düğmesi, filtre ve onay kutusunda 2 px camgöbeği halka 2 px boşlukla görünür; düğmeye fareyle tıklayınca görünmez. Metin, arama, çok satırlı ve seçim alanında odak camgöbeği kenarlık ve ışıkla görünür.
-- [ ] AC-4 — İkon düğmesinin erişilebilir adı vardır; adsız kullanım tip denetimini kırmızıya çevirir.
-- [ ] AC-5 — Beş form alanı türü varsayılan, üzerine gelme, odak, hata ve devre dışı hâllerinde Figma'daki gibi çizilir; etikete tıklamak alana odaklanır, onay kutusunu değiştirir.
-- [ ] AC-6 — Ekran okuyucuya her alanın adı (etiket gizliyken de), yardım metni ve hatası alanla bağlı verilir; hatalı alan "geçersiz" olarak işaretlidir ve hata metni görünür.
-- [ ] AC-7 — Filtre seçili olup olmadığını dolguyla ve ekran okuyucuya durumla bildirir, klavyeyle seçilir; kategori etiketi tıklanamaz ve klavye sırasına girmez.
-- [ ] AC-8 — D-3'teki 41 simge adıyla çizilir; listede olmayan ad tip denetimini kırmızıya çevirir. Yazının yanındaki simge ekran okuyucuya okunmaz. Logonun iki biçimi "rootandadmin" adıyla okunur.
-- [ ] AC-9 — Bileşen sayfasında bütün tür ve durumlar görünür ve sayfa otomatik erişilebilirlik denetiminden hatasız geçer; devre dışı olmayan her düğme, etiket ve alan metninin karşıtlığı üzerine gelme ve basılıda da en az 4,5:1'dir. Dokunmatik ekranda D-4'teki öğelerin dokunma alanı en az 44 × 44 px'tir.
-- [ ] AC-10 — `text/muted` `#848a98` ve D-2'deki üç renk koddaki tek kaynakta ve Figma dışa aktarımında aynıdır. `[color:red]` ve `shadow-[0_0_4px_red]` biçimindeki ham renkler doğrulamayı dosya ve satırıyla kırmızıya çevirir; bugünkü kod yeşil kalır.
+- [x] AC-1 — Düğme dört tür ve üç boyutta, simgeli ve simgesiz, Figma'daki renk, boy, köşe ve yazıyla çizilir; varsayılan, üzerine gelme ve basılı görünümleri Figma ile (D-1, D-2 dahil) aynıdır. Aynı görünümlü bağlantı gerçek bir bağlantıdır.
+- [x] AC-2 — Devre dışı düğmeye tıklamak ve klavyeyle gitmek hiçbir şey yapmaz; düğme, istenmedikçe içinde bulunduğu formu göndermez.
+- [x] AC-3 — Klavyeyle gezilince düğme, ikon düğmesi, filtre ve onay kutusunda 2 px camgöbeği halka 2 px boşlukla görünür; düğmeye fareyle tıklayınca görünmez. Metin, arama, çok satırlı ve seçim alanında odak camgöbeği kenarlık ve ışıkla görünür.
+- [x] AC-4 — İkon düğmesinin erişilebilir adı vardır; adsız kullanım tip denetimini kırmızıya çevirir.
+- [x] AC-5 — Beş form alanı türü varsayılan, üzerine gelme, odak, hata ve devre dışı hâllerinde Figma'daki gibi çizilir; etikete tıklamak alana odaklanır, onay kutusunu değiştirir.
+- [x] AC-6 — Ekran okuyucuya her alanın adı (etiket gizliyken de), yardım metni ve hatası alanla bağlı verilir; hatalı alan "geçersiz" olarak işaretlidir ve hata metni görünür.
+- [x] AC-7 — Filtre seçili olup olmadığını dolguyla ve ekran okuyucuya durumla bildirir, klavyeyle seçilir; kategori etiketi tıklanamaz ve klavye sırasına girmez.
+- [x] AC-8 — D-3'teki 41 simge adıyla çizilir; listede olmayan ad tip denetimini kırmızıya çevirir. Yazının yanındaki simge ekran okuyucuya okunmaz. Logonun iki biçimi "rootandadmin" adıyla okunur.
+- [x] AC-9 — Bileşen sayfasında bütün tür ve durumlar görünür ve sayfa otomatik erişilebilirlik denetiminden hatasız geçer; devre dışı olmayan her düğme, etiket ve alan metninin karşıtlığı üzerine gelme ve basılıda da en az 4,5:1'dir. Dokunmatik ekranda D-4'teki öğelerin dokunma alanı en az 44 × 44 px'tir.
+- [x] AC-10 — `text/muted` `#848a98` ve D-2'deki üç renk koddaki tek kaynakta ve Figma dışa aktarımında aynıdır. `[color:red]` ve `shadow-[0_0_4px_red]` biçimindeki ham renkler doğrulamayı dosya ve satırıyla kırmızıya çevirir; bugünkü kod yeşil kalır.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`
