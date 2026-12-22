@@ -16,6 +16,7 @@ Kararın gerekçesi: [0003](decisions/0003-kimlik-ve-oturum.md). Bu bölümün t
 - **Kaba kuvvet:** bir hesap ve IP için 15 dakikada 5 hatalı şifre ya da kod denemesinden sonra 15 dakikalık kilit. Hata mesajı her durumda aynıdır: "E-posta veya şifre hatalı".
 - **Şifre sıfırlama (BR-10):** 32 baytlık tek kullanımlık jeton, yalnız özeti saklanır, 30 dakika geçerli. Kayıtlı olsun olmasın her e-posta için aynı yanıt verilir; hesabın varlığı belli edilmez.
 - **Yetki:** varsayılan cevap reddetmektir. Her Server Action, rota işleyicisi ve panel sayfası, sunucu tarafında ve ilk iş olarak `requireSession()` çağırır; middleware yalnız kolaylık içindir, güvenlik sınırı değildir ([conventions.md](conventions.md), Known traps). İlk sürümde tek rol vardır (BR-11).
+- **Panel çerçevesi (spec 0101):** yerleşim `requireSession()`'ın sonucundan tarayıcıya yalnız yazarın adını geçirir; e-posta ve kullanıcı kimliği istemci bileşenine verilmez.
 - **Taslak gizliliği (SA-2):** ziyaretçi sayfaları yalnız `content/public` girişini kullanır (FD-1); panel sayfaları önbelleğe alınmaz; önizleme bağlantısı oturum ister.
 
 ## Input and output
