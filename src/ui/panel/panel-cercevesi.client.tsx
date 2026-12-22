@@ -65,7 +65,9 @@ export function PanelCercevesi({ yol, kullanici, children }: Props) {
           ref={icerikRef}
           id="panel-icerik"
           tabIndex={-1}
-          className="outline-none"
+          // Odaklanan öğe yapışkan üst çubuğun (64 px) altında kalmasın; 8 px odak halkası için (WCAG 2.4.11).
+          // Pay yalnız içerikte: <html>'e scroll-padding verilirse çekmece açılırken arkadaki sayfa sıçrar.
+          className="scroll-mt-18 outline-none **:scroll-mt-18"
         >
           {children}
         </div>
