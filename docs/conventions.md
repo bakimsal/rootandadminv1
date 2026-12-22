@@ -70,7 +70,7 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 
 - `text/muted` düz zeminlerde 4,5:1'i sağlar ama `accent/muted` (üzerine gelme) zemininde 4,06:1'e düşer; axe yalnız sayfanın o anki hâlini ölçtüğü için bunu görmez — üzerine gelmede yazı `text/secondary` olur, her hâlin karşıtlığı uçtan uca testte ölçülür — spec 0100.
 - `<dialog>` (`showModal`) odağı içeride tutar ve Esc'yi karşılar ama arkadaki sayfanın kaymasını durdurmaz; ekran genişleyince gizlenen bir düğmeyle açılmış diyalog da açık kalır — çekmece açıkken belgenin `overflow`'u kapatılır, 1024 px'e geçince diyalog kapanır — spec 0101.
-- Yapışkan üst çubuk, klavyeyle odaklanan öğeyi örtebilir (WCAG 2.4.11): tarayıcı öğeyi pencerenin başına kaydırır, çubuğu hesaba katmaz — çerçeve, içerikteki her öğeye `scroll-margin-top` verir. Aynı pay `<html>`'e `scroll-padding-top` olarak verilmez: üst çubuktaki ve çekmecedeki öğeler odaklanınca arkadaki sayfa sıçrar — spec 0101 review M-1.
+- Yapışkan üst çubuk, klavyeyle odaklanan öğeyi örtebilir (WCAG 2.4.11): tarayıcı öğeyi pencerenin başına kaydırır, çubuğu hesaba katmaz — çerçeve, içerikteki her öğeye 72 px `scroll-margin-top` verir; sayfa kendi `scroll-mt-*` sınıfıyla değiştirebilir. İçerikteki yapışkan bir çubuğun ve alçak (yaklaşık 100 px) kaydırmalı kutuların içindeki öğeler `scroll-mt-0` almalıdır, yoksa klavyeyle gezinince sayfa kayar. Aynı pay `<html>`'e `scroll-padding-top` olarak verilmez: üst çubuktaki ve çekmecedeki öğeler odaklanınca arkadaki sayfa sıçrar — spec 0101 review M-1.
 
 ## Known traps — Şerit B (Buğra)
 
