@@ -48,7 +48,7 @@ Her şerit yalnız kendi başlığının altındaki satırları değiştirir. Ye
 
 - **B-32** — Yönetim bileşenleri: İçerik durumu, Bildirim, Anahtar — Phase: P-2 — Kind: work package — Owner: Şerit B — Buğra (spec 0202) — Status: planned — Source: P-2 planlama 2026-12-09
 - **B-34** — Site üst ve alt bilgisi, gezinme bağlantısı — Phase: P-2 — Kind: work package — Owner: Şerit B — Buğra (spec 0201) — Status: planned — Source: P-2 planlama 2026-12-09
-- **B-46** — Medya çekirdeği (ekransız): yükleme hattı, SVG temizliği, depo bağdaştırıcıları, kullanım sayısı — Phase: P-5 — Kind: work package — Owner: Şerit B — Buğra (spec 0200) — Status: planned — Source: ekip planı 2026-12-20
+- **B-46** — Medya çekirdeği (ekransız): yükleme hattı, SVG temizliği, depo bağdaştırıcıları, kullanım sayısı — Phase: P-5 — Kind: work package — Owner: Şerit B — Buğra (spec 0200) — Status: active — Spec: [0200](active/0200-medya-cekirdegi.md) — Source: ekip planı 2026-12-20
 - **B-47** — Ziyaretçi sayfaları 1: Ana Sayfa, Bloglar, Blog detay — Phase: P-8 — Kind: work package — Owner: Şerit B — Buğra (spec 0203) — Status: planned — Source: ekip planı 2026-12-20
 - **B-48** — Ziyaretçi sayfaları 2: Haberler, Haber detay, Hakkımızda, Türkçe 404/500 (B-27), hâller — Phase: P-8 — Kind: work package — Owner: Şerit B — Buğra (spec 0204) — Status: planned — Source: ekip planı 2026-12-20
 - **B-49** — Medya ekranları ve `MedyaSecici` — Phase: P-5 — Kind: work package — Owner: Şerit B — Buğra (spec 0205) — Status: planned — Source: ekip planı 2026-12-20
