@@ -16,10 +16,11 @@
   --color-bg-elevated: #1a2230;
   --color-text-primary: #e5e7eb;
   --color-text-secondary: #9ca3af;
-  --color-text-muted: #6b7280;
+  --color-text-muted: #848a98;
   --color-text-on-accent: #0a0e14;
   --color-accent-primary: #22d3ee;
   --color-accent-hover: #67e8f9;
+  --color-accent-pressed: #0891b2;
   --color-accent-muted: #22d3ee1f;
   --color-accent-secondary: #818cf8;
   --color-border-default: #1f2937;
@@ -27,6 +28,8 @@
   --color-status-success: #22c55e;
   --color-status-warning: #f59e0b;
   --color-status-danger: #ef4444;
+  --color-status-danger-hover: #f87171;
+  --color-status-danger-pressed: #b91c1c;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
