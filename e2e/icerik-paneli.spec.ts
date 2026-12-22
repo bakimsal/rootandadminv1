@@ -119,6 +119,13 @@ test.describe("panel çerçevesi (spec 0101)", () => {
         "border-right-color",
         renk("border/default"),
       );
+      await expect(ustCubuk(page)).toHaveCSS(
+        "border-bottom-color",
+        renk("border/default"),
+      );
+      for (const baglanti of await page.locator("aside nav a").all()) {
+        await expect(baglanti).toHaveCSS("font-size", "14px");
+      }
       const ad = bolumAdi(page);
       await expect(ad).toHaveText("Gösterge Paneli");
       await expect(ad).toHaveCSS("font-size", "16px");
@@ -192,6 +199,38 @@ test.describe("panel çerçevesi (spec 0101)", () => {
       await expect(menuDugmesi(page), ad).toBeFocused();
     }
     await expect(bolumAdi(page)).toHaveText("Haberler");
+  });
+
+  test("bağlantı seçmek açık menüleri kendisi kapatır (AC-5, AC-7, doğrulama V-1)", async ({
+    page,
+  }) => {
+    // Örnekte bağlantı `#`'i değiştirir ve `popstate` üretir; menüyü geri hareketi dinleyicisi kapatmasın.
+    await page.addInitScript(() =>
+      window.addEventListener(
+        "popstate",
+        (olay) => olay.stopImmediatePropagation(),
+        { capture: true },
+      ),
+    );
+    await ac(page, { en: 375, boy: 812 });
+    await menuDugmesi(page).click();
+    await cekmece(page).getByRole("link", { name: "Haberler" }).click();
+    await expect(bolumAdi(page)).toHaveText("Haberler");
+    await expect(cekmece(page)).toBeHidden();
+    await expect(menuDugmesi(page)).toBeFocused();
+
+    await ac(page);
+    const dugme = page.getByRole("button", { name: "+ Yeni İçerik" });
+    for (const [secenek, bolum] of [
+      ["Yeni Blog", "Bloglar"],
+      ["Yeni Haber", "Haberler"],
+    ]) {
+      await dugme.click();
+      await page.getByRole("link", { name: secenek }).click();
+      await expect(bolumAdi(page)).toHaveText(bolum);
+      await expect(page.getByRole("link", { name: secenek })).toHaveCount(0);
+      await expect(dugme).toBeFocused();
+    }
   });
 
   test("çekmecenin boş yerine tıklamak kapatmaz (AC-5)", async ({ page }) => {

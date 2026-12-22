@@ -1,6 +1,6 @@
 # Spec 0101 — Panel yerleşimi
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0101-plan.md
 Sensitive area: SA-1
@@ -58,21 +58,21 @@ Tasarım: Figma — Yönetim/Yerleşim `23:69018` (geniş), Menü · Mobil `41:1
 
 ## Acceptance criteria
 
-- [ ] AC-1 — Oturumsuz `/yonetim` isteği, bileşen sayfası ayarı açık da kapalı da olsa girişe yönlenir ve yanıtın hiçbir yerinde çerçevenin metni (menü bağlantıları, "Çıkış Yap", "Yönetici") ya da bir yazar adı geçmez.
-- [ ] AC-2 — Panel çerçevesi oturum denetiminden geçmeden çizilmez ve gösterdiği ad oturumdaki yazarın adıdır; oturum denetimi yönlendirirse çerçeve hiç üretilmez.
-- [ ] AC-3 — 1024 px ve üstünde menü solda 260 px, üst çubuk 64 px yüksekliğinde, Figma'daki renk ve yazıyla görünür; menü düğmesi görünmez. Sayfa kayınca menü ve üst çubuk yerinde kalır.
-- [ ] AC-4 — Yedi bağlantı R-2'deki sırada, K-12'deki adreslere gider. Bulunulan bölüm hem renkle hem ekran okuyucuya bildirilir; `/yonetim/bloglar/yeni`'de Bloglar belirgindir, Gösterge Paneli yalnız `/yonetim`'de belirgindir ve üst çubuk aynı bölümün adını gösterir.
-- [ ] AC-5 — 1024 px altında menü gizlidir; düğme çekmeceyi açar. Kapatma düğmesi, perde, Esc ve bağlantı seçmek kapatır; odak açıkken çekmecede kalır, kapanınca düğmeye döner; arkadaki sayfa kaymaz.
-- [ ] AC-6 — Çekmece açıkken ekran 1024 px ve üstüne genişlerse çekmece kapanır ve sayfa kullanılabilir kalır.
-- [ ] AC-7 — "+ Yeni İçerik" fareyle ve klavyeyle açılır, iki seçeneği D-8'deki adreslere gider; dışarı tıklama ve Esc kapatır, Esc odağı düğmeye döndürür.
-- [ ] AC-8 — Klavyenin ilk durağı "İçeriğe geç"tir, odaktayken görünür ve odağı sayfa içeriğine taşır.
-- [ ] AC-9 — Yazarın baş harfleri, adı ve "Yönetici" yazısı görünür; uzun ad düzeni bozmaz; 500 px yüksekliğindeki ekranda "Çıkış Yap"a kaydırarak ulaşılır. Arama kutusu ve zil yoktur.
-- [ ] AC-10 — Çerçeve dar ve geniş düzende, menüler kapalı ve açıkken otomatik erişilebilirlik denetiminden hatasız geçer; dokunmatikte tıklanan her öğe en az 44 × 44 px'tir; 360 px genişlikte yatay kaydırma çıkmaz.
+- [x] AC-1 — Oturumsuz `/yonetim` isteği, bileşen sayfası ayarı açık da kapalı da olsa girişe yönlenir ve yanıtın hiçbir yerinde çerçevenin metni (menü bağlantıları, "Çıkış Yap", "Yönetici") ya da bir yazar adı geçmez.
+- [x] AC-2 — Panel çerçevesi oturum denetiminden geçmeden çizilmez ve gösterdiği ad oturumdaki yazarın adıdır; oturum denetimi yönlendirirse çerçeve hiç üretilmez.
+- [x] AC-3 — 1024 px ve üstünde menü solda 260 px, üst çubuk 64 px yüksekliğinde, Figma'daki renk ve yazıyla görünür; menü düğmesi görünmez. Sayfa kayınca menü ve üst çubuk yerinde kalır.
+- [x] AC-4 — Yedi bağlantı R-2'deki sırada, K-12'deki adreslere gider. Bulunulan bölüm hem renkle hem ekran okuyucuya bildirilir; `/yonetim/bloglar/yeni`'de Bloglar belirgindir, Gösterge Paneli yalnız `/yonetim`'de belirgindir ve üst çubuk aynı bölümün adını gösterir.
+- [x] AC-5 — 1024 px altında menü gizlidir; düğme çekmeceyi açar. Kapatma düğmesi, perde, Esc ve bağlantı seçmek kapatır; odak açıkken çekmecede kalır, kapanınca düğmeye döner; arkadaki sayfa kaymaz.
+- [x] AC-6 — Çekmece açıkken ekran 1024 px ve üstüne genişlerse çekmece kapanır ve sayfa kullanılabilir kalır.
+- [x] AC-7 — "+ Yeni İçerik" fareyle ve klavyeyle açılır, iki seçeneği D-8'deki adreslere gider; dışarı tıklama ve Esc kapatır, Esc odağı düğmeye döndürür.
+- [x] AC-8 — Klavyenin ilk durağı "İçeriğe geç"tir, odaktayken görünür ve odağı sayfa içeriğine taşır.
+- [x] AC-9 — Yazarın baş harfleri, adı ve "Yönetici" yazısı görünür; uzun ad düzeni bozmaz; 500 px yüksekliğindeki ekranda "Çıkış Yap"a kaydırarak ulaşılır. Arama kutusu ve zil yoktur.
+- [x] AC-10 — Çerçeve dar ve geniş düzende, menüler kapalı ve açıkken otomatik erişilebilirlik denetiminden hatasız geçer; dokunmatikte tıklanan her öğe en az 44 × 44 px'tir; 360 px genişlikte yatay kaydırma çıkmaz.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`
