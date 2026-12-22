@@ -34,7 +34,7 @@ Her şerit yalnız kendi başlığının altındaki satırları değiştirir. Ye
 ### Şerit A — Baki
 
 - **B-31** — Etkileşim bileşenleri: Düğme, Form alanı, Etiket/filtre, Simge, Logo — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0100) — Status: done — Spec: [0100](done/0100-etkilesim-bilesenleri.md) — Source: P-2 planlama 2026-12-09
-- **B-33** — Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0101) — Status: planned — Source: P-2 planlama 2026-12-09
+- **B-33** — Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü — Phase: P-2 — Kind: work package — Owner: Şerit A — Baki (spec 0101) — Status: done — Spec: [0101](done/0101-panel-yerlesimi.md) — Source: P-2 planlama 2026-12-09
 - **B-38** — Erişim çekirdeği: kullanıcı, argon2id, oturum, `requireSession`, kilit, TOTP, yedek kod, sıfırlama, hesap betiği, Resend — Phase: P-3 — Kind: work package — Owner: Şerit A — Baki (spec 0102) — Status: planned — Source: ekip planı 2026-12-20
 - **B-39** — Giriş ekranları ve e2e giriş yardımcısı — Phase: P-3 — Kind: work package — Owner: Şerit A — Baki (spec 0103) — Status: planned — Source: ekip planı 2026-12-20
 - **B-40** — Kategoriler ve etiketler — Phase: P-4 — Kind: work package — Owner: Şerit A — Baki (spec 0104) — Status: planned — Source: ekip planı 2026-12-20
@@ -84,6 +84,7 @@ Her şerit yalnız kendi başlığının altındaki satırları değiştirir. Ye
 - **B-101** — FD-1 yalnız `app/(site)`'ı kapsıyor; `app/sitemap.ts`, `app/robots.ts` ve `app/page.tsx` de modüllere yalnız `public.ts` ile erişmeli (INV-5) — Phase: P-8 — Kind: deferred decision — Source: spec 0007 review round 1, I-2 — öneri: en geç B-53'ten önce ortak PR ile kuralı genişletmek ([B-28](#deferred-decisions) ile birlikte) — deferred by Abdulbaki Imsal, 2026-12-23, bugün bu dosyalar içerik okumuyor
 - **B-102** — Eksik sözleşmeler: gösterge panelinin taslak dahil sayıları ve sıradaki yayını (B-52), eski slug araması (B-43 → site sayfaları) — Phase: P-6 — Kind: deferred decision — Source: spec 0007 review round 1, I-3 — öneri: B-43 ve B-52'den önce ortak PR ile K tablosuna eklemek — deferred by Abdulbaki Imsal, 2026-12-23, ihtiyaç içerik modeli (B-41) belli olunca netleşir
 - **B-103** — Form alanı kenarlığının karşıtlığı: `border/strong` (#2d3748) `bg/base` üzerinde 1,61:1; WCAG 2.2 AA kontrol sınırı için 3:1 ister, axe bunu ölçmez — Phase: P-2 — Kind: deferred decision — Source: spec 0100, D-7 — öneri: Figma'da ayrı ve daha açık bir alan kenarlığı rengi, en geç B-39'dan önce — deferred by Abdulbaki Imsal, 2026-12-22, bütün ekranları etkilediği için ayrıca görülüp seçilecek
+- **B-104** — Panelin üst çubuğundaki bildirim zili (Figma `23:69018`): neyi bildireceği, okundu bilgisi ve nerede tutulacağı tanımlı değil — Phase: none — Kind: deferred decision — Source: spec 0101, D-2 — öneri: ilk sürüm kullanılmaya başlayınca iki yazarın gerçekten neyi kaçırdığına bakıp karar vermek — deferred by Abdulbaki Imsal, 2026-12-22, tanımsız bir düğme konmasın
 
 ### Yeni ertelenenler — Şerit B (Buğra)
 

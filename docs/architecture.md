@@ -39,7 +39,7 @@ Listede sürümü verilenler 2026-12-08 tarihli güncel sürümlerdir; kurulumda
 
 rootandadmin tek bir Next.js uygulamasıdır: ziyaretçi sayfaları (`app/(site)`), yönetim paneli (`app/(admin)`, adres `/yonetim`) ve sunucu tarafı aynı projede çalışır. İş mantığı `src/modules/` altındaki altı modüldedir; her modülün tek bir sorumluluğu ve kendi verisi vardır, dışarıya yalnız `index.ts` üzerinden açılır. Modüler monolit, iki kişilik ekip ve küçük yük için tek yayına alma ve tek veritabanıyla en basit yoldur ([0002](decisions/0002-moduler-monolit.md)). Zamanlanmış yayın ayrı bir zamanlayıcıyla değil, ziyaretçi sorgusunun "yayın tarihi gelmiş" koşuluyla ve en fazla 5 dakikalık önbellek yenilemesiyle sağlanır (BR-2).
 
-Paylaşılan arayüz parçaları `src/ui/<alan>/` altındadır ve yalnız `index.ts`'ten alınır; ilk dolan alan `src/ui/etkilesim` (spec 0100).
+Paylaşılan arayüz parçaları `src/ui/<alan>/` altındadır ve yalnız `index.ts`'ten alınır; ilk dolan alan `src/ui/etkilesim` (spec 0100). Panelin çerçevesi (kenar çubuğu, üst çubuk, çekmece) `src/ui/panel`'dedir (spec 0101) ve yalnız `app/(admin)/yonetim/(panel)/layout.tsx` kullanır; tek istisna, onu tam ekran gösteren `panel-ornegi.client.tsx`'i bileşen sayfasının doğrudan almasıdır.
 
 Bileşen sayfası `/gelistirme/bilesenler` (`app/gelistirme/bilesenler/page.tsx`): tasarım temellerini ve P-2'den itibaren bileşenleri gösterir; `next dev`'de ya da `BILESEN_SAYFASI=1` ile açılır (uçtan uca testlerde 3100), Vercel'de iki koşul da yok, sayfa içinden 404 verir (spec 0006).
 

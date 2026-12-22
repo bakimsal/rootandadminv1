@@ -9,9 +9,13 @@ const PUBLISHED = {
   path: "/blog/ornek-yayinda-yazi",
   title: "Örnek yayımlanmış yazı",
 };
+const SCHEDULED = {
+  path: "/blog/ornek-zamanlanmis-yazi",
+  title: "Örnek zamanlanmış yazı",
+};
 const HIDDEN = [
   { path: "/blog/ornek-taslak-yazi", title: "Örnek taslak yazı" },
-  { path: "/blog/ornek-zamanlanmis-yazi", title: "Örnek zamanlanmış yazı" },
+  SCHEDULED,
 ];
 
 export type SmokeOptions = {
@@ -60,6 +64,12 @@ function describe(answer: Answer): string {
   return "error" in answer ? answer.error : `durum ${answer.status}`;
 }
 
+// Yayın tarihi gelen zamanlanmış yazı görünür (BR-2); tarih sayfada yoksa gelmemiş sayılır.
+function isDue(body: string): boolean {
+  const date = /<time dateTime="([^"]+)"/i.exec(body)?.[1];
+  return date !== undefined && Date.parse(date) <= Date.now();
+}
+
 export async function checkSite(
   baseUrl: string,
   options: SmokeOptions = {},
@@ -83,6 +93,14 @@ export async function checkSite(
 
   for (const hidden of HIDDEN) {
     const answer = await get(url(hidden.path), timeoutMs, bypassSecret);
+    if (
+      hidden === SCHEDULED &&
+      "body" in answer &&
+      answer.status === 200 &&
+      isDue(answer.body)
+    ) {
+      continue;
+    }
     if ("error" in answer || answer.status !== 404) {
       failures.push(
         `${hidden.path}: 404 bekleniyordu, ${describe(answer)} geldi`,
@@ -123,6 +141,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     process.exit(1);
   }
   console.log(
-    `Denetim geçti: ${baseUrl} — yayımlanmış yazı 200, taslak ve zamanlanmış yazı 404, ${requests} ardışık istekte hata yok.`,
+    `Denetim geçti: ${baseUrl} — yayımlanmış yazı 200, taslak 404, zamanlanmış yazı 404 ya da tarihi gelmiş, ${requests} ardışık istekte hata yok.`,
   );
 }
