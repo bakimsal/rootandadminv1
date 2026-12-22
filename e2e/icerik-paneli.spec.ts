@@ -375,6 +375,55 @@ test.describe("panel çerçevesi (spec 0101)", () => {
     await expect(page.getByRole("link", { name: "Yeni Blog" })).toHaveCount(0);
   });
 
+  test("adresin yalnız sonu değişse de geri hareketi menüleri kapatır, odak düğmeye döner (review R2-L-1, R2-I-1)", async ({
+    page,
+  }) => {
+    // Bölüm aynı kalır, yalnız adresin geri kalanı değişir (gerçek panelde `?sayfa=2` gibi).
+    const sonuDegistir = () =>
+      page.evaluate(() => {
+        window.location.hash += "&sayfa=2";
+      });
+    await ac(page, { en: 375, boy: 812, yol: "/yonetim/bloglar" });
+    await sonuDegistir();
+    await menuDugmesi(page).click();
+    await page.goBack();
+    await expect(cekmece(page)).toBeHidden();
+    await expect(menuDugmesi(page)).toBeFocused();
+    await expect(page.locator("html")).not.toHaveCSS("overflow", "hidden");
+
+    await ac(page, { yol: "/yonetim/bloglar" });
+    await sonuDegistir();
+    const dugme = page.getByRole("button", { name: "+ Yeni İçerik" });
+    await dugme.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Yeni Blog" })).toBeFocused();
+    await page.goBack();
+    await expect(page.getByRole("link", { name: "Yeni Blog" })).toHaveCount(0);
+    await expect(dugme).toBeFocused();
+  });
+
+  test("sayfa kaydırma payını kendi sınıfıyla değiştirebilir (review R2-L-2)", async ({
+    page,
+  }) => {
+    await ac(page);
+    const paylar = await page.evaluate(() => {
+      // Tailwind sınıfıyla aynı katman ve özgüllük; başa konur ki yalnız sırayla kazanmasın.
+      const stil = document.createElement("style");
+      stil.textContent =
+        "@layer utilities { .sayfanin-payi { scroll-margin-top: 0 } }";
+      document.head.prepend(stil);
+      const [kendi, varsayilan] = document.querySelectorAll(
+        "#panel-icerik main > p",
+      );
+      kendi.classList.add("sayfanin-payi");
+      return [kendi, varsayilan].map(
+        (el) => getComputedStyle(el).scrollMarginTop,
+      );
+    });
+    expect(paylar).toEqual(["0px", "72px"]);
+  });
+
   test("klavye odağı her menü öğesinde camgöbeği halkayla görünür (review L-3)", async ({
     page,
   }) => {

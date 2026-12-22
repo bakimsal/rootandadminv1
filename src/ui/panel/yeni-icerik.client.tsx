@@ -10,14 +10,8 @@ const SECENEKLER = [
   { ad: "Yeni Haber", yol: "/yonetim/haberler/yeni", simge: "newspaper" },
 ] as const;
 
-export function YeniIcerik({ yol: suAnkiYol }: { yol: string }) {
+export function YeniIcerik() {
   const [acik, setAcik] = useState(false);
-  // Sayfa değişince (tarayıcının geri hareketi dahil) kapanır.
-  const [sonYol, setSonYol] = useState(suAnkiYol);
-  if (suAnkiYol !== sonYol) {
-    setSonYol(suAnkiYol);
-    setAcik(false);
-  }
   const kapRef = useRef<HTMLDivElement>(null);
   const dugmeRef = useRef<HTMLButtonElement>(null);
 
@@ -31,11 +25,19 @@ export function YeniIcerik({ yol: suAnkiYol }: { yol: string }) {
       setAcik(false);
       dugmeRef.current?.focus();
     };
+    // Tarayıcının geri ve ileri hareketi; adresin yalnız `?…` kısmı değişse de.
+    const geri = () => {
+      const odakIcinde = kapRef.current?.contains(document.activeElement);
+      setAcik(false);
+      if (odakIcinde) dugmeRef.current?.focus();
+    };
     document.addEventListener("pointerdown", disariTiklama);
     document.addEventListener("keydown", esc);
+    window.addEventListener("popstate", geri);
     return () => {
       document.removeEventListener("pointerdown", disariTiklama);
       document.removeEventListener("keydown", esc);
+      window.removeEventListener("popstate", geri);
     };
   }, [acik]);
 
