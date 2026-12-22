@@ -1,6 +1,6 @@
 # Spec 0102 — Erişim çekirdeği: hesap, şifre, oturum
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0102-plan.md
 Sensitive area: SA-1
