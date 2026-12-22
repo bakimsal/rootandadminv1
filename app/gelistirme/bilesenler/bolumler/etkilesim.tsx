@@ -83,6 +83,9 @@ export default function Bolum() {
           </div>
         ))}
         <div className="flex flex-wrap items-center gap-4">
+          <Dugme tur="tehlike" boyut="kucuk">
+            Sil
+          </Dugme>
           <DugmeBaglantisi href="#bolum-etkilesim" sagSimge="arrow-right">
             Bağlantı
           </DugmeBaglantisi>

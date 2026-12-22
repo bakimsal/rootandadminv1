@@ -29,7 +29,7 @@ const TUR = {
 
 // İç boşluk Figma'da 12/16/24 px; 1 px'i kenarlık. Dokunmatikte en az 44 px (D-4).
 const BOYUT = {
-  kucuk: "h-8 px-[11px] pointer-coarse:min-h-11",
+  kucuk: "h-8 px-[11px] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
   orta: "h-10 px-[15px] pointer-coarse:min-h-11",
   buyuk: "h-12 px-[23px]",
 };
