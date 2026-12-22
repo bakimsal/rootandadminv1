@@ -32,10 +32,16 @@ async function ac(
   }: { yol?: string; en?: number; boy?: number; ad?: string } = {},
 ) {
   await page.setViewportSize({ width: en, height: boy });
+  // Yalnız `#` değişince sayfa yenilenmez; her açılış temiz başlasın.
+  await page.goto("about:blank");
   await page.goto(
     `/gelistirme/bilesenler#${new URLSearchParams({ panel: yol, ad })}`,
   );
   await expect(page.locator("[data-panel]")).toBeVisible();
+  // Örnek hazır: bileşen sayfası gizlendi ve sayfa başa alındı (panel-ornegi.client.tsx).
+  await expect(
+    page.locator("main", { has: page.locator("#bolum-panel") }),
+  ).toBeHidden();
 }
 
 const kutu = async (page: Page, secici: string) =>
@@ -284,6 +290,7 @@ test.describe("panel çerçevesi (spec 0101)", () => {
     await dugme.click();
     await haber.click();
     await expect(haber).toHaveCount(0);
+    await expect(dugme).toBeFocused(); // review I-1
     await expect(bolumAdi(page)).toHaveText("Haberler");
   });
 
@@ -299,12 +306,144 @@ test.describe("panel çerçevesi (spec 0101)", () => {
       await expect(gec).toBeInViewport({ ratio: 1 });
       await page.keyboard.press("Enter");
       await expect(page.locator("#panel-icerik")).toBeFocused();
+      // Başlık yapışkan üst çubuğun altında kalmaz (review M-1).
+      const baslik = await page
+        .getByRole("heading", { level: 1 })
+        .boundingBox();
+      expect(baslik!.y).toBeGreaterThanOrEqual(64);
       await page.keyboard.press("Tab");
       await expect(
         page.getByRole("button", { name: "Örneği kapat" }),
       ).toBeFocused();
     });
   }
+
+  test("geri gezerken odaklanan öğe üst çubuğun altında kalmaz (AC-8, review M-1)", async ({
+    page,
+  }) => {
+    for (const en of [375, 1440]) {
+      await ac(page, { en });
+      await page.locator("#panel-icerik main > p").evaluateAll((liste) => {
+        for (const p of liste) {
+          p.innerHTML = `<a href="#x">${p.textContent}</a>`;
+        }
+      });
+      const baglantilar = page.locator("#panel-icerik main > p > a");
+      const sayi = await baglantilar.count();
+      expect(sayi).toBeGreaterThan(25);
+      await baglantilar.last().focus();
+      for (let i = sayi - 1; i > 0; i--) {
+        await page.keyboard.press("Shift+Tab");
+        const ust = await page.evaluate(
+          () => document.activeElement!.getBoundingClientRect().top,
+        );
+        // Odak halkası (2 px + 2 px boşluk) da çubuğun altına girmez.
+        expect(ust, `${en} px, ${i}. bağlantı`).toBeGreaterThanOrEqual(68);
+      }
+    }
+  });
+
+  test("tarayıcının geri hareketi açık menüleri kapatır (review L-1)", async ({
+    page,
+  }) => {
+    await ac(page, { en: 375, boy: 812, yol: "/yonetim/bloglar" });
+    const gec = async (ad: string) => {
+      await menuDugmesi(page).click();
+      await cekmece(page).getByRole("link", { name: ad }).click();
+      await expect(bolumAdi(page)).toHaveText(ad);
+    };
+    await gec("Haberler");
+    await menuDugmesi(page).click();
+    await page.goBack();
+    await expect(bolumAdi(page)).toHaveText("Bloglar");
+    await expect(cekmece(page)).toBeHidden();
+    await page.mouse.move(150, 400);
+    await page.mouse.wheel(0, 300);
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(0);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole("link", { name: "Medya" }).click();
+    await page.getByRole("button", { name: "+ Yeni İçerik" }).click();
+    await page.goBack();
+    await expect(bolumAdi(page)).toHaveText("Bloglar");
+    await expect(page.getByRole("link", { name: "Yeni Blog" })).toHaveCount(0);
+    // Aynı adrese ileri gelince kendiliğinden yeniden açılmaz.
+    await page.goForward();
+    await expect(bolumAdi(page)).toHaveText("Medya");
+    await expect(page.getByRole("link", { name: "Yeni Blog" })).toHaveCount(0);
+  });
+
+  test("klavye odağı her menü öğesinde camgöbeği halkayla görünür (review L-3)", async ({
+    page,
+  }) => {
+    const gez = async (adim: number) => {
+      const adlar: string[] = [];
+      for (let i = 0; i < adim; i++) {
+        await page.keyboard.press("Tab");
+        const odak = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement;
+          const s = getComputedStyle(el);
+          return {
+            ad: el.ariaLabel || el.textContent!.trim(),
+            halka: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`,
+          };
+        });
+        expect(odak.halka, odak.ad).toBe(`solid 2px ${renk("accent/primary")}`);
+        adlar.push(odak.ad);
+      }
+      return adlar;
+    };
+    const bolumler = BOLUMLER.map(([ad]) => ad);
+
+    await ac(page);
+    expect(await gez(10)).toEqual([
+      "İçeriğe geç",
+      ...bolumler,
+      "Çıkış Yap",
+      "+ Yeni İçerik",
+    ]);
+    await page.keyboard.press("Enter");
+    expect(await gez(2)).toEqual(["Yeni Blog", "Yeni Haber"]);
+
+    await ac(page, { en: 375, boy: 812 });
+    expect(await gez(2)).toEqual(["İçeriğe geç", "Yönetim menüsünü aç"]);
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("button", { name: "Yönetim menüsünü kapat" }),
+    ).toBeFocused();
+    expect(await gez(8)).toEqual([...bolumler, "Çıkış Yap"]);
+  });
+
+  test("görünen bağlantılar panel sayfalarına arka planda istek göndermez (review L-3)", async ({
+    page,
+  }) => {
+    const istekler: string[] = [];
+    page.on("request", (istek) => {
+      const { pathname } = new URL(istek.url());
+      if (pathname.startsWith("/yonetim")) istekler.push(istek.url());
+    });
+    await ac(page);
+    await page.getByRole("button", { name: "+ Yeni İçerik" }).click();
+    await page.getByRole("link", { name: "Yeni Blog" }).hover();
+    await page.getByRole("link", { name: "Medya" }).hover();
+    await page.waitForLoadState("networkidle");
+    expect(istekler).toEqual([]);
+  });
+
+  test("menüde ve üst çubukta gezmek sayfayı kaydırmaz (review M-1)", async ({
+    page,
+  }) => {
+    await ac(page);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await page.locator("aside a").first().focus();
+    for (let i = 0; i < 8; i++) await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("button", { name: "+ Yeni İçerik" }),
+    ).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(300);
+  });
 
   test("yazar kutusu: baş harfler, uzun ad, alçak ekran; arama ve zil yok (AC-9)", async ({
     page,
