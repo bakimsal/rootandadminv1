@@ -657,8 +657,21 @@ test.describe("etkileşim bileşenleri (spec 0100)", () => {
       }),
     );
     expect(boylar.map(([, boy]) => boy)).toEqual([48, 36, 64]);
-    expect(Math.abs(boylar[0][0] - 286)).toBeLessThanOrEqual(2); // Figma: 286 × 48
     expect(boylar[2][0]).toBe(64);
+    // Figma'nın değerleri: yatay 32 px yazı, 16 px boşluk; üst bilgide 24 ve 12; simge biçimi 28.
+    const olculer = await logolar.evaluateAll((liste) =>
+      liste.map((el) => {
+        const s = getComputedStyle(el);
+        return [s.fontSize, s.columnGap];
+      }),
+    );
+    expect(olculer).toEqual([
+      ["32px", "16px"],
+      ["24px", "12px"],
+      ["28px", "normal"],
+    ]);
+    // Figma'da 286 px. Linux (CI) harf genişliğini tam piksele yuvarlar: 14 harfte en çok 7 px oynar.
+    expect(Math.abs(boylar[0][0] - 286)).toBeLessThanOrEqual(7);
   });
 
   test.describe("dokunmatik ekran", () => {
