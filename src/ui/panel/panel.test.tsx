@@ -7,6 +7,8 @@ import { aktifBolum, PANEL_BOLUMLERI } from "./bolumler";
 import { PanelCercevesi } from "./panel-cercevesi.client";
 
 const requireSession = vi.hoisted(() => vi.fn());
+const usePathname = vi.hoisted(() => vi.fn(() => "/yonetim"));
+vi.mock("next/navigation", () => ({ usePathname }));
 vi.mock("@/src/modules/auth", () => ({ requireSession }));
 // Vitest `@/` kısaltmasını tanımaz; gerçek bileşene yönlendirilir.
 vi.mock("@/src/ui/panel", () => import("./index"));
@@ -32,6 +34,22 @@ describe("gerçek panel yerleşimi oturuma bağlı (AC-2, SA-1)", () => {
     expect(html).toContain("Ayşe Örnek");
     expect(html).toContain("AÖ");
     expect(html).toContain("sayfa içeriği");
+  });
+
+  it("bulunulan bölüm tarayıcının adresinden gelir (review L-2)", async () => {
+    requireSession.mockResolvedValue(OTURUM);
+    usePathname.mockReturnValueOnce("/yonetim/bloglar/yeni");
+    const html = renderToStaticMarkup(await yerlesim());
+    const burada = [
+      ...html.matchAll(
+        /<a aria-current="page"[^>]*>|<a [^>]*aria-current="page"[^>]*>/g,
+      ),
+    ];
+    // Kenar çubuğunda ve çekmecede birer tane.
+    expect(burada).toHaveLength(2);
+    for (const [etiket] of burada) {
+      expect(etiket).toContain('href="/yonetim/bloglar"');
+    }
   });
 
   it("tarayıcıya oturumdan yalnız ad geçer", async () => {
