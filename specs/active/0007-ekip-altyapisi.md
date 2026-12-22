@@ -52,7 +52,8 @@ Baki ve Buğra bundan sonra aynı anda kod yazacak. Bugün ikisinin de değişti
 | `feature/01xx-…`, `change/01xx-…`, `fix/a-…`, `trivial/a-…` | Şerit A + ikisine açık belgeler |
 | `feature/02xx-…`, `change/02xx-…`, `fix/b-…`, `trivial/b-…` | Şerit B + ikisine açık belgeler |
 | `deps/…` | yalnız `package-lock.json` ve `package.json`'ın bağımlılık bölümleri (betikler değişirse hata) |
-| `chore/ortak-…`, `feature/0007-…` | bütün dosyalar |
+| `chore/ortak-…`, GitHub'ın açtığı `revert-<PR>-…` | bütün dosyalar (ikinizin onayıyla) |
+| `feature/0007-ekip-altyapisi` (yalnız bu dal) | bütün dosyalar |
 | başka bir ad | hata: doğru ad kalıplarını yazar |
 
 ## Acceptance criteria

@@ -62,7 +62,7 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 - Next.js'in sayfa ve veri önbelleği yanlış kurulursa panel verisini ya da yayımlanmamış içeriği ziyaretçiye sunabilir — panel sayfaları her zaman dinamik çalışır, ziyaretçi sayfaları yalnız `content/public` verisini önbelleğe alır, yayımlama/yayından kaldırma/silme ilgili önbelleği yeniler — Next.js belgeleri, "Caching".
 - Kullanıcının yüklediği SVG içine betik gömülebilir ve sitenin kendi adresinden sunulursa kalıcı XSS olur — SVG yüklenirken temizlenir ve dosyalar ayrı bir medya alan adından sunulur — OWASP File Upload Cheat Sheet.
 - Tailwind 4 bir tema değişkenini yalnız bir sınıfta kullanılıyorsa CSS'e yazar; `style={{ background: "var(--color-…)" }}` gibi doğrudan kullanılan değişken çıktıda yoksa öğe sessizce renksiz kalır — tema `@theme static` ile tanımlanır ve bileşen sayfasındaki renk kutuları uçtan uca testte hesaplanmış renkle denetlenir — Tailwind CSS belgeleri, "Theme variables"; spec 0006.
-- Next.js yerleşimi (`layout.tsx`) sayfadan bağımsız çizer; yalnız sayfa `redirect()` ederse yerleşimin içeriği yine 307 gövdesinde gider — panel yerleşimi `requireSession()`'ı kendisi çağırır, giriş ekranları onun dışındaki `(giris)` grubundadır — spec 0007 review M-1.
+- Next.js yerleşimi (`layout.tsx`) sayfadan bağımsız çizer; yalnız sayfa `redirect()` ederse yerleşimin içeriği yine 307 gövdesinde gider — panel yerleşimi `requireSession()`'ı kendisi çağırır, giriş ekranları onun dışındaki `(giris)` grubundadır; `(panel)/loading.tsx`'in metni ise oturumsuz isteğe yine gider, bu yüzden yalnız veri taşımayan genel bir iskelet içerir — spec 0007 review M-1 ve R2-I-1.
 
 ## Known traps — Şerit A (Baki)
 
