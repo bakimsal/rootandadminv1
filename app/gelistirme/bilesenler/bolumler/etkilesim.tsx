@@ -9,11 +9,8 @@ import {
   IkonDugmesi,
   Logo,
   Simge,
+  SIMGE_ADLARI,
 } from "@/src/ui/etkilesim";
-import {
-  SIMGE_CIZIMLERI,
-  type SimgeAdi,
-} from "@/src/ui/etkilesim/simge-cizimleri";
 
 const TURLER = [
   ["birincil", "Birincil"],
@@ -83,12 +80,12 @@ export default function Bolum() {
           </div>
         ))}
         <div className="flex flex-wrap items-center gap-4">
-          <Dugme tur="tehlike" boyut="kucuk">
-            Sil
-          </Dugme>
           <DugmeBaglantisi href="#bolum-etkilesim" sagSimge="arrow-right">
             Bağlantı
           </DugmeBaglantisi>
+          <Dugme tur="tehlike" boyut="kucuk">
+            Sil
+          </Dugme>
           <IkonDugmesi simge="menu" etiket="Menüyü aç" />
           <IkonDugmesi simge="pencil" etiket="Düzenle" boyut="kucuk" />
           <IkonDugmesi simge="trash" etiket="Sil (devre dışı)" disabled />
@@ -150,13 +147,13 @@ export default function Bolum() {
 
       <Grup baslik="Simge">
         <ul className="grid grid-cols-3 gap-4 md:grid-cols-6">
-          {Object.keys(SIMGE_CIZIMLERI).map((ad) => (
+          {SIMGE_ADLARI.map((ad) => (
             <li
               key={ad}
               data-simge={ad}
               className="flex flex-col items-center gap-2 text-small text-text-secondary"
             >
-              <Simge ad={ad as SimgeAdi} />
+              <Simge ad={ad} />
               {ad}
             </li>
           ))}

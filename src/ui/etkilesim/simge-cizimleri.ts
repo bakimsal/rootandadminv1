@@ -110,3 +110,5 @@ export const SIMGE_CIZIMLERI = {
 } as const;
 
 export type SimgeAdi = keyof typeof SIMGE_CIZIMLERI;
+
+export const SIMGE_ADLARI = Object.keys(SIMGE_CIZIMLERI) as SimgeAdi[];

@@ -11,4 +11,4 @@ export { Etiket, Filtre, type FiltreProps } from "./etiket";
 export { FormAlani, type FormAlaniProps } from "./form-alani";
 export { Logo, type LogoProps } from "./logo";
 export { Simge, type SimgeProps } from "./simge";
-export { type SimgeAdi } from "./simge-cizimleri";
+export { SIMGE_ADLARI, type SimgeAdi } from "./simge-cizimleri";
