@@ -1,5 +1,8 @@
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
+import { processRasterImage } from "./process-raster";
 import { MAX_MEDIA_BYTES, readBoundedBytes } from "./read-stream";
+import { sanitizeSvg } from "./sanitize-svg";
 import { detectMediaType } from "./sniff-type";
 import {
   isValidUuid,
@@ -9,6 +12,7 @@ import {
 } from "./validation";
 
 const encoder = new TextEncoder();
+const decoder = new TextDecoder();
 
 describe("boyut sınırlı okuma (AC-3)", () => {
   it("geçerli boyuttaki baytları döndürür", async () => {
@@ -95,7 +99,7 @@ describe("ilk baytlardan medya türü tespiti (AC-1, AC-2)", () => {
     expect(
       detectMediaType(
         encoder.encode(
-          '\uFEFF<?xml version="1.0" encoding="UTF-8"?><!-- yorum -->\n<svg viewBox="0 0 10 10"></svg>',
+          '\uFEFF<?xml version="1.0" encoding="UTF-8"?><!-- yorum -->\n<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',
         ),
       ),
     ).toBe("SVG");
@@ -121,6 +125,228 @@ describe("ilk baytlardan medya türü tespiti (AC-1, AC-2)", () => {
 
     for (const payload of invalidPayloads) {
       expect(detectMediaType(payload)).toBeNull();
+    }
+  });
+});
+
+describe("raster görsellerin yeniden kodlanması ve EXIF silinmesi (AC-1, AC-2, AC-3)", () => {
+  it("PNG, JPG ve WEBP görselleri kendi biçiminde yeniden kodlar ve EXIF/konum üst verilerini siler", async () => {
+    const jpgWithExif = await sharp({
+      create: {
+        width: 24,
+        height: 16,
+        channels: 3,
+        background: { r: 20, g: 120, b: 220 },
+      },
+    })
+      .withExif({
+        IFD0: {
+          Artist: "GizliKonumYazari",
+          ImageDescription: "GPS-Konum-Bilgisi-41.0082",
+        },
+      })
+      .jpeg()
+      .toBuffer();
+
+    expect(Buffer.from(jpgWithExif).toString("latin1")).toContain(
+      "GizliKonumYazari",
+    );
+
+    const jpgResult = await processRasterImage(
+      new Uint8Array(jpgWithExif),
+      "JPG",
+    );
+    expect(jpgResult.ok).toBe(true);
+    if (!jpgResult.ok) return;
+
+    expect(jpgResult.value.mediaType).toBe("JPG");
+    expect(jpgResult.value.mimeType).toBe("image/jpeg");
+    expect(jpgResult.value.extension).toBe("jpg");
+    expect(jpgResult.value.width).toBe(24);
+    expect(jpgResult.value.height).toBe(16);
+    expect(Buffer.from(jpgResult.value.bytes).toString("latin1")).not.toContain(
+      "GizliKonumYazari",
+    );
+    expect(Buffer.from(jpgResult.value.bytes).toString("latin1")).not.toContain(
+      "GPS-Konum-Bilgisi",
+    );
+    const decodedMeta = await sharp(jpgResult.value.bytes).metadata();
+    expect(decodedMeta.exif).toBeUndefined();
+
+    const pngBuf = await sharp({
+      create: {
+        width: 12,
+        height: 18,
+        channels: 4,
+        background: { r: 0, g: 200, b: 100, alpha: 0.5 },
+      },
+    })
+      .png()
+      .toBuffer();
+    const pngResult = await processRasterImage(new Uint8Array(pngBuf), "PNG");
+    expect(pngResult.ok).toBe(true);
+    if (pngResult.ok) {
+      expect(pngResult.value.mediaType).toBe("PNG");
+      expect(pngResult.value.width).toBe(12);
+      expect(pngResult.value.height).toBe(18);
+    }
+
+    const webpBuf = await sharp({
+      create: {
+        width: 30,
+        height: 10,
+        channels: 3,
+        background: { r: 80, g: 40, b: 160 },
+      },
+    })
+      .webp()
+      .toBuffer();
+    const webpResult = await processRasterImage(
+      new Uint8Array(webpBuf),
+      "WEBP",
+    );
+    expect(webpResult.ok).toBe(true);
+    if (webpResult.ok) {
+      expect(webpResult.value.mediaType).toBe("WEBP");
+      expect(webpResult.value.width).toBe(30);
+      expect(webpResult.value.height).toBe(10);
+    }
+  });
+
+  it("bozuk görüntü verisini ve sihirli bayt uyuşmazlığını reddeder (AC-2)", async () => {
+    const fakePng = new Uint8Array([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xde, 0xad, 0xbe, 0xef,
+    ]);
+    const res = await processRasterImage(fakePng, "PNG");
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.error.code).toBe("VALIDATION");
+      expect(res.error.message).not.toContain("/home/");
+    }
+  });
+
+  it("8192 px kenar sınırını ve 40 MP piksel bombası sınırını aşan görselleri reddeder (AC-3)", async () => {
+    const tooWidePng = await sharp({
+      create: {
+        width: 8193,
+        height: 2,
+        channels: 3,
+        background: { r: 0, g: 0, b: 0 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const wideResult = await processRasterImage(
+      new Uint8Array(tooWidePng),
+      "PNG",
+    );
+    expect(wideResult.ok).toBe(false);
+
+    // 7000 × 6000 = 42.000.000 piksel (> 40 MP), tek renk PNG olarak sadece birkaç KB yer kaplar.
+    const pixelBombPng = await sharp({
+      create: {
+        width: 7000,
+        height: 6000,
+        channels: 3,
+        background: { r: 0, g: 0, b: 0 },
+      },
+    })
+      .png({ compressionLevel: 9 })
+      .toBuffer();
+    expect(pixelBombPng.byteLength).toBeLessThan(200_000);
+
+    const bombResult = await processRasterImage(
+      new Uint8Array(pixelBombPng),
+      "PNG",
+    );
+    expect(bombResult.ok).toBe(false);
+  });
+});
+
+describe("SVG temizliği ve doğrulaması (AC-4, AC-5)", () => {
+  it("betik, foreignObject, animasyon, olay özniteliği, dış/data/kodlanmış javascript bağlantılarını çıkarır; çizimi ve #kimlik başvurusunu korur (AC-4)", () => {
+    const dirtySvg = `<?xml version="1.0" encoding="UTF-8"?>
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 80" onload="alert(1)">
+        <defs>
+          <linearGradient id="vurgu"><stop offset="0%" stop-color="currentColor"/></linearGradient>
+          <path id="sekil" d="M0 0 L10 10"/>
+        </defs>
+        <script>alert("xss")</script>
+        <foreignObject width="50" height="50"><body xmlns="http://www.w3.org/1999/xhtml"><script>alert(2)</script></body></foreignObject>
+        <animate attributeName="href" to="javascript:alert(3)"/>
+        <set attributeName="onload" to="alert(4)"/>
+        <a href="https://kullanim-disi.ornek.test"><text x="10" y="20">Baglanti</text></a>
+        <image href="https://izleme.ornek.test/piksel.png" width="10" height="10"/>
+        <feImage xlink:href="https://izleme.ornek.test/filtre.png"/>
+        <use xlink:href="#sekil" onclick="alert(5)"/>
+        <use href="java&#x09;script:alert(6)"/>
+        <use href="data:image/svg+xml;base64,PHN2Zy8+"/>
+        <use href="https://dis.ornek.test/s.svg#sekil"/>
+        <use href="//dis.ornek.test/s.svg#sekil"/>
+        <rect x="0" y="0" width="120" height="80" fill="url(#vurgu)" stroke="url(https://dis.ornek.test/#x)" onmouseover="alert(7)" style="opacity: 0.9; background: url(https://dis.ornek.test/a.png); fill: url('#vurgu')"/>
+        <text x="5" y="15">Güvenli &amp; Temiz</text>
+      </svg>`;
+
+    const result = sanitizeSvg(encoder.encode(dirtySvg));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.width).toBe(120);
+    expect(result.value.height).toBe(80);
+    expect(result.value.mimeType).toBe("image/svg+xml");
+
+    const clean = decoder.decode(result.value.bytes);
+    expect(clean).toContain('xmlns="http://www.w3.org/2000/svg"');
+    expect(clean).toContain('<use href="#sekil"/>');
+    expect(clean).not.toContain("<use/>");
+    expect(clean).toContain('fill="url(#vurgu)"');
+    expect(clean).toContain('style="opacity: 0.9; fill: url(#vurgu)"');
+    expect(clean).toContain(">Güvenli &amp; Temiz</text>");
+
+    const withoutSvgNs = clean.replace(
+      'xmlns="http://www.w3.org/2000/svg"',
+      "",
+    );
+    for (const forbidden of [
+      "<script",
+      "foreignObject",
+      "<animate",
+      "<set",
+      "<a ",
+      "<image",
+      "feImage",
+      "onload",
+      "onclick",
+      "onmouseover",
+      "javascript",
+      "data:",
+      "http:",
+      "https:",
+      "//dis.ornek",
+      "alert(",
+    ]) {
+      expect(withoutSvgNs).not.toContain(forbidden);
+    }
+  });
+
+  it("bozuk XML, <!DOCTYPE>, <!ENTITY>, CDATA, yabancı xmlns, temizlik sonrası boş kalan ve boyutu olmayan SVG'yi reddeder (AC-5)", () => {
+    const rejectedCases = [
+      '<svg viewBox="0 0 10 10"><rect width="10" height="10">', // kapanmamış etiket
+      '<svg viewBox=0><rect width="1" height="1"/></svg>', // tırnaksız öznitelik
+      '<!DOCTYPE svg [<!ENTITY xxe "saldiri">]><svg viewBox="0 0 10 10"><text>&xxe;</text></svg>', // XXE / DOCTYPE
+      '<?xml-stylesheet type="text/xsl" href="https://dis.test/x.xsl"?><svg viewBox="0 0 10 10"><rect width="1" height="1"/></svg>', // XSLT PI
+      '<svg viewBox="0 0 10 10"><![CDATA[<script>alert(1)</script>]]></svg>', // CDATA
+      '<svg xmlns="http://www.w3.org/1999/xhtml" viewBox="0 0 10 10"><rect width="1" height="1"/></svg>', // XHTML namespace
+      '<svg viewBox="0 0 10 10"><script>alert(1)</script><foreignObject/></svg>', // temizlik sonrası boş
+      '<svg><rect width="10" height="10"/></svg>', // width/height ve viewBox yok
+      '<svg width="100%" height="100%"><rect width="10" height="10"/></svg>', // yalnız yüzde, viewBox yok
+      '<svg viewBox="0 0 0 -10"><rect width="10" height="10"/></svg>', // pozitif olmayan viewBox
+    ];
+
+    for (const badSvg of rejectedCases) {
+      const res = sanitizeSvg(encoder.encode(badSvg));
+      expect(res.ok, badSvg).toBe(false);
     }
   });
 });
