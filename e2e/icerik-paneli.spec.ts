@@ -575,12 +575,16 @@ test.describe("panel çerçevesi (spec 0101)", () => {
   for (const [hal, en, acilan] of [
     ["geniş, kapalı", 1440, null],
     ["geniş, yeni içerik açık", 1440, "+ Yeni İçerik"],
+    ["geniş, çıkış hatası", 1440, "Çıkış Yap"], // spec 0102, AC-9
     ["dar, kapalı", 375, null],
     ["dar, çekmece açık", 375, "Yönetim menüsünü aç"],
   ] as const) {
     test(`erişilebilirlik denetimi: ${hal} (AC-10)`, async ({ page }) => {
       await ac(page, { en });
       if (acilan) await page.getByRole("button", { name: acilan }).click();
+      if (acilan === "Çıkış Yap") {
+        await expect(page.locator("aside").getByRole("alert")).toBeVisible();
+      }
       const sonuc = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();

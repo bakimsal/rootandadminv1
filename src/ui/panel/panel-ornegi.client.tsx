@@ -12,6 +12,9 @@ const dinle = (degisince: () => void) => {
   return () => window.removeEventListener("hashchange", degisince);
 };
 
+// Örnekte oturum yok; hata hâli görülsün diye çıkış hep başarısız olur (spec 0102).
+const cikisYap = () => Promise.reject(new Error("örnek"));
+
 export function PanelOrnegi() {
   const adres = useSyncExternalStore(
     dinle,
@@ -54,6 +57,7 @@ export function PanelOrnegi() {
             <PanelCercevesi
               yol={yol}
               kullanici={{ ad: secim.get("ad") ?? "Örnek Yazar" }}
+              cikisYap={cikisYap}
             >
               <main className="flex flex-col gap-6 p-4 lg:p-7">
                 <h1 className="text-h3">Örnek sayfa</h1>

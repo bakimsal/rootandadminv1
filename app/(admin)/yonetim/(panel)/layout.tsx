@@ -1,5 +1,5 @@
 // Panel yerleşimi (Şerit A). Görünümü src/ui/panel (spec 0101).
-import { requireSession } from "@/src/modules/auth";
+import { cikisYap, requireSession } from "@/src/modules/auth";
 import { PanelYerlesimi } from "@/src/ui/panel";
 
 export const dynamic = "force-dynamic";
@@ -15,5 +15,9 @@ export default async function PanelLayout({
   const { ad } = await requireSession();
 
   // Tarayıcıya yalnız ad gider; e-posta ve kimlik gitmez.
-  return <PanelYerlesimi kullanici={{ ad }}>{children}</PanelYerlesimi>;
+  return (
+    <PanelYerlesimi kullanici={{ ad }} cikisYap={cikisYap}>
+      {children}
+    </PanelYerlesimi>
+  );
 }
