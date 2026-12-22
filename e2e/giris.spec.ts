@@ -84,6 +84,19 @@ async function panelAc(context: BrowserContext, page: Page) {
 const cikis = (page: Page) =>
   page.locator("button:visible", { hasText: "Çıkış Yap" });
 
+// Tarayıcının geçmişinde aynı belgeden iki panel sayfası olsun.
+const gecmisEkle = (page: Page) =>
+  page.evaluate(() => window.history.pushState(null, "", "/yonetim?sayfa=2"));
+
+async function geriTusuPaneliGostermez(page: Page) {
+  await page.goBack();
+  await page.waitForURL("**/yonetim/giris");
+  await page.waitForLoadState("networkidle");
+  expect(page.url()).toContain("/yonetim/giris");
+  await expect(page.locator("[data-panel]")).toHaveCount(0);
+  await expect(page.getByText(AD)).toHaveCount(0);
+}
+
 const PANEL_IZLERI = [AD, EPOSTA, "data-panel", "Çıkış Yap", "Yöneti"];
 
 test.describe("panel yalnız geçerli oturumla açılır (AC-1)", () => {
@@ -153,10 +166,7 @@ test.describe("Çıkış Yap", () => {
       await page.setViewportSize({ width: en, height: 800 });
       const token = await panelAc(context, page);
       const obur = await oturumAc();
-      // Tarayıcının geçmişinde aynı belgeden iki panel sayfası olsun.
-      await page.evaluate(() =>
-        window.history.pushState(null, "", "/yonetim?sayfa=2"),
-      );
+      await gecmisEkle(page);
       if (en < 1024) {
         await page.getByRole("button", { name: "Yönetim menüsünü aç" }).click();
       }
@@ -172,10 +182,7 @@ test.describe("Çıkış Yap", () => {
       expect((await ac(token)).status()).toBe(307);
       expect((await ac(obur)).status()).toBe(200);
 
-      await page.goBack();
-      await page.waitForURL("**/yonetim/giris");
-      await expect(page.locator("[data-panel]")).toHaveCount(0);
-      await expect(page.getByText(AD)).toHaveCount(0);
+      await geriTusuPaneliGostermez(page);
     });
   }
 
@@ -183,10 +190,13 @@ test.describe("Çıkış Yap", () => {
     context,
     page,
   }) => {
-    await deleteSession(prisma, await panelAc(context, page));
+    const token = await panelAc(context, page);
+    await gecmisEkle(page);
+    await deleteSession(prisma, token);
     await cikis(page).click();
     await page.waitForURL("**/yonetim/giris");
     await expect(page.locator("[data-panel]")).toHaveCount(0);
+    await geriTusuPaneliGostermez(page);
   });
 
   test("olmazsa panelde kalır, duyurur ve yeniden denenir; sürerken ikinci basış sayılmaz (AC-9)", async ({

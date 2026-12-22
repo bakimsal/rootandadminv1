@@ -55,7 +55,8 @@ Durum (2026-12-08, spec 0004): tip kontrolü, lint, biçim denetimi, mimari sın
 
 ## Şerit A — Baki
 
-- Henüz not yok. Yeni testler kodun yanında durur (`src/**`, `app/**`); ortak yapılandırma değişmez.
+- Oturum isteyen uçtan uca test (spec 0102): Playwright'ın `addCookies`'i `__Host-` çerezini yazamaz; `e2e/giris.spec.ts` çerezi `localhost`'un başka portundaki küçük bir sunucudan yazdırır. Giriş ekranı gelince testler `girisYap`'ı kullanır (B-39).
+- Yeni testler kodun yanında durur (`src/**`, `app/**`); ortak yapılandırma değişmez.
 
 ## Şerit B — Buğra
 
