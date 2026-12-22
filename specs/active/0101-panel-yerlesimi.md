@@ -1,6 +1,6 @@
 # Spec 0101 — Panel yerleşimi
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0101-plan.md
 Sensitive area: SA-1
