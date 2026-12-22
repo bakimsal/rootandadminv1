@@ -1,0 +1,3 @@
+# Her PR'da inceleme, PR'ı açmayan kişiden istenir (docs/ekip-plani.md, bölüm 5).
+# Şerit sahipliği burada değil docs/sahiplik.json'dadır; onu `npm run lanes` denetler.
+* @bakimsal @bugragedik
