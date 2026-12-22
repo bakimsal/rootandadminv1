@@ -1,6 +1,6 @@
 # Spec 0200 — Medya çekirdeği
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0200-plan.md
 Sensitive area: SA-3
