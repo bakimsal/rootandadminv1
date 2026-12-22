@@ -59,4 +59,5 @@ Durum (2026-12-08, spec 0004): tip kontrolü, lint, biçim denetimi, mimari sın
 
 ## Şerit B — Buğra
 
-- Henüz not yok. Yeni testler kodun yanında durur (`src/**`, `app/**`); ortak yapılandırma değişmez.
+- Yeni testler kodun yanında durur (`src/**`, `app/**`); ortak yapılandırma değişmez.
+- **Medya çekirdeği (spec 0200):** `src/modules/media/pipeline.test.ts` (5 MiB sınırında erken duran akış, ilk bayttan tür tespiti, PNG/JPG/WEBP yeniden kodlama ve gerçek EXIF silinmesi, 8192 px / 40 MP sınırı, SVG XSS/XXE/`foreignObject`/boyut vektörleri), `src/modules/media/storage.test.ts` (geçici klasörde yerel depo + `../` reddi, sahte S3 istemcisiyle R2 + aynı alan adı reddi), `src/modules/media/media.test.ts` (geçersiz UUID kısa devresi ve iç hata sızdırmama) ve `src/modules/media/media.int.test.ts` (Testcontainers PostgreSQL + geçici yerel depoyla yükleme, zaman sıralı kullanım sayılı listeleme, `K-7` tekilleştirme/çıkarma/`icerikSilindi`, kullanımda olan/olmayan medyanın kalıcı silinmesi ve kayıt hatasında yetim dosya geri silinmesi). 3. uçtan uca tarayıcı yolculuğu ("geçersiz yükleme ve hata kartı") HTTP uç noktaları ve ekranlarla birlikte B-49'da (`e2e/medya.spec.ts`) gelir.

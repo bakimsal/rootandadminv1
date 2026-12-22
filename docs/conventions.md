@@ -74,4 +74,6 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 
 ## Known traps — Şerit B (Buğra)
 
-- Henüz yok.
+- SVG içinde sayısal karakter referanslarıyla veya boşluk/kontrol karakterleriyle gizlenmiş `javascript:`/`data:` bağlantıları, `<!ENTITY>` bildirimleri ya da HTML içine gömülmüş `<svg>` etiketleri gevşek metin süzgeçlerini aşabilir — ayrıştırıcı kök öğenin doğrudan `<svg>` olmasını şart koşar, varlıkları gerçek karaktere çözdükten sonra protokol denetimi yapar ve yalnız izin listesindeki durağan çizim öğelerini sıfırdan üretir — spec 0200.
+- PostgreSQL `@db.Uuid` kolonuna biçimi bozuk bir kimlikle sorgu atmak `22P02` sözdizimi hatası fırlatır; ayrıca birim testlerinde `DATABASE_URL` tanımlı olmayabilir — `K-7` girişleri ve medya servisi veritabanı istemcisini çağırmadan önce `isValidUuid` denetimi yaparak geçersiz kimliklerde hata fırlatmadan `null` / `NOT_FOUND` döner — spec 0200.
+- Dosya depoya yazıldıktan sonra veritabanı kaydı hata verirse veya silmede önce veritabanı kaydı silinip depo çağrısı başarısız olursa depoda sahipsiz (yetim) dosya kalır — `uploadMedia` kayıt hatasında yazılan anahtarı depodan geri siler; `deleteMedia` ise önce depo dosyasını silip başarılı olunca veritabanı kaydını kaldırır — spec 0200.
