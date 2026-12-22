@@ -110,7 +110,7 @@ scripts/hesap-olustur.ts
 e2e/giris.spec.ts, e2e/icerik-paneli.spec.ts, e2e/kategoriler.spec.ts, e2e/ayarlar.spec.ts
 e2e/yardimci/giris.ts             giriş yardımcısı (B-39 teslim eder)
 app/gelistirme/bilesenler/bolumler/{temeller,etkilesim,panel}.tsx
-specs/{active,done,plans}/01??-*  ve 0007
+specs/{active,done,plans}/01??-*  (0007 ortaktır)
 ```
 
 ### 4.2 Şerit B — yalnız Buğra değiştirir
@@ -162,15 +162,15 @@ Paralel çalışmadan önce **bir kez** ve **tek kişi** tarafından yapılır; 
 5. **Şerit denetimi**: `docs/sahiplik.json` + `scripts/check-lanes.ts` + `npm run lanes` + CI adımı. Kural: dal `feature/01xx-…` → yalnız A dosyaları; `feature/02xx-…` → yalnız B dosyaları; `deps/…` → yalnız `package.json` dependencies ve `package-lock.json`; `chore/ortak-…` ya da `feature/0007-…` → her şey (ikinizin onayı GitHub'da zorunlu). Örnek dosyalı testiyle (0004'teki gibi).
 6. **Bilinen bağımlılıkları kur**: zod, argon2, otplib — sürümleri o gün `npm view` ile denetlenip architecture.md'ye yazılır (lisans kuralı).
 7. **Belgelerde şerit bölümleri**: backlog "Work packages" altında "Şerit A — Baki", "Şerit B — Buğra", "Ortak"; architecture.md, conventions.md (Known traps) ve testing.md'de şerit başlıkları.
-8. **GitHub** (Baki, ayar): `main` korumasında onay sayısı 1 ("diğer kişi onaylamadan birleşmez"); `.github/CODEOWNERS` Buğra'nın GitHub kullanıcı adıyla (sahiplik haritasından üretilir).
+8. **GitHub** (Baki, ayar; T-0 birleştikten ve Buğra daveti kabul ettikten sonra, önce yapılırsa hiçbir PR birleşemez): `main` korumasında onay sayısı 1 ("diğer kişi onaylamadan birleşmez"); `.github/CODEOWNERS` Buğra'nın GitHub kullanıcı adıyla (sahiplik haritasından üretilir).
 
 ## 6. Sözleşmeler
 
-Her sözleşmenin **sahibi** içini doldurur; imzayı (dosya, ad, tip) değiştirmek **ortak PR** ister. Tipler ve fonksiyon adları Türkçedir (kod dili İngilizce olan yerlerde mevcut adlar korunur: `requireSession` gibi).
+Her sözleşmenin **sahibi** içini doldurur; imzayı (dosya, ad, tip) değiştirmek **ortak PR** ister. Sözleşmedeki dışa açık adlar Türkçedir (var olan `requireSession` gibi adlar korunur); bunların içindeki kod ve bütün veritabanı adları İngilizcedir ([conventions.md](conventions.md), Language).
 
 | # | Sözleşme | Sahibi | Kullanan | T-0 taslağı |
 |---|---|---|---|---|
-| K-1 | **Şema bölümü:** her modülün tabloları kendi `prisma/schema/<modül>.prisma` dosyasında. Modüller arası bağ **Prisma ilişkisi değil, düz kimlik alanıdır** (`kapakMedyaId String? @db.Uuid`, `yazarId String @db.Uuid`); bütünlüğü sahibi modülün fonksiyonu korur. Böylece iki dosyaya birden ilişki alanı yazmak gerekmez. Migration'lar yalnız ekleme yönünde; her PR en fazla bir migration, adı `<zaman>_<modül>_<ne>`; PR'dan önce `main`'de yeni migration varsa kendi migration'ını silip `npm run db:migrate` ile yeniden üret (zaman sırası doğru kalsın). | Her modülün sahibi | — | Klasör ve boş dosyalar |
+| K-1 | **Şema bölümü:** her modülün tabloları kendi `prisma/schema/<modül>.prisma` dosyasında. Modüller arası bağ **Prisma ilişkisi değil, düz kimlik alanıdır** (`coverMediaId String? @db.Uuid`, `authorId String @db.Uuid`); bütünlüğü sahibi modülün fonksiyonu korur. Böylece iki dosyaya birden ilişki alanı yazmak gerekmez. Migration'lar yalnız ekleme yönünde; her PR en fazla bir migration, adı `<zaman>_<modül>_<ne>`; PR'dan önce `main`'de yeni migration varsa kendi migration'ını silip `npm run db:migrate` ile yeniden üret (zaman sırası doğru kalsın). | Her modülün sahibi | — | Klasör ve boş dosyalar |
 | K-2 | **Arayüz klasörleri:** paylaşılan bileşenler `src/ui/<alan>/` altında, dışarıya yalnız `src/ui/<alan>/index.ts`'ten. Bir alan başka alanın iç dosyasını içe aktarmaz. | Alanın sahibi | Herkes | Boş `index.ts`'ler |
 | K-3 | **Bileşen sayfası bölümleri:** `app/gelistirme/bilesenler/bolumler/<bölüm>.tsx`, her biri `export default function Bolum()`; sıra `page.tsx`'te sabit: temeller, etkilesim, yonetim, panel, site, editor. | Bölümün sahibi | — | "Henüz yok" yazan bölümler |
 | K-4 | **Erişim:** `src/modules/auth/index.ts` → `requireSession(): Promise<Oturum>`; `type Oturum = { kullaniciId: string; eposta: string; ad: string }`. Oturum yoksa `/yonetim/giris`'e yönlendirir. Her panel sayfası, Server Action, rota işleyicisi **ve panel yerleşimi** ilk satırında çağırır ([security.md](security.md)); yerleşim sayfadan bağımsız çizildiği için yalnız sayfanın denetlemesi yetmez. | A | B (medya, yazarlar, gösterge) | **Her zaman yönlendiren** (yani reddeden) bir fonksiyon: B-38 bitmeden hiçbir panel sayfası açılmaz — güvenli varsayılan |

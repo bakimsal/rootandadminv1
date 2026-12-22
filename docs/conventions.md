@@ -6,6 +6,7 @@
 - Documents (docs/, specs, plans, decision records, reports): tr
 - Always English: headings, and every field name and value listed in docs/process.md (Fields).
 - Identifiers in code and user-facing messages: koddaki her ad (değişken, fonksiyon, tip, dosya, veritabanı tablosu ve kolonu, enum değeri) İngilizce; kullanıcının gördüğü her metin (arayüz, doğrulama ve hata mesajları, e-postalar) ve ziyaretçi/panel adresleri Türkçe (`/blog`, `/haberler`, `/hakkimizda`, `/yonetim`).
+  - İstisna (spec 0007 review L-5): şeritler arası sözleşmelerin (K tablosu, [ekip-plani.md](ekip-plani.md)) dışa açık adları ile `src/ui/` bileşenlerinin ve onların dosyalarının adları Türkçedir; Figma'daki bileşen adlarıyla aynı kalırlar. Bunların içindeki kod ve bütün veritabanı adları İngilizcedir. Spec 0007'nin denetim betiğindeki Türkçe adlar olduğu gibi kalır.
 
 ## Naming
 
