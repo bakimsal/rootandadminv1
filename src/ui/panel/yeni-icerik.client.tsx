@@ -10,8 +10,14 @@ const SECENEKLER = [
   { ad: "Yeni Haber", yol: "/yonetim/haberler/yeni", simge: "newspaper" },
 ] as const;
 
-export function YeniIcerik() {
+export function YeniIcerik({ yol: suAnkiYol }: { yol: string }) {
   const [acik, setAcik] = useState(false);
+  // Sayfa değişince (tarayıcının geri hareketi dahil) kapanır.
+  const [sonYol, setSonYol] = useState(suAnkiYol);
+  if (suAnkiYol !== sonYol) {
+    setSonYol(suAnkiYol);
+    setAcik(false);
+  }
   const kapRef = useRef<HTMLDivElement>(null);
   const dugmeRef = useRef<HTMLButtonElement>(null);
 

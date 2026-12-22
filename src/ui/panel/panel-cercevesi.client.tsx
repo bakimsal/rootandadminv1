@@ -52,13 +52,13 @@ export function PanelCercevesi({ yol, kullanici, children }: Props) {
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-2.5 border-b border-border-default bg-bg-surface px-3 lg:gap-4 lg:px-7">
           <div className="lg:hidden">
-            <Cekmece aktif={aktif} kullanici={kullanici} />
+            <Cekmece yol={yol} aktif={aktif} kullanici={kullanici} />
           </div>
           <p className="min-w-0 flex-1 truncate text-body lg:font-semibold">
             {aktif?.ad ?? "Yönetim"}
           </p>
           <div className="hidden lg:block">
-            <YeniIcerik />
+            <YeniIcerik yol={yol} />
           </div>
         </header>
         <div
@@ -149,9 +149,11 @@ function OturumKutusu({ kullanici }: { kullanici: PanelKullanicisi }) {
 
 // Dar ekran menüsü. Odak tuzağı ve Esc tarayıcının <dialog>'undan gelir.
 function Cekmece({
+  yol,
   aktif,
   kullanici,
 }: {
+  yol: string;
   aktif: PanelBolumu | undefined;
   kullanici: PanelKullanicisi;
 }) {
@@ -159,6 +161,11 @@ function Cekmece({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dugmeRef = useRef<HTMLButtonElement>(null);
   const kapat = () => dialogRef.current?.close();
+
+  // Bağlantı dışındaki geçişler (tarayıcının geri hareketi) de kapatır; kapalıysa etkisizdir.
+  useEffect(() => {
+    dialogRef.current?.close();
+  }, [yol]);
 
   useEffect(() => {
     if (!acik) return;
