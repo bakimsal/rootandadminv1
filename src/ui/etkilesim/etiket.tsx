@@ -16,7 +16,7 @@ export function Etiket({ children }: { children: ReactNode }) {
 
 export type FiltreProps = { secili: boolean } & Omit<
   ComponentProps<"button">,
-  "className" | "type" | "aria-pressed"
+  "className" | "type" | "aria-pressed" | "disabled"
 >;
 
 // Dokunmatikte görünen boy 28 px kalır, dokunma alanı 44 px olur (spec 0100, D-4).

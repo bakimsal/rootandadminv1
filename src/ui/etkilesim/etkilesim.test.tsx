@@ -215,4 +215,9 @@ describe("etiket ve filtre (AC-7)", () => {
       'aria-pressed="false"',
     );
   });
+
+  it("filtrenin devre dışı hâli yok: tip hatasıdır (review L-1)", () => {
+    // @ts-expect-error tasarımda devre dışı filtre yok
+    expect(html(<Filtre secili={false} disabled />)).toContain("<button");
+  });
 });
