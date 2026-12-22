@@ -373,6 +373,37 @@ test.describe("etkileşim bileşenleri (spec 0100)", () => {
     });
   }
 
+  test("ikon düğmesi: iki boy ve üç hâl (review L-3)", async ({ page }) => {
+    for (const [ad, boy, kose, kenarlik, vurguluKenarlik] of [
+      ["Düzenle", 32, "6px", renk("border/strong"), renk("accent/primary")],
+      ["Menüyü aç", 44, "10px", YOK, YOK],
+    ] as const) {
+      const oge = dugme(page, ad);
+      await page.mouse.move(0, 0);
+      expect(await stil(oge)).toMatchObject({
+        en: boy,
+        boy,
+        kose,
+        kenarlik,
+        zemin: YOK,
+        yazi: renk("text/primary"),
+      });
+      await oge.hover();
+      expect(await stil(oge)).toMatchObject({
+        kenarlik: vurguluKenarlik,
+        zemin: renk("accent/muted"),
+        yazi: renk("accent/primary"),
+      });
+      await page.mouse.down();
+      expect(await stil(oge)).toMatchObject({
+        kenarlik: vurguluKenarlik,
+        zemin: renk("bg/elevated"),
+        yazi: renk("accent/primary"),
+      });
+      await page.mouse.up();
+    }
+  });
+
   test("devre dışı düğme tıklanmaz, klavyeyle gezilmez, üzerine gelince değişmez (AC-2)", async ({
     page,
   }) => {
@@ -486,6 +517,8 @@ test.describe("etkileşim bileşenleri (spec 0100)", () => {
       if (tur === "Onay") {
         await expect(oge).toBeChecked();
         expect((await stil(oge)).zemin).toBe(renk("accent/primary"));
+        await oge.hover();
+        expect((await stil(oge)).zemin).toBe(renk("accent/hover"));
       } else {
         const odakli = await stil(oge);
         expect(odakli.kenarlik).toBe(renk("accent/primary"));
