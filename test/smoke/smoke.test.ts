@@ -65,6 +65,32 @@ describe("canlı ortam denetimi (scripts/smoke.ts)", () => {
     ]);
   });
 
+  // Örnek yazı yüklendikten 7 gün sonra tarihi gelir ve BR-2 gereği görünür; canlıda 2026-12-22'de görüldü.
+  it.each([
+    ["tarihi gelmişse görünebilir", -60_000, []],
+    [
+      "tarihi gelmeden görünürse hata verir",
+      60 * 60_000,
+      ["/blog/ornek-zamanlanmis-yazi: 404 bekleniyordu, durum 200 geldi"],
+    ],
+    [
+      "tarihi okunamıyorsa hata verir",
+      null,
+      ["/blog/ornek-zamanlanmis-yazi: 404 bekleniyordu, durum 200 geldi"],
+    ],
+  ])("zamanlanmış yazı: %s", async (_ad, fark, beklenen) => {
+    const tarih =
+      fark === null
+        ? ""
+        : `<time dateTime="${new Date(Date.now() + fark).toISOString()}">`;
+    const base = await serve((path, count, req) =>
+      path === "/blog/ornek-zamanlanmis-yazi"
+        ? { status: 200, body: `<h1>Örnek zamanlanmış yazı</h1>${tarih}` }
+        : healthy(path, count, req),
+    );
+    expect(await checkSite(base, { requests: 1 })).toEqual(beklenen);
+  });
+
   it("ardışık isteklerden biri 500 dönerse sırasıyla söyler", async () => {
     // İlk istek görünürlük denetimidir; 31. istek ardışık isteklerin 30.'sudur.
     const base = await serve((path, count, req) =>

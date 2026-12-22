@@ -162,7 +162,7 @@ Paralel çalışmadan önce **bir kez** ve **tek kişi** tarafından yapılır; 
 5. **Şerit denetimi**: `docs/sahiplik.json` + `scripts/check-lanes.ts` + `npm run lanes` + CI adımı. Kural: dal `feature/01xx-…` → yalnız A dosyaları; `feature/02xx-…` → yalnız B dosyaları; `deps/…` → yalnız `package.json` dependencies ve `package-lock.json`; `chore/ortak-…` ve GitHub'ın açtığı `revert-<PR>-…` → her şey (ikinizin onayı GitHub'da zorunlu); `feature/0007-ekip-altyapisi` yalnız bu işin dalı olarak serbesttir. Tam tablo: spec 0007. Örnek dosyalı testiyle (0004'teki gibi).
 6. **Bilinen bağımlılıkları kur**: zod, argon2, otplib — sürümleri o gün `npm view` ile denetlenip architecture.md'ye yazılır (lisans kuralı).
 7. **Belgelerde şerit bölümleri**: backlog "Work packages" altında "Şerit A — Baki", "Şerit B — Buğra", "Ortak"; architecture.md, conventions.md (Known traps) ve testing.md'de şerit başlıkları.
-8. **GitHub** (Baki, ayar; T-0 birleştikten ve Buğra daveti kabul ettikten sonra, önce yapılırsa hiçbir PR birleşemez): `main` korumasında onay sayısı 1 ("diğer kişi onaylamadan birleşmez"); `.github/CODEOWNERS` Buğra'nın GitHub kullanıcı adıyla (sahiplik haritasından üretilir).
+8. **GitHub** (Baki, ayar; T-0 birleştikten ve Buğra daveti kabul ettikten sonra, önce yapılırsa hiçbir PR birleşemez): `main` korumasında onay sayısı 1 ("diğer kişi onaylamadan birleşmez"); `.github/CODEOWNERS` iki kişinin GitHub kullanıcı adıyla: her dosyada ikisi de sahip, GitHub incelemeyi PR'ı açmayan kişiden ister (şerit sahipliğini `npm run lanes` denetler; haritadan üretilseydi kendi dosyanı değiştirdiğinde kimseden inceleme istenmezdi).
 
 ## 6. Sözleşmeler
 
