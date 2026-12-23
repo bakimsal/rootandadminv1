@@ -36,7 +36,8 @@ Spec numaraları **önceden ayrıldı** ve hiç çakışmaz: T-0 → `0007`; Şe
 | **B-37** | 0007 | A (tek başına) | ortak | **T-0: sözleşme altyapısı** (bölüm 5) | — | 1 |
 | B-31 | 0100 | A | P-2 | Etkileşim bileşenleri: Düğme (birincil, ikincil, ikon; bütün durumlar), Form alanı, Etiket/filtre, Simge, Logo; `text/muted` → `#848a98` (B-35); ham renk açıkları (B-36) | — | 3 |
 | B-33 | 0101 | A | P-2 | Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü (`app/(admin)/yonetim/(panel)/layout.tsx`) | — | 2 |
-| B-38 | 0102 | A | P-3 | Erişim çekirdeği: kullanıcı, şifre (argon2id), oturum, `requireSession`, kaba kuvvet kilidi, TOTP + yedek kodlar, sıfırlama jetonu, hesap oluşturma betiği, Resend | SA-1 | 4 |
+| B-38 | 0102 | A | P-3 | Erişim çekirdeği: kullanıcı, şifre (argon2id), oturum, `requireSession`, kaba kuvvet kilidi, hesap oluşturma ve şifre yenileme betiği, "Çıkış Yap" | SA-1 | 2 |
+| B-105 | 0110 | A | P-3 | İki adımlı doğrulama (TOTP + yedek kodlar), sıfırlama jetonu, e-posta (gerçek gönderim alan adıyla, P-9); B-38'den ayrıldı, B-39'dan önce | SA-1 | 2 |
 | B-39 | 0103 | A | P-3 | Giriş ekranları: giriş, giriş hatası, 2FA, yedek kod, şifremi unuttum, bağlantı gönderildi, yeni şifre (masaüstü + mobil); e2e giriş yardımcısı | SA-1 | 3 |
 | B-40 | 0104 | A | P-4 | Kategoriler ve etiketler: modül, ekranlar, BR-6, silme onayı | — | 3 |
 | B-41 | 0105 | A | P-6 | İçerik modeli genişlemesi (özet, kategori, etiketler, kapak, gövde JSON, yazar, haber alanları) + Blog/Haber listeleri | SA-2 | 3 |
@@ -68,7 +69,7 @@ Hedef: **yaklaşık 6 hafta** (29 iş günü + inceleme bekleme payı). Her sat�
 |---|---|---|
 | 1 | T-0 (gün 1) → B-31 → B-33 başı | Kurulum (gün 1) → B-46 medya çekirdeği |
 | 2 | B-33 → B-38 erişim çekirdeği | B-34 site üst/alt bilgi → B-32 yönetim bileşenleri |
-| 3 | B-38 → B-39 giriş ekranları | B-47 ziyaretçi sayfaları 1 → B-48 başı |
+| 3 | B-38 → B-105 iki adımlı doğrulama → B-39 giriş ekranları | B-47 ziyaretçi sayfaları 1 → B-48 başı |
 | 4 | B-40 kategoriler/etiketler → B-41 içerik modeli | B-48 → B-49 medya ekranları |
 | 5 | B-41 → B-42 formlar ve durum geçişleri | B-50 editör → B-51 yazarlar |
 | 6 | B-43 → B-44 ayarlar → B-45 yedek/başlıklar | B-52 gösterge paneli → B-53 gerçek veri/site haritası/önbellek → B-54 |
