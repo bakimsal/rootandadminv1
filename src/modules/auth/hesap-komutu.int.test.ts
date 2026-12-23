@@ -7,7 +7,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { createRequire } from "node:module";
 import { PassThrough } from "node:stream";
 import { generate } from "otplib";
-import { afterAll, beforeEach, describe, expect, inject, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { createPrismaClient, type PrismaClient } from "../db";
 import { createUser, signIn, verifyCode } from "./accounts";
 import { runAccountCommand } from "./hesap-komutu";
@@ -362,6 +362,42 @@ describe("hesap açma komutu (spec 0102, AC-6)", () => {
     expect(code).toBe(0);
     expect(text).not.toContain(PASSWORD);
     expect(await login(EMAIL, PASSWORD)).not.toBeNull();
+  });
+});
+
+describe("günlük (spec 0110, AC-7, doğrulama V-1)", () => {
+  it("komutlar günlüğe hiçbir şey, ekrana ana anahtarı yazmaz", async () => {
+    const written: unknown[] = [];
+    const spies = [
+      ...(["log", "info", "warn", "error", "debug", "dir"] as const).map(
+        (method) =>
+          vi.spyOn(console, method).mockImplementation((...args: unknown[]) => {
+            written.push(args);
+          }),
+      ),
+      ...[process.stdout, process.stderr].map((stream) =>
+        vi.spyOn(stream, "write").mockImplementation((chunk) => {
+          written.push(chunk.toString());
+          return true;
+        }),
+      ),
+    ];
+    const results = [];
+    try {
+      for (const [answers, args] of [
+        [[EMAIL, "Yazar", "evet", PHONE, PASSWORD, PASSWORD], []],
+        [[EMAIL, "evet", PHONE], ["kurtar"]],
+        [[EMAIL, "evet", NEW_PASSWORD, NEW_PASSWORD], ["sifre-yenile"]],
+        [[EMAIL, "evet", "0", "0", "0"], ["kurtar"]],
+      ] as [Answer[], string[]][]) {
+        results.push(await run(answers, args));
+      }
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+    expect(results.map(({ code }) => code)).toEqual([0, 0, 0, 1]);
+    expect(written).toEqual([]);
+    for (const { text } of results) expect(text).not.toContain(KEY_VALUE);
   });
 });
 

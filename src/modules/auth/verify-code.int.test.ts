@@ -311,6 +311,35 @@ describe("ana anahtar ve saklama (AC-6, AC-7)", () => {
   });
 });
 
+describe("tek işlemde yazma (AC-8, AC-9, doğrulama V-2)", () => {
+  const fail = () => {
+    throw new Error("yarıda kaldı");
+  };
+
+  it("kurulum yazılamazsa hesap da kalmaz", async () => {
+    vi.mocked(twoFactor.createBackupCodes).mockImplementationOnce(fail);
+    const email = "yeni@example.com";
+    await expect(
+      createUser(
+        prisma,
+        KEY,
+        { email, name: "Yeni", password: PASSWORD },
+        { secret: SECRET, lastStep: 0 },
+      ),
+    ).rejects.toThrow("yarıda kaldı");
+    expect(await prisma.user.count({ where: { email } })).toBe(0);
+  });
+
+  it("kurtarma yarıda kalırsa eski kurulum ve yedek kodlar çalışır", async () => {
+    vi.mocked(twoFactor.createBackupCodes).mockImplementationOnce(fail);
+    await expect(
+      resetTwoFactor(prisma, KEY, EMAIL, { secret: OTHER_SECRET, lastStep: 0 }),
+    ).rejects.toThrow("yarıda kaldı");
+    expect((await check(await firstStep(), await totp())).ok).toBe(true);
+    expect((await check(await firstStep(), backupCodes[0])).ok).toBe(true);
+  });
+});
+
 describe("denetim sürerken yenileme (AC-10)", () => {
   it.each([
     [

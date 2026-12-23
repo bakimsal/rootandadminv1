@@ -29,6 +29,31 @@ const KEY = generateTwoFactorKey();
 const COOKIE = { httpOnly: true, secure: true, sameSite: "lax", path: "/" };
 const PENDING_TOKEN = "b".repeat(43);
 
+// Konsola ve standart çıktılara yazılan her şeyi toplar.
+function captureLogs() {
+  const written: unknown[] = [];
+  const spies = [
+    ...(["log", "info", "warn", "error", "debug", "dir"] as const).map(
+      (method) =>
+        vi.spyOn(console, method).mockImplementation((...args: unknown[]) => {
+          written.push(args);
+        }),
+    ),
+    ...[process.stdout, process.stderr].map((stream) =>
+      vi.spyOn(stream, "write").mockImplementation((chunk) => {
+        written.push(chunk.toString());
+        return true;
+      }),
+    ),
+  ];
+  return {
+    written,
+    stop: () => {
+      for (const spy of spies) spy.mockRestore();
+    },
+  };
+}
+
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv("TWO_FACTOR_KEY", KEY);
@@ -102,7 +127,13 @@ it("doğru kod oturum çerezini yazar, adım çerezini siler; çerezler betikler
 
 it("ana anahtar yokken kod denetlenmeden hata verir (spec 0110, AC-6)", async () => {
   vi.stubEnv("TWO_FACTOR_KEY", undefined);
-  await expect(koduDogrula("123456")).rejects.toThrow("TWO_FACTOR_KEY");
+  const logs = captureLogs();
+  try {
+    await expect(koduDogrula("123456")).rejects.toThrow("TWO_FACTOR_KEY");
+  } finally {
+    logs.stop();
+  }
+  expect(logs.written).toEqual([]); // AC-7, doğrulama V-1
   expect(accounts.verifyCode).not.toHaveBeenCalled();
   expect(jar.set).not.toHaveBeenCalled();
 });
@@ -124,21 +155,7 @@ it("oturumsuz çıkış isteği hiçbir şey silmeden girişe gider (spec 0102, 
 });
 
 it("çıkış oturumu ve çerezi siler; girişin iki adımı (reddedilince de) ve çıkış günlüğe hiçbir şey yazmaz (spec 0102, AC-5, AC-8, doğrulama V-2, V-4; spec 0110, AC-7)", async () => {
-  const written: unknown[] = [];
-  const spies = [
-    ...(["log", "info", "warn", "error", "debug", "dir"] as const).map(
-      (method) =>
-        vi.spyOn(console, method).mockImplementation((...args: unknown[]) => {
-          written.push(args);
-        }),
-    ),
-    ...[process.stdout, process.stderr].map((stream) =>
-      vi.spyOn(stream, "write").mockImplementation((chunk) => {
-        written.push(chunk.toString());
-        return true;
-      }),
-    ),
-  ];
+  const logs = captureLogs();
   try {
     accounts.signIn.mockResolvedValueOnce({
       ok: true,
@@ -169,9 +186,9 @@ it("çıkış oturumu ve çerezi siler; girişin iki adımı (reddedilince de) v
     });
     await cikisYap();
   } finally {
-    for (const spy of spies) spy.mockRestore();
+    logs.stop();
   }
-  expect(inspect(written, { depth: null })).toBe("[]");
+  expect(inspect(logs.written, { depth: null })).toBe("[]");
   expect(db.session.deleteMany).toHaveBeenCalledTimes(1);
   expect(jar.set).toHaveBeenLastCalledWith("__Host-oturum", "", {
     httpOnly: true,
