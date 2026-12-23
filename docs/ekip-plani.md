@@ -36,7 +36,9 @@ Spec numaraları **önceden ayrıldı** ve hiç çakışmaz: T-0 → `0007`; Şe
 | **B-37** | 0007 | A (tek başına) | ortak | **T-0: sözleşme altyapısı** (bölüm 5) | — | 1 |
 | B-31 | 0100 | A | P-2 | Etkileşim bileşenleri: Düğme (birincil, ikincil, ikon; bütün durumlar), Form alanı, Etiket/filtre, Simge, Logo; `text/muted` → `#848a98` (B-35); ham renk açıkları (B-36) | — | 3 |
 | B-33 | 0101 | A | P-2 | Panel yerleşimi: kenar çubuğu, üst çubuk, mobil menü (`app/(admin)/yonetim/(panel)/layout.tsx`) | — | 2 |
-| B-38 | 0102 | A | P-3 | Erişim çekirdeği: kullanıcı, şifre (argon2id), oturum, `requireSession`, kaba kuvvet kilidi, TOTP + yedek kodlar, sıfırlama jetonu, hesap oluşturma betiği, Resend | SA-1 | 4 |
+| B-38 | 0102 | A | P-3 | Erişim çekirdeği: kullanıcı, şifre (argon2id), oturum, `requireSession`, kaba kuvvet kilidi, hesap oluşturma ve şifre yenileme betiği, "Çıkış Yap" | SA-1 | 2 |
+| B-105 | 0110 | A | P-3 | İki adımlı doğrulama (TOTP + yedek kodlar), telefon kurulumu ve kurtarma komutu; B-38'den ayrıldı, B-39'dan önce | SA-1 | 1 |
+| B-108 | 0111 | A | P-3 | Şifre sıfırlama bağlantısı ve e-posta (gerçek gönderim alan adıyla, P-9); B-105'ten ayrıldı, B-39'dan önce | SA-1 | 1 |
 | B-39 | 0103 | A | P-3 | Giriş ekranları: giriş, giriş hatası, 2FA, yedek kod, şifremi unuttum, bağlantı gönderildi, yeni şifre (masaüstü + mobil); e2e giriş yardımcısı | SA-1 | 3 |
 | B-40 | 0104 | A | P-4 | Kategoriler ve etiketler: modül, ekranlar, BR-6, silme onayı | — | 3 |
 | B-41 | 0105 | A | P-6 | İçerik modeli genişlemesi (özet, kategori, etiketler, kapak, gövde JSON, yazar, haber alanları) + Blog/Haber listeleri | SA-2 | 3 |
@@ -68,7 +70,7 @@ Hedef: **yaklaşık 6 hafta** (29 iş günü + inceleme bekleme payı). Her sat�
 |---|---|---|
 | 1 | T-0 (gün 1) → B-31 → B-33 başı | Kurulum (gün 1) → B-46 medya çekirdeği |
 | 2 | B-33 → B-38 erişim çekirdeği | B-34 site üst/alt bilgi → B-32 yönetim bileşenleri |
-| 3 | B-38 → B-39 giriş ekranları | B-47 ziyaretçi sayfaları 1 → B-48 başı |
+| 3 | B-38 → B-105 iki adımlı doğrulama → B-108 şifre sıfırlama → B-39 giriş ekranları | B-47 ziyaretçi sayfaları 1 → B-48 başı |
 | 4 | B-40 kategoriler/etiketler → B-41 içerik modeli | B-48 → B-49 medya ekranları |
 | 5 | B-41 → B-42 formlar ve durum geçişleri | B-50 editör → B-51 yazarlar |
 | 6 | B-43 → B-44 ayarlar → B-45 yedek/başlıklar | B-52 gösterge paneli → B-53 gerçek veri/site haritası/önbellek → B-54 |
@@ -85,7 +87,7 @@ Hedef: **yaklaşık 6 hafta** (29 iş günü + inceleme bekleme payı). Her sat�
 | S-5 | Buğra (B-53, B-52) | B-41 içerik modeli + B-40 `taxonomy/public` | Hafta 6 | B-51 yazarlar |
 | S-6 | Baki (B-42, B-43) | B-53'ün önbellek yenileme fonksiyonu (K-6) | — | T-0'da boş fonksiyon olarak var; Baki baştan çağırır, Buğra içini doldurur |
 
-**Beklenen ortak PR'lar** (dondurulmuş bir dosya gerektiği için; `chore/ortak-…`, ikinizin onayı, paketten bir gün önce açılır): B-38 — `playwright.config.ts` ve `test/e2e/run.ts` (giriş testlerinin ayarları); B-49 — `next.config.ts` (medya adresleri); B-45 — `next.config.ts` (güvenlik başlıkları); B-43 ve B-52'den önce — eksik sözleşmeler (B-102); B-53'ten önce — FD-1'in genişlemesi (B-101).
+**Beklenen ortak PR'lar** (dondurulmuş bir dosya gerektiği için; `chore/ortak-…`, ikinizin onayı, paketten bir gün önce açılır): B-39 — `playwright.config.ts` ve `test/e2e/run.ts` (giriş testlerinin ayarları, gerekirse); B-49 — `next.config.ts` (medya adresleri); B-45 — `next.config.ts` (güvenlik başlıkları); B-43 ve B-52'den önce — eksik sözleşmeler (B-102); B-53'ten önce — FD-1'in genişlemesi (B-101).
 
 Bir bekleme noktası kayarsa: bekleyen kişi sıradaki bağımsız paketine geçer (her şeritte en az bir bağımsız paket sırada durur); sıra değişikliği bu tabloya yazılır.
 
@@ -213,7 +215,7 @@ Günlük düzen:
 | Prisma 7 çok dosyalı şema beklenmedik davranır | Orta | T-0'ın ilk adımı; `verify` + `prisma validate` + bir deneme migration'ı ile kanıtlanır; olmazsa tek dosyada şerit bölümleri + "yalnız kendi bölümün" kuralına dönülür ve bu plan güncellenir |
 | İki şeritten migration'lar aynı gün birleşir | Orta | K-1 kuralı (birleşmeden önce `main`'e göre yeniden üret); migration'lar farklı tablolara dokunduğu için sıra sorun olmaz |
 | Editör kararı (B-15) gecikir, B-42 bekler | Düşük | K-5 taslağı aynı arayüzle çalışır; B-42 editörü beklemez |
-| Hassas alan paketleri (B-38, B-46) incelemede uzar | Orta | Planlarda "bilerek bozma" adımları baştan yazılır; inceleme aynı gün |
+| Hassas alan paketleri (B-38, B-105, B-108, B-46) incelemede uzar | Orta | Planlarda "bilerek bozma" adımları baştan yazılır; inceleme aynı gün |
 | Neon 10 dal sınırı (iki kişi × açık PR'lar) | Düşük | Birleşen dal otomatik silinir; aynı anda açık PR sayısı kişi başı en fazla 3 |
 | Bir kişi hastalanır/izne çıkar | — | Takvimde her şeridin son haftasındaki paketler diğerine devredilebilir; sahiplik devri `docs/sahiplik.json`'da tek satırlık ortak PR |
 | Vercel ön izlemesini Buğra göremez | Kesin | Baki "Share" bağlantısı verir ya da Buğra yerelde `npm run build && npm run start` ile bakar |
