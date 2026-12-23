@@ -276,7 +276,16 @@ export function createR2MediaStorage(
 export function createMediaStorageFromEnv(
   env: NodeJS.ProcessEnv = process.env,
 ): Result<MediaStorage> {
-  const driver = (env.MEDIA_STORAGE ?? "local").trim().toLowerCase();
+  const rawDriver = (env.MEDIA_STORAGE ?? "").trim().toLowerCase();
+  const onVercel = Boolean(env.VERCEL?.trim() || env.VERCEL_ENV?.trim());
+  if (rawDriver.length === 0 && onVercel) {
+    return err(
+      "VALIDATION",
+      "Canlı ortamda medya depo türü (MEDIA_STORAGE) belirtilmelidir.",
+    );
+  }
+
+  const driver = rawDriver || "local";
 
   if (driver === "r2") {
     return createR2MediaStorage({

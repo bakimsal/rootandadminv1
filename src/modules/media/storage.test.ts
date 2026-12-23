@@ -5,6 +5,7 @@ import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createLocalMediaStorage,
+  createMediaStorageFromEnv,
   createR2MediaStorage,
   generateStorageKey,
   isValidStorageKey,
@@ -218,5 +219,30 @@ describe("uzak (Cloudflare R2) medya depo bağdaştırıcısı (AC-10, SA-3)", (
       expect(failedPut.error.message).not.toContain("r2.cloudflarestorage.com");
       expect(failedPut.error.message).not.toContain("gizli-hesap");
     }
+  });
+});
+
+describe("ortam değişkenlerinden medya deposu seçimi (review L-1)", () => {
+  it("Vercel ortamında MEDIA_STORAGE tanımlı değilse local seçmez ve hata döner", () => {
+    const missingOnVercel = createMediaStorageFromEnv({
+      NODE_ENV: "production",
+      VERCEL: "1",
+    });
+    expect(missingOnVercel.ok).toBe(false);
+    if (!missingOnVercel.ok) {
+      expect(missingOnVercel.error.code).toBe("VALIDATION");
+    }
+
+    const blankOnVercel = createMediaStorageFromEnv({
+      NODE_ENV: "production",
+      VERCEL: "1",
+      MEDIA_STORAGE: "   ",
+    });
+    expect(blankOnVercel.ok).toBe(false);
+
+    const localDevDefault = createMediaStorageFromEnv({
+      NODE_ENV: "test",
+    });
+    expect(localDevDefault.ok).toBe(true);
   });
 });
