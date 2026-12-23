@@ -84,6 +84,42 @@ describe("korumasız kodu yakalar", () => {
       `${IMPORT}export async function generateMetadata() { return {}; }\nexport default async function P() { ${GUARD} }`,
       "generateMetadata",
     ],
+    [
+      "(admin) klasörü unutulmuş panel sayfası",
+      "app/yonetim/raporlar/page.tsx",
+      `export default function P() {}`,
+      "default",
+    ],
+    [
+      "başka gruptaki panel sayfası",
+      "app/(site)/@yan/(.)yonetim/page.tsx",
+      `export default function P() {}`,
+      "default",
+    ],
+    [
+      "paylaşım görseli",
+      "app/(admin)/yonetim/(panel)/bloglar/[id]/opengraph-image.tsx",
+      `export default async function G() { return oku(); }`,
+      "default",
+    ],
+    [
+      "veri okuyan bulunamadı ekranı",
+      "app/(admin)/yonetim/(panel)/bloglar/not-found.tsx",
+      `export default async function N() { return oku(); }`,
+      "default",
+    ],
+    [
+      "modülden veri alan yükleniyor ekranı",
+      "app/(admin)/yonetim/(panel)/bloglar/loading.tsx",
+      `import { x } from "@/src/modules/content";\nexport default function L() { return x; }`,
+      "default",
+    ],
+    [
+      "denetimden önce çalışan varsayılan parametre",
+      PAGE,
+      `${IMPORT}export default async function P({ a = oku() }) { ${GUARD} }`,
+      "default",
+    ],
     ["yeniden dışa açma", PAGE, `export { default } from "./x";`, "default"],
     [
       "sarmalanmış sayfa",
@@ -140,6 +176,31 @@ describe("korumasız kodu yakalar", () => {
       "panel dışı sayfa",
       "app/(site)/blog/page.tsx",
       `export default function P() {}`,
+    ],
+    [
+      "sabit yazılı bulunamadı ekranı",
+      "app/(admin)/yonetim/(panel)/not-found.tsx",
+      `import { Dugme } from "@/src/ui/etkilesim";\nexport default function N() { return "Bulunamadı"; }`,
+    ],
+    [
+      "yalnız tip alan yükleniyor ekranı",
+      "app/(admin)/yonetim/(panel)/loading.tsx",
+      `import type { X } from "@/src/modules/content";\nexport default function L() { return "Yükleniyor"; }`,
+    ],
+    [
+      "sitenin bulunamadı ekranı",
+      "app/not-found.tsx",
+      `export default async function N() { return oku(); }`,
+    ],
+    [
+      "adı benzeyen sayfa",
+      "app/(site)/yonetimler/page.tsx",
+      `export default function P() {}`,
+    ],
+    [
+      "sabit varsayılan parametre",
+      PAGE,
+      `${IMPORT}export default async function P({ sayfa = 1 }) { ${GUARD} }`,
     ],
     ["işlem olmayan dosya", ACTION, `export function a() {}`],
   ])("doğru kodu işaretlemez: %s", (_ad, file, source) => {

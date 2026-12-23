@@ -8,11 +8,20 @@ import ts from "typescript";
 const SOURCE_FILE = /\.(?:tsx?|jsx?|mjs)$/;
 const TEST_FILE = /\.test\.tsx?$/;
 const SKIPPED_DIRS = new Set(["node_modules", "generated", ".next"]);
+// Görsel, simge ve harita dosyaları kendi adreslerinden çalışır; yerleşimin denetiminden geçmez.
 const PANEL_FILE =
-  /^app\/\(admin\)\/(?:.+\/)?(?:page|layout|template|default)\.\w+$/;
+  /^(?:page|layout|template|default|(?:opengraph-image|twitter-image|icon|apple-icon)\d?|sitemap|manifest|robots)\.\w+$/;
 const ROUTE_FILE = /^app\/(?:.+\/)?route\.\w+$/;
+// Çıktıları oturumsuz isteğe giden 307 yanıtının gövdesine de girer; yalnız sabit yazıysa zararsızdır.
+const SCREEN_FILE = /^(?:not-found|loading)\.\w+$/;
 // Sayfanın ayrı çalışan, içerik gönderebilen dışa açık fonksiyonları.
-const PANEL_EXPORTS = ["default", "generateMetadata", "generateViewport"];
+const PANEL_EXPORTS = [
+  "default",
+  "generateMetadata",
+  "generateViewport",
+  "generateImageMetadata",
+  "generateSitemaps",
+];
 const HTTP_METHODS = [
   "GET",
   "HEAD",
@@ -25,6 +34,18 @@ const HTTP_METHODS = [
 const AUTH_MODULE = "src/modules/auth";
 
 type Func = ts.FunctionLikeDeclaration;
+
+// `(admin)` klasöründe ya da adresi `/yonetim` ile başlayan bir yerdeki dosya mı? `(grup)`, `@bölme` ve
+// `(.)` önekleri adreste görünmez.
+function isPanelFile(file: string, kind: RegExp): boolean {
+  const [root, ...folders] = file.split("/");
+  const name = folders.pop();
+  if (root !== "app" || !name || !kind.test(name)) return false;
+  const [first] = folders
+    .filter((folder) => !/^(?:\([^.)][^)]*\)|@.+)$/.test(folder))
+    .map((folder) => folder.replace(/^(?:\(\.{1,3}\))+/, ""));
+  return folders[0] === "(admin)" || first === "yonetim";
+}
 
 // Dosyadaki korumasız giriş noktaları: `dosya#ad`.
 export function findUnguarded(file: string, source: string): string[] {
@@ -42,7 +63,18 @@ export function findUnguarded(file: string, source: string): string[] {
     if (!fn || !startsWithGuard(fn, guard)) found.add(`${file}#${name}`);
   };
 
-  if (PANEL_FILE.test(file)) {
+  if (isPanelFile(file, SCREEN_FILE)) {
+    const screen = exported.get("default");
+    const isAsync =
+      screen &&
+      ts
+        .getModifiers(screen as ts.HasModifiers)
+        ?.some(({ kind }) => kind === ts.SyntaxKind.AsyncKeyword);
+    if (!screen || isAsync || importsModule(tree, file)) {
+      check("default", screen);
+    }
+  }
+  if (isPanelFile(file, PANEL_FILE)) {
     for (const name of PANEL_EXPORTS) {
       if (name === "default" || exported.has(name)) {
         check(name, exported.get(name));
@@ -93,6 +125,24 @@ function directives(statements: ts.NodeArray<ts.Statement>): string[] {
   return texts;
 }
 
+// İçe aktarılan dosyanın depodaki yolu; paketler olduğu gibi kalır.
+function resolveImport(from: string, file: string): string {
+  if (from.startsWith("@/")) return from.slice(2);
+  return from.startsWith(".") ? posix.join(posix.dirname(file), from) : from;
+}
+
+function importsModule(tree: ts.SourceFile, file: string): boolean {
+  return tree.statements.some(
+    (statement) =>
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword &&
+      resolveImport(statement.moduleSpecifier.text, file).startsWith(
+        "src/modules/",
+      ),
+  );
+}
+
 // `requireSession`'ın bu dosyadaki adı; auth modülünden gelmiyorsa yok sayılır.
 function guardName(tree: ts.SourceFile, file: string): string | null {
   for (const statement of tree.statements) {
@@ -102,10 +152,7 @@ function guardName(tree: ts.SourceFile, file: string): string | null {
     ) {
       continue;
     }
-    const from = statement.moduleSpecifier.text;
-    const target = from.startsWith("@/")
-      ? from.slice(2)
-      : posix.join(posix.dirname(file), from);
+    const target = resolveImport(statement.moduleSpecifier.text, file);
     const isAuth =
       [AUTH_MODULE, `${AUTH_MODULE}/index`].includes(target) ||
       (target === `${AUTH_MODULE}/require-session` &&
@@ -122,6 +169,8 @@ function guardName(tree: ts.SourceFile, file: string): string | null {
 // İlk ifade `await requireSession()` ya da onun sonucunu tutan bir tanım mı?
 function startsWithGuard(fn: Func, guard: string | null): boolean {
   if (!guard || !fn.body || !ts.isBlock(fn.body)) return false;
+  // Parametrenin varsayılan değeri gövdeden, yani denetimden önce çalışır.
+  if (fn.parameters.some(hasCall)) return false;
   const { statements } = fn.body;
   const first = statements[directives(statements).length];
   if (!first) return false;
@@ -136,6 +185,15 @@ function startsWithGuard(fn: Func, guard: string | null): boolean {
     ts.isCallExpression(expression.expression) &&
     ts.isIdentifier(expression.expression.expression) &&
     expression.expression.expression.text === guard,
+  );
+}
+
+function hasCall(node: ts.Node): boolean {
+  return (
+    ts.isCallExpression(node) ||
+    ts.isNewExpression(node) ||
+    ts.isTaggedTemplateExpression(node) ||
+    Boolean(ts.forEachChild(node, hasCall))
   );
 }
 

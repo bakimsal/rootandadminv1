@@ -7,6 +7,7 @@ import { changePassword, createUser } from "./accounts";
 import { emailSchema, passwordSchema } from "./password";
 
 const MAX_NAME = 100;
+const CANCELLED_MESSAGE = "Vazgeçildi; hiçbir şey değişmedi.";
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 
 type Io = {
@@ -26,7 +27,7 @@ function describeDatabase(databaseUrl: string): string {
 }
 
 function createPrompter({ input, output }: Io) {
-  let hidden = false;
+  let hidden = true;
   const echo = new Writable({
     write(chunk, _encoding, done) {
       if (!hidden) output.write(chunk);
@@ -40,18 +41,46 @@ function createPrompter({ input, output }: Io) {
     // Yukarı ok önceki satırı, yani şifreyi gösterirdi.
     historySize: 0,
   });
-  const reader = lines[Symbol.asyncIterator]();
+  // Topluca yapıştırılan yanıtlar, soruları sorulmadan gelir ve burada bekler. Aralarında şifre olabilir:
+  // satır bitince yankı kapanır, bekleyen yanıtı olan soru yankıyı açmaz.
+  const waiting: string[] = [];
+  let resolveAnswer: ((answer: string | null) => void) | null = null;
+  let closed = false;
+  lines.on("line", (line) => {
+    hidden = true;
+    // Aynı anda gelen sonraki satır bu sorunun değil, sıradakinin yanıtıdır.
+    const resolve = resolveAnswer;
+    resolveAnswer = null;
+    if (resolve) resolve(line);
+    else waiting.push(line);
+  });
+  lines.on("close", () => {
+    closed = true;
+    resolveAnswer?.(null);
+  });
 
   async function ask(question: string, secret = false): Promise<string> {
-    hidden = false;
-    lines.setPrompt(question);
-    lines.prompt();
-    hidden = secret;
-    const { value, done } = await reader.next();
+    const ready = waiting.shift();
+    if (ready !== undefined) {
+      output.write(`${question}\n`);
+      return ready;
+    }
+    if (closed) throw new CommandError(CANCELLED_MESSAGE);
+    const answered = new Promise<string | null>((resolve) => {
+      resolveAnswer = resolve;
+    });
+    if (secret) {
+      output.write(question);
+    } else {
+      hidden = false;
+      lines.setPrompt(question);
+      // `true`: yapıştırmanın yarım gelen parçasında imleç satırın sonunda kalsın.
+      lines.prompt(true);
+    }
+    const answer = await answered;
     if (secret) output.write("\n");
-    hidden = false;
-    if (done) throw new CommandError("Vazgeçildi; hiçbir şey değişmedi.");
-    return value;
+    if (answer === null) throw new CommandError(CANCELLED_MESSAGE);
+    return answer;
   }
   return { ask, close: () => lines.close() };
 }
@@ -87,6 +116,10 @@ export async function runAccountCommand(
         throw new CommandError(`Ad 1–${MAX_NAME} karakter olmalı.`);
       }
     }
+    // Şifreden önce sorulur: sonra görünür bir soru kalırsa silinen şifre Ctrl+Y ile geri getirilebilir.
+    if ((await prompter.ask('Onaylamak için "evet" yaz: ')).trim() !== "evet") {
+      throw new CommandError("Onaylanmadı; hiçbir şey değişmedi.");
+    }
     const password = passwordSchema.safeParse(
       await prompter.ask("Şifre (yazarken görünmez): ", true),
     );
@@ -99,9 +132,6 @@ export async function runAccountCommand(
     if (again.data !== password.data) {
       throw new CommandError("İki şifre aynı değil; komutu yeniden çalıştır.");
     }
-    if ((await prompter.ask('Onaylamak için "evet" yaz: ')).trim() !== "evet") {
-      throw new CommandError("Onaylanmadı; hiçbir şey değişmedi.");
-    }
 
     const credentials = { email: email.data, password: password.data };
     const result: Result<null> = renew
@@ -110,7 +140,7 @@ export async function runAccountCommand(
     if (!result.ok) throw new CommandError(result.error.message);
     say(
       renew
-        ? "Şifre yenilendi; bu hesabın bütün oturumları kapandı."
+        ? "Şifre yenilendi; bu hesabın bütün oturumları kapandı. Az önce çok sayıda hatalı deneme yaptıysan giriş için 15 dakika bekle."
         : "Hesap açıldı.",
     );
     return 0;

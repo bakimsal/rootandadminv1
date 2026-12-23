@@ -37,10 +37,11 @@ function attempt({
   password = PASSWORD,
   ip = IP,
   now = NOW,
+  remember = false,
 } = {}) {
   return signIn(
     prisma,
-    { email, password, remember: false },
+    { email, password, remember },
     { ip, userAgent: "deneme tarayıcısı" },
     now,
   );
@@ -79,6 +80,22 @@ describe("giriş (spec 0102, AC-2)", () => {
       });
     }
   });
+
+  it.each([
+    [false, 12 * 60 * MINUTE_MS],
+    [true, 30 * DAY_MS],
+  ])(
+    "beni hatırla %s seçimi oturumun süresini belirler (AC-4, doğrulama V-1)",
+    async (remember, duration) => {
+      const result = await attempt({ remember });
+      if (!result.ok) throw new Error("giriş reddedildi");
+      const { token, expiresAt } = result.value;
+      expect(expiresAt).toEqual(at(duration));
+      const find = (now: Date) => findSessionUser(prisma, token, now);
+      expect(await find(at(duration - 1))).not.toBeNull();
+      expect(await find(at(duration))).toBeNull();
+    },
+  );
 
   it("yanlış şifre, kayıtsız ve geçersiz e-posta aynı yanıtı alır ve aynı işi yapar", async () => {
     for (const input of [
