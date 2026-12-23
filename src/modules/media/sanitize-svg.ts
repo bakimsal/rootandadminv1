@@ -447,6 +447,11 @@ function parseStrictXml(source: string): XmlNode | null {
 }
 
 function hasUnsafeValueTokens(value: string): boolean {
+  // CSS kaçış dizileri (ör. u\72l(...)) ve CSS yorumları (ör. u/**/rl(...))
+  // hem style hem sunum özniteliklerinde (fill, mask, clip-path, marker-*) dış istek gizleyebilir.
+  if (value.includes("\\") || value.includes("/*")) {
+    return true;
+  }
   const compact = value.replaceAll(/[\s\u0000-\u001f]+/g, "").toLowerCase();
   return (
     compact.includes("javascript:") ||
@@ -457,6 +462,8 @@ function hasUnsafeValueTokens(value: string): boolean {
     compact.includes("file:") ||
     compact.includes("//") ||
     compact.includes("expression(") ||
+    compact.includes("image-set(") ||
+    /(?:^|[^a-z0-9_-])src\(/.test(compact) ||
     compact.includes("@import") ||
     compact.includes("-moz-binding") ||
     compact.includes("behavior:")

@@ -330,6 +330,28 @@ describe("SVG temizliği ve doğrulaması (AC-4, AC-5)", () => {
     }
   });
 
+  it("sunum özniteliklerinde CSS ters eğik çizgi ve yorum kaçışlarıyla gizlenmiş dış url başvurularını çıkarır (AC-4, review M-1)", () => {
+    const escapedSvg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">',
+      String.raw`<rect width="40" height="40" fill="u\72l(\68ttps\3a\2f\2fdis.ornek.test/iz)" mask="u/*yorum*/rl(#maske)" clip-path="u\000072l(#kes)" marker-end="\75rl(\2f\2fdis.ornek.test/ok)"/>`,
+      "</svg>",
+    ].join("");
+
+    const result = sanitizeSvg(encoder.encode(escapedSvg));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const clean = decoder.decode(result.value.bytes);
+    expect(clean).toContain('<rect width="40" height="40"/>');
+    expect(clean).not.toContain("fill=");
+    expect(clean).not.toContain("mask=");
+    expect(clean).not.toContain("clip-path=");
+    expect(clean).not.toContain("marker-end=");
+    expect(clean).not.toContain("\\");
+    expect(clean).not.toContain("/*");
+    expect(clean).not.toContain("dis.ornek.test");
+  });
+
   it("bozuk XML, <!DOCTYPE>, <!ENTITY>, CDATA, yabancı xmlns, temizlik sonrası boş kalan ve boyutu olmayan SVG'yi reddeder (AC-5)", () => {
     const rejectedCases = [
       '<svg viewBox="0 0 10 10"><rect width="10" height="10">', // kapanmamış etiket
