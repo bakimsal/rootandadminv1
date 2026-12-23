@@ -2,15 +2,20 @@
 // Başka modüle bağ Prisma ilişkisi değil, düz kimlik alanıdır (docs/ekip-plani.md, K-1).
 
 model User {
-  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
   // Kırpılmış ve küçük harfli (password.ts, emailSchema).
-  email        String    @unique
-  name         String
+  email          String          @unique
+  name           String
   // argon2id özeti; günlüğe ve arayüze çıkmaz (docs/security.md).
-  passwordHash String    @map("password_hash")
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
-  sessions     Session[]
+  passwordHash   String          @map("password_hash")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // İki adımlı doğrulama (spec 0110): anahtar ana anahtarla şifrelidir; dilim, son kullanılan 30 saniyedir.
+  totpSecret     String?         @map("totp_secret")
+  totpLastStep   Int?            @map("totp_last_step")
+  sessions       Session[]
+  backupCodes    BackupCode[]
+  pendingSignIns PendingSignIn[]
 
   @@map("users")
 }
@@ -40,4 +45,30 @@ model LoginAttempt {
   @@index([key, attemptedAt])
   @@index([attemptedAt])
   @@map("login_attempts")
+}
+
+// Kullanılan kodun satırı silinir; özet ana anahtara bağlıdır (two-factor.ts).
+model BackupCode {
+  id       String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId   String @map("user_id") @db.Uuid
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash String @map("code_hash")
+
+  @@unique([userId, codeHash])
+  @@map("backup_codes")
+}
+
+// Kod adımı: şifresi doğru, kodu bekleyen giriş (spec 0110, R-1). Panel açmaz.
+model PendingSignIn {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique @map("token_hash")
+  remember  Boolean
+  createdAt DateTime @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("pending_sign_ins")
 }
