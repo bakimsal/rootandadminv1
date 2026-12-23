@@ -17,10 +17,8 @@ if (args.length === 1 && args[0] === NEW_KEY_COMMAND) {
   process.exit(0);
 }
 
-// Adres terminalde verildiyse (canlı) ana anahtar da oradan gelmeli: `.env.local`'deki yerel anahtarla yazılan
-// canlı hesapla giriş yapılamaz (spec 0110 review L-1).
-const urlFromTerminal = Boolean(process.env.DATABASE_URL);
-const keyFromTerminal = process.env.TWO_FACTOR_KEY;
+// `.env.local` okunmadan önce bakılır: uzak veritabanında ana anahtar terminalden gelmeli (hesap-komutu.ts).
+const keyFromTerminal = Boolean(process.env.TWO_FACTOR_KEY);
 config({ path: ".env.local", quiet: true });
 
 const url = process.env.DATABASE_URL;
@@ -36,9 +34,8 @@ try {
     {
       prisma,
       databaseUrl: url,
-      twoFactorKey: urlFromTerminal
-        ? keyFromTerminal
-        : process.env.TWO_FACTOR_KEY,
+      twoFactorKey: process.env.TWO_FACTOR_KEY,
+      keyFromTerminal,
     },
     { input: process.stdin, output: process.stdout },
   );

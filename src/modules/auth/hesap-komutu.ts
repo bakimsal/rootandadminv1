@@ -29,11 +29,18 @@ type Io = {
 class CommandError extends Error {}
 
 // Bağlantı adresinden yalnız "yerel"/"uzak" ve veritabanının adı gösterilir; şifre ve sunucu adı gösterilmez.
-function describeDatabase(databaseUrl: string): string {
+function describeDatabase(databaseUrl: string): {
+  remote: boolean;
+  text: string;
+} {
   const url = URL.canParse(databaseUrl) ? new URL(databaseUrl) : null;
   if (!url) throw new CommandError("DATABASE_URL okunamadı; .env.local'e bak.");
-  const place = LOCAL_HOSTS.includes(url.hostname) ? "yerel" : "uzak";
-  return `${place} veritabanı, adı "${decodeURIComponent(url.pathname.slice(1))}"`;
+  const remote = !LOCAL_HOSTS.includes(url.hostname);
+  const name = decodeURIComponent(url.pathname.slice(1));
+  return {
+    remote,
+    text: `${remote ? "uzak" : "yerel"} veritabanı, adı "${name}"`,
+  };
 }
 
 function createPrompter({ input, output }: Io) {
@@ -178,13 +185,21 @@ type Environment = {
   databaseUrl: string;
   // TWO_FACTOR_KEY'in değeri.
   twoFactorKey: string | undefined;
+  // Anahtar terminalde mi verildi, `.env.local`'den mi okundu?
+  keyFromTerminal?: boolean;
   now?: () => Date;
 };
 
 // Çıkış kodunu döndürür. Bütün sorular bitmeden veritabanına yazılmaz.
 export async function runAccountCommand(
   args: string[],
-  { prisma, databaseUrl, twoFactorKey, now = () => new Date() }: Environment,
+  {
+    prisma,
+    databaseUrl,
+    twoFactorKey,
+    keyFromTerminal,
+    now = () => new Date(),
+  }: Environment,
   io: Io,
 ): Promise<number> {
   const say: Say = (text) => void io.output.write(`${text}\n`);
@@ -201,13 +216,19 @@ export async function runAccountCommand(
       );
     }
     say(COMMANDS[command as keyof typeof COMMANDS]);
-    say(`Yazılacak yer: ${describeDatabase(databaseUrl)}`);
+    const database = describeDatabase(databaseUrl);
+    say(`Yazılacak yer: ${database.text}`);
     const readKey = () => {
       try {
-        return readTwoFactorKey(twoFactorKey);
+        // `.env.local`'deki yerel anahtarla yazılan canlı hesapla giriş yapılamaz (review L-1, R2-I-1).
+        return readTwoFactorKey(
+          database.remote && !keyFromTerminal ? undefined : twoFactorKey,
+        );
       } catch (error) {
         throw new CommandError(
-          `${(error as Error).message} DATABASE_URL'i terminalde verdiysen TWO_FACTOR_KEY'i de orada ver.`,
+          database.remote
+            ? "Uzak veritabanı için TWO_FACTOR_KEY'i de terminalde ver; Vercel'deki anahtarın aynısı olmalı, yenisini üretme."
+            : (error as Error).message,
         );
       }
     };

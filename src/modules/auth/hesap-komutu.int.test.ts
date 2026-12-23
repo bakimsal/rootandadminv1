@@ -392,26 +392,48 @@ describe("ana anahtarın kaynağı (spec 0110, review L-1)", () => {
       await rm(folder, { recursive: true });
     }
   }
-  const URL_LINE = `DATABASE_URL=${databaseUrl}`;
   const KEY_LINE = `TWO_FACTOR_KEY=${KEY_VALUE}`;
 
-  it("adres terminalde verilip anahtar unutulursa yerel anahtarı kullanmaz, soru sormadan durur", async () => {
-    const { code, text } = await start([URL_LINE, KEY_LINE], {
-      DATABASE_URL: databaseUrl,
-    });
-    expect(code).toBe(1);
-    expect(text).toContain("TWO_FACTOR_KEY'i de orada ver");
-    expect(text).not.toContain("E-posta:");
-    expect(text).not.toContain(KEY_VALUE);
-  });
+  // Bağlanılamayan bir adres; komut soru sorana kadar veritabanına gitmez.
+  const REMOTE = "postgresql://biri:gizli@sunucu.invalid/canli";
+  const LOCAL = databaseUrl;
 
-  it("ikisi de .env.local'den ya da ikisi de terminalden gelince soruya geçer", async () => {
-    for (const [file, given] of [
-      [[URL_LINE, KEY_LINE], {}],
-      [[], { DATABASE_URL: databaseUrl, TWO_FACTOR_KEY: KEY_VALUE }],
-    ] as [string[], Record<string, string>][]) {
-      expect((await start(file, given)).text).toContain("E-posta:");
-    }
+  it.each([
+    [
+      "adres terminalden, anahtar dosyadan",
+      [KEY_LINE],
+      { DATABASE_URL: REMOTE },
+    ],
+    ["ikisi de dosyadan", [`DATABASE_URL=${REMOTE}`, KEY_LINE], {}],
+    [
+      "terminaldeki anahtar bozuk",
+      [KEY_LINE],
+      { DATABASE_URL: REMOTE, TWO_FACTOR_KEY: "bozuk" },
+    ],
+  ])(
+    "uzak veritabanında %s: soru sormadan durur, yeni anahtar ürettirmez (review L-1, R2-L-1, R2-I-1)",
+    async (_ad, file, given) => {
+      const { code, text } = await start(file, given as Record<string, string>);
+      expect(code).toBe(1);
+      expect(text).toContain("uzak veritabanı");
+      expect(text).toContain("Vercel'deki anahtarın aynısı olmalı");
+      expect(text).not.toContain("anahtar-uret");
+      expect(text).not.toContain("E-posta:");
+      expect(text).not.toContain(KEY_VALUE);
+    },
+  );
+
+  it.each([
+    [
+      "uzak, anahtar terminalden",
+      [],
+      { DATABASE_URL: REMOTE, TWO_FACTOR_KEY: KEY_VALUE },
+    ],
+    ["yerel, ikisi de dosyadan", [`DATABASE_URL=${LOCAL}`, KEY_LINE], {}],
+    ["yerel, anahtar dosyadan", [KEY_LINE], { DATABASE_URL: LOCAL }],
+  ])("%s: soruya geçer", async (_ad, file, given) => {
+    const { text } = await start(file, given as Record<string, string>);
+    expect(text).toContain("E-posta:");
   });
 });
 
