@@ -1,6 +1,6 @@
 # Spec 0110 — İki adımlı doğrulama ve yedek kodlar
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0110-plan.md
 Sensitive area: SA-1
@@ -64,22 +64,22 @@ Yeni ekran yoktur; ekranlar B-39'dadır (Figma `65:5116`, mobil `65:5463`). Bu i
 
 ## Acceptance criteria
 
-- [ ] AC-1 — Doğru e-posta ve şifre oturum açmaz; açılan kod adımıyla `/yonetim` açılmaz. Doğru kod oturum açar; "Beni hatırla" seçimine göre 30 gün ya da 12 saat sürer. Kod adımı 10 dakika dolmadan hemen önce çalışır, dolunca çalışmaz; başarıyla kullanılan adım yeniden kullanılamaz. Siteden giriş yapmayı sağlayan bir adres ya da işlem yoktur.
-- [ ] AC-2 — Şimdiki, bir önceki ve bir sonraki 30 saniyenin kodu kabul edilir; daha eskisi ve daha yenisi reddedilir. Kullanılmış bir kod aynı ya da başka bir kod adımında reddedilir; aynı anda iki kez gönderilirse yalnız biri oturum açar.
-- [ ] AC-3 — Kurulumdaki 10 yedek kodun her biri bir kez çalışır, ikinci kez ve başka hesapta çalışmaz; aynı anda iki kez gönderilirse yalnız biri oturum açar. Büyük/küçük harf, boşluk ve tire fark etmez.
-- [ ] AC-4 — Farklı adreslerden gelse de 15 dakikada 5 hatalı koddan (yedek kodlar dahil) sonra doğru kod da kilit yanıtıyla reddedilir; başka hesap etkilenmez, 15 dakika sonra açılır, kilitliyken denemek süreyi uzatmaz, başarılı giriş sayacı sıfırlar. Aynı anda gönderilen 10 yanlış koddan en çok 5'i denetlenir. Yeni bir kod adımı açmak sayacı sıfırlamaz.
-- [ ] AC-5 — Kurulumu olmayan hesap doğru şifreyle de giremez ve yanlış şifreyle aynı yanıtı alır.
-- [ ] AC-6 — Ana anahtar yokken, biçimi bozukken ya da başka bir anahtarken hiçbir kod ya da yedek kod oturum açmaz ve hata yanıtı döner.
-- [ ] AC-7 — Veritabanında telefon anahtarı, yedek kod ve kod adımının anahtarı okunabilir hâlde bulunmaz. Yedek kodların saklanan hâli ana anahtar olmadan doğrulanamaz. Bir hesabın şifrelenmiş anahtarı başka hesaba kopyalanınca çalışmaz. Giriş, hata ve komutlar sırasında günlüğe kod, yedek kod, telefon anahtarı, ana anahtar ya da kod adımının anahtarı yazılmaz.
-- [ ] AC-8 — Hesap açma komutu doğru kodla hesabı açar; açılan hesaba telefondaki kodla ve gösterilen yedek kodlarla girilir. Üç yanlış kod, geçersiz şifre, verilmeyen onay, eksik ana anahtar ya da yarıda kesme hiçbir şey yazmaz ve Türkçe bir satırla durur. Yedek kodlar hesap yazılmadan gösterilmez; şifre ekranda görünmez.
-- [ ] AC-9 — Kurtarma komutundan sonra eski telefon anahtarı ve eski yedek kodlar çalışmaz, yenileri çalışır; o hesabın bütün oturumları ve açık kod adımları kapanır, öbür yazar etkilenmez, şifre değişmez. Kurulumu olmayan hesabı da kurar.
-- [ ] AC-10 — Şifre yenileme komutu o hesabın açık kod adımlarını iptal eder; şifre denetimi ya da kod denetimi sürerken yenilenen şifre ya da kurulum eski bilgilerle oturum açtırmaz.
-- [ ] AC-11 — Başarılı girişte süresi geçmiş kod adımları ve 90 günden eski hatalı kod kayıtları silinir, yenileri kalır. Ana anahtar üretme komutu her seferinde farklı ve geçerli bir anahtar gösterir, hiçbir dosyayı değiştirmez.
+- [x] AC-1 — Doğru e-posta ve şifre oturum açmaz; açılan kod adımıyla `/yonetim` açılmaz. Doğru kod oturum açar; "Beni hatırla" seçimine göre 30 gün ya da 12 saat sürer. Kod adımı 10 dakika dolmadan hemen önce çalışır, dolunca çalışmaz; başarıyla kullanılan adım yeniden kullanılamaz. Siteden giriş yapmayı sağlayan bir adres ya da işlem yoktur.
+- [x] AC-2 — Şimdiki, bir önceki ve bir sonraki 30 saniyenin kodu kabul edilir; daha eskisi ve daha yenisi reddedilir. Kullanılmış bir kod aynı ya da başka bir kod adımında reddedilir; aynı anda iki kez gönderilirse yalnız biri oturum açar.
+- [x] AC-3 — Kurulumdaki 10 yedek kodun her biri bir kez çalışır, ikinci kez ve başka hesapta çalışmaz; aynı anda iki kez gönderilirse yalnız biri oturum açar. Büyük/küçük harf, boşluk ve tire fark etmez.
+- [x] AC-4 — Farklı adreslerden gelse de 15 dakikada 5 hatalı koddan (yedek kodlar dahil) sonra doğru kod da kilit yanıtıyla reddedilir; başka hesap etkilenmez, 15 dakika sonra açılır, kilitliyken denemek süreyi uzatmaz, başarılı giriş sayacı sıfırlar. Aynı anda gönderilen 10 yanlış koddan en çok 5'i denetlenir. Yeni bir kod adımı açmak sayacı sıfırlamaz.
+- [x] AC-5 — Kurulumu olmayan hesap doğru şifreyle de giremez ve yanlış şifreyle aynı yanıtı alır.
+- [x] AC-6 — Ana anahtar yokken, biçimi bozukken ya da başka bir anahtarken hiçbir kod ya da yedek kod oturum açmaz ve hata yanıtı döner.
+- [x] AC-7 — Veritabanında telefon anahtarı, yedek kod ve kod adımının anahtarı okunabilir hâlde bulunmaz. Yedek kodların saklanan hâli ana anahtar olmadan doğrulanamaz. Bir hesabın şifrelenmiş anahtarı başka hesaba kopyalanınca çalışmaz. Giriş, hata ve komutlar sırasında günlüğe kod, yedek kod, telefon anahtarı, ana anahtar ya da kod adımının anahtarı yazılmaz.
+- [x] AC-8 — Hesap açma komutu doğru kodla hesabı açar; açılan hesaba telefondaki kodla ve gösterilen yedek kodlarla girilir. Üç yanlış kod, geçersiz şifre, verilmeyen onay, eksik ana anahtar ya da yarıda kesme hiçbir şey yazmaz ve Türkçe bir satırla durur. Yedek kodlar hesap yazılmadan gösterilmez; şifre ekranda görünmez.
+- [x] AC-9 — Kurtarma komutundan sonra eski telefon anahtarı ve eski yedek kodlar çalışmaz, yenileri çalışır; o hesabın bütün oturumları ve açık kod adımları kapanır, öbür yazar etkilenmez, şifre değişmez. Kurulumu olmayan hesabı da kurar.
+- [x] AC-10 — Şifre yenileme komutu o hesabın açık kod adımlarını iptal eder; şifre denetimi ya da kod denetimi sürerken yenilenen şifre ya da kurulum eski bilgilerle oturum açtırmaz.
+- [x] AC-11 — Başarılı girişte süresi geçmiş kod adımları ve 90 günden eski hatalı kod kayıtları silinir, yenileri kalır. Ana anahtar üretme komutu her seferinde farklı ve geçerli bir anahtar gösterir, hiçbir dosyayı değiştirmez.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`
