@@ -1,6 +1,6 @@
 # Spec 0102 — Erişim çekirdeği: hesap, şifre, oturum
 
-Status: In progress
+Status: Shipped
 Mode: lite
 Plan: specs/plans/0102-plan.md
 Sensitive area: SA-1
@@ -59,22 +59,22 @@ Yeni ekran yoktur; görünümü spec 0101'de gelen "Çıkış Yap" düğmesi (ke
 
 ## Acceptance criteria
 
-- [ ] AC-1 — Geçerli oturumla `/yonetim` açılır ve o yazarın adını gösterir. Oturum yokken, biçimi bozuk, bilinmeyen, süresi dolmuş ya da kapatılmış oturumla girişe yönlenir. Veritabanına ulaşılamazken hata yanıtı verir. Panelin açılmadığı yanıtların hiçbirinde panel ya da yazar bilgisi yoktur.
-- [ ] AC-2 — Doğru e-posta ve şifre her seferinde yeni bir oturum açar; e-postanın büyük/küçük harfi ve çevresindeki boşluk fark etmez. Yanlış şifre, kayıtlı olmayan e-posta ve kilit aynı yanıtı verir. Kayıtlı olmayan e-postada da şifre denetimi kadar iş yapılır; yanıt süresi hesabın varlığını belli etmez. Siteden giriş yapmayı sağlayan bir adres ya da işlem yoktur.
-- [ ] AC-3 — Aynı hesap ve IP'den 15 dakikada 5 hatalı denemeden sonra doğru şifre de reddedilir; aynı hesap başka IP'den, aynı IP başka hesapla girebilir. 15 dakika sonra kilit açılır. Kilitliyken denemek süreyi uzatmaz; başarılı giriş sayacı sıfırlar. Aynı anda gönderilen 10 yanlış denemeden en çok 5'inin şifresi denetlenir. Aynı `/64` ağındaki IPv6 adresleri tek adres sayılır.
-- [ ] AC-4 — Oturum "Beni hatırla" ile 30 gün, işaretsiz 12 saat geçerlidir; süre dolmadan hemen önce çalışır, dolunca çalışmaz ve arada kullanmak uzatmaz. Çerez sayfadaki betiklerden okunamaz, yalnız güvenli bağlantıyla gider ve başka siteden gönderilen formlarla gitmez.
-- [ ] AC-5 — Veritabanında şifre ve oturum anahtarı okunabilir hâlde bulunmaz; veritabanındaki değer çerez olarak kullanılınca panel açılmaz. Başarılı ve hatalı giriş, çıkış ve veritabanı hatası sırasında günlüğe şifre, oturum anahtarı, e-posta ya da IP yazılmaz.
-- [ ] AC-6 — Hesap açma komutu hesabı açar ve o hesapla oturum açılabilir. Kayıtlı e-posta, geçersiz e-posta, boş ad, 12'den kısa ya da 128'den uzun şifre, uyuşmayan ikinci şifre ve verilmeyen onay Türkçe bir satırla reddedilir ve hiçbir şey yazılmaz. Şifre ekranda, komutun parametrelerinde ve çıktısında görünmez.
-- [ ] AC-7 — Şifre yenileme komutundan sonra eski şifre reddedilir, yenisi çalışır ve o hesabın bütün oturumları kapanmıştır; öbür yazarın oturumu açık kalır. Kayıtlı olmayan e-posta Türkçe bir satırla reddedilir.
-- [ ] AC-8 — Geniş ve dar düzende "Çıkış Yap" girişe götürür; eski çerez artık panel açmaz, aynı yazarın başka cihazdaki oturumu açık kalır ve geri tuşu panel içeriğini göstermez. Oturumu zaten kapanmış yazar da girişe gider.
-- [ ] AC-9 — Çıkış sürerken düğmeye ikinci kez basılamaz. Çıkış başarısız olursa kullanıcı panelde kalır, "Çıkış yapılamadı. Tekrar dene." yazısını görür, ekran okuyucu bunu duyurur ve yeniden denemek çalışır.
-- [ ] AC-10 — Oturum denetimini ilk iş olarak yapmayan bir panel sayfası, panel yerleşimi, sunucu işlemi ya da rota işleyicisi eklenince doğrulama komutu dosyanın adıyla kırmızı olur. Bilerek herkese açık olanlar tek bir listede gerekçesiyle durur.
-- [ ] AC-11 — Oturumla IP ve tarayıcı bilgisi saklanır. Başarılı girişte 90 günden eski oturum ve deneme kayıtları silinir, yenileri kalır.
+- [x] AC-1 — Geçerli oturumla `/yonetim` açılır ve o yazarın adını gösterir. Oturum yokken, biçimi bozuk, bilinmeyen, süresi dolmuş ya da kapatılmış oturumla girişe yönlenir. Veritabanına ulaşılamazken hata yanıtı verir. Panelin açılmadığı yanıtların hiçbirinde panel ya da yazar bilgisi yoktur.
+- [x] AC-2 — Doğru e-posta ve şifre her seferinde yeni bir oturum açar; e-postanın büyük/küçük harfi ve çevresindeki boşluk fark etmez. Yanlış şifre, kayıtlı olmayan e-posta ve kilit aynı yanıtı verir. Kayıtlı olmayan e-postada da şifre denetimi kadar iş yapılır; yanıt süresi hesabın varlığını belli etmez. Siteden giriş yapmayı sağlayan bir adres ya da işlem yoktur.
+- [x] AC-3 — Aynı hesap ve IP'den 15 dakikada 5 hatalı denemeden sonra doğru şifre de reddedilir; aynı hesap başka IP'den, aynı IP başka hesapla girebilir. 15 dakika sonra kilit açılır. Kilitliyken denemek süreyi uzatmaz; başarılı giriş sayacı sıfırlar. Aynı anda gönderilen 10 yanlış denemeden en çok 5'inin şifresi denetlenir. Aynı `/64` ağındaki IPv6 adresleri tek adres sayılır.
+- [x] AC-4 — Oturum "Beni hatırla" ile 30 gün, işaretsiz 12 saat geçerlidir; süre dolmadan hemen önce çalışır, dolunca çalışmaz ve arada kullanmak uzatmaz. Çerez sayfadaki betiklerden okunamaz, yalnız güvenli bağlantıyla gider ve başka siteden gönderilen formlarla gitmez.
+- [x] AC-5 — Veritabanında şifre ve oturum anahtarı okunabilir hâlde bulunmaz; veritabanındaki değer çerez olarak kullanılınca panel açılmaz. Başarılı ve hatalı giriş, çıkış ve veritabanı hatası sırasında günlüğe şifre, oturum anahtarı, e-posta ya da IP yazılmaz.
+- [x] AC-6 — Hesap açma komutu hesabı açar ve o hesapla oturum açılabilir. Kayıtlı e-posta, geçersiz e-posta, boş ad, 12'den kısa ya da 128'den uzun şifre, uyuşmayan ikinci şifre ve verilmeyen onay Türkçe bir satırla reddedilir ve hiçbir şey yazılmaz. Şifre ekranda, komutun parametrelerinde ve çıktısında görünmez.
+- [x] AC-7 — Şifre yenileme komutundan sonra eski şifre reddedilir, yenisi çalışır ve o hesabın bütün oturumları kapanmıştır; öbür yazarın oturumu açık kalır. Kayıtlı olmayan e-posta Türkçe bir satırla reddedilir.
+- [x] AC-8 — Geniş ve dar düzende "Çıkış Yap" girişe götürür; eski çerez artık panel açmaz, aynı yazarın başka cihazdaki oturumu açık kalır ve geri tuşu panel içeriğini göstermez. Oturumu zaten kapanmış yazar da girişe gider.
+- [x] AC-9 — Çıkış sürerken düğmeye ikinci kez basılamaz. Çıkış başarısız olursa kullanıcı panelde kalır, "Çıkış yapılamadı. Tekrar dene." yazısını görür, ekran okuyucu bunu duyurur ve yeniden denemek çalışır.
+- [x] AC-10 — Oturum denetimini ilk iş olarak yapmayan bir panel sayfası, panel yerleşimi, sunucu işlemi ya da rota işleyicisi eklenince doğrulama komutu dosyanın adıyla kırmızı olur. Bilerek herkese açık olanlar tek bir listede gerekçesiyle durur.
+- [x] AC-11 — Oturumla IP ve tarayıcı bilgisi saklanır. Başarılı girişte 90 günden eski oturum ve deneme kayıtları silinir, yenileri kalır.
 
 ## Definition of done
 
-- [ ] Every criterion has a proof: a test name and the command that runs it
-- [ ] The verification command is green (full run)
-- [ ] Independent review done and every finding triaged
-- [ ] Documents and decision records updated where the work changed them
-- [ ] Spec moved to `specs/done/` with `Status: Shipped`
+- [x] Every criterion has a proof: a test name and the command that runs it
+- [x] The verification command is green (full run)
+- [x] Independent review done and every finding triaged
+- [x] Documents and decision records updated where the work changed them
+- [x] Spec moved to `specs/done/` with `Status: Shipped`
