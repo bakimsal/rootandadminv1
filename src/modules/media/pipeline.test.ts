@@ -401,6 +401,49 @@ describe("SVG temizliği ve doğrulaması (AC-4, AC-5)", () => {
       "</svg>";
     expect(sanitizeSvg(encoder.encode(reasonableReuseSvg)).ok).toBe(true);
   });
+
+  it("radialGradient ve filtre öğelerinin baseFrequency, radius, scale, tableValues, fx, fy gibi zararsız özniteliklerini korur (AC-4, review L-2)", () => {
+    const richFilterSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+      <defs>
+        <radialGradient id="isik" cx="0.5" cy="0.5" r="0.5" fx="0.25" fy="0.25" fr="0.05">
+          <stop offset="0%" stop-color="currentColor"/>
+        </radialGradient>
+        <filter id="doku" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="2" stitchTiles="stitch" result="gurultu"/>
+          <feMorphology in="SourceGraphic" operator="dilate" radius="2" result="kalin"/>
+          <feDisplacementMap in="kalin" in2="gurultu" scale="12" xChannelSelector="R" yChannelSelector="G" result="kaymis"/>
+          <feComponentTransfer in="kaymis">
+            <feFuncR type="table" tableValues="0 0.5 1"/>
+          </feComponentTransfer>
+        </filter>
+      </defs>
+      <circle cx="60" cy="60" r="50" pathLength="100" fill="url(#isik)" filter="url(#doku)"/>
+    </svg>`;
+
+    const result = sanitizeSvg(encoder.encode(richFilterSvg));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const clean = decoder.decode(result.value.bytes);
+    for (const expectedAttr of [
+      'fx="0.25"',
+      'fy="0.25"',
+      'fr="0.05"',
+      'color-interpolation-filters="sRGB"',
+      'baseFrequency="0.02"',
+      'numOctaves="3"',
+      'seed="2"',
+      'stitchTiles="stitch"',
+      'radius="2"',
+      'scale="12"',
+      'xChannelSelector="R"',
+      'yChannelSelector="G"',
+      'tableValues="0 0.5 1"',
+      'pathLength="100"',
+    ]) {
+      expect(clean).toContain(expectedAttr);
+    }
+  });
 });
 
 describe("görünen ad, alternatif metin ve medya adresi doğrulaması (AC-6, AC-7, AC-10)", () => {
