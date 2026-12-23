@@ -10,9 +10,17 @@ import {
   vi,
 } from "vitest";
 import { createPrismaClient, type PrismaClient } from "../db";
-import { changePassword, createUser, signIn } from "./accounts";
+import {
+  changePassword,
+  createUser,
+  resetTwoFactor,
+  signIn,
+  verifyCode,
+} from "./accounts";
 import * as passwords from "./password";
-import { deleteSession, findSessionUser } from "./sessions";
+import { deleteSession, findPendingSignIn, findSessionUser } from "./sessions";
+import { createTotpSecret } from "./two-factor";
+import { generateTwoFactorKey, readTwoFactorKey } from "./two-factor-key";
 
 // Gerçek fonksiyonlar çalışır; yalnız kaç kez çağrıldıkları sayılır.
 vi.mock("./password", { spy: true });
@@ -27,11 +35,19 @@ const EMAIL = "yazar@example.com";
 const PASSWORD = "doğru şifre 1234";
 const WRONG = "yanlış şifre 1234";
 const IP = "203.0.113.7";
+const KEY = readTwoFactorKey(generateTwoFactorKey());
+const SECRET = createTotpSecret();
+const WRONG_KEY_VALUE = generateTwoFactorKey();
+const WRONG_KEY = readTwoFactorKey(WRONG_KEY_VALUE);
+const SETUP = { secret: SECRET, lastStep: 0 };
 const REJECTED = {
   ok: false,
   error: { code: "UNAUTHORIZED", message: "E-posta veya şifre hatalı" },
 };
 
+let backupCodes: string[];
+
+// Girişin ilk adımı.
 function attempt({
   email = EMAIL,
   password = PASSWORD,
@@ -39,12 +55,22 @@ function attempt({
   now = NOW,
   remember = false,
 } = {}) {
-  return signIn(
+  return signIn(prisma, { email, password, remember }, { ip }, now);
+}
+
+// İki adım birden; ikinci adımda bir yedek kod harcar.
+async function login(options: Parameters<typeof attempt>[0] = {}) {
+  const pending = await attempt(options);
+  if (!pending.ok) throw new Error("giriş reddedildi");
+  const result = await verifyCode(
     prisma,
-    { email, password, remember },
-    { ip, userAgent: "deneme tarayıcısı" },
-    now,
+    KEY,
+    { token: pending.value.token, code: backupCodes.pop()! },
+    { ip: options.ip ?? IP, userAgent: "deneme tarayıcısı" },
+    options.now ?? NOW,
   );
+  if (!result.ok) throw new Error("kod reddedildi");
+  return result.value.token;
 }
 
 async function fail(times: number, options: Parameters<typeof attempt>[0]) {
@@ -54,8 +80,15 @@ async function fail(times: number, options: Parameters<typeof attempt>[0]) {
 }
 
 beforeEach(async () => {
-  await prisma.$executeRaw`TRUNCATE TABLE users, sessions, login_attempts`;
-  await createUser(prisma, { email: EMAIL, name: "Yazar", password: PASSWORD });
+  await prisma.$executeRaw`TRUNCATE TABLE users, sessions, login_attempts CASCADE`;
+  const created = await createUser(
+    prisma,
+    KEY,
+    { email: EMAIL, name: "Yazar", password: PASSWORD },
+    SETUP,
+  );
+  if (!created.ok) throw new Error("hesap açılamadı");
+  backupCodes = created.value;
   vi.mocked(passwords.verifyPassword).mockClear();
 });
 
@@ -68,34 +101,27 @@ afterAll(async () => {
 });
 
 describe("giriş (spec 0102, AC-2)", () => {
-  it("doğru bilgiler her seferinde yeni bir oturum açar", async () => {
+  it("doğru bilgiler her seferinde yeni bir kod adımı açar, oturum açmaz (spec 0110, AC-1)", async () => {
     const first = await attempt();
     const second = await attempt({ email: "  YAZAR@Example.com " });
     if (!first.ok || !second.ok) throw new Error("giriş reddedildi");
     expect(first.value.token).not.toBe(second.value.token);
-    for (const { value } of [first, second]) {
-      expect(await findSessionUser(prisma, value.token, NOW)).toMatchObject({
-        email: EMAIL,
-        name: "Yazar",
+    for (const { token } of [first.value, second.value]) {
+      expect(await findPendingSignIn(prisma, token, NOW)).toMatchObject({
+        user: { email: EMAIL },
       });
+      expect(await findSessionUser(prisma, token, NOW)).toBeNull();
     }
+    expect(await prisma.session.count()).toBe(0);
   });
 
-  it.each([
-    [false, 12 * 60 * MINUTE_MS],
-    [true, 30 * DAY_MS],
-  ])(
-    "beni hatırla %s seçimi oturumun süresini belirler (AC-4, doğrulama V-1)",
-    async (remember, duration) => {
-      const result = await attempt({ remember });
-      if (!result.ok) throw new Error("giriş reddedildi");
-      const { token, expiresAt } = result.value;
-      expect(expiresAt).toEqual(at(duration));
-      const find = (now: Date) => findSessionUser(prisma, token, now);
-      expect(await find(at(duration - 1))).not.toBeNull();
-      expect(await find(at(duration))).toBeNull();
-    },
-  );
+  it("kurulumu olmayan hesap doğru şifreyle de aynı yanıtı alır, aynı iş yapılır (spec 0110, AC-5)", async () => {
+    await prisma.user.updateMany({ data: { totpSecret: null } });
+    vi.mocked(passwords.verifyPassword).mockClear();
+    expect(await attempt()).toEqual(REJECTED);
+    expect(passwords.verifyPassword).toHaveBeenCalledTimes(1);
+    expect(await prisma.pendingSignIn.count()).toBe(0);
+  });
 
   it("yanlış şifre, kayıtsız ve geçersiz e-posta aynı yanıtı alır ve aynı işi yapar", async () => {
     for (const input of [
@@ -110,7 +136,7 @@ describe("giriş (spec 0102, AC-2)", () => {
       expect(await attempt(input)).toEqual(REJECTED);
       expect(passwords.verifyPassword).toHaveBeenCalledTimes(1);
     }
-    expect(await prisma.session.count()).toBe(0);
+    expect(await prisma.pendingSignIn.count()).toBe(0);
   });
 
   it("giriş sürerken şifre yenilenirse eski şifreyle oturum açılmaz (AC-7)", async () => {
@@ -127,17 +153,45 @@ describe("giriş (spec 0102, AC-2)", () => {
       },
     );
     expect(await attempt()).toEqual(REJECTED);
+    expect(await prisma.pendingSignIn.count()).toBe(0);
+  });
+
+  it("şifre ve kurulum yenileme açık kod adımlarını ve oturumları kapatır, öbür yazara dokunmaz (spec 0110, AC-9, AC-10)", async () => {
+    const other = {
+      email: "obur@example.com",
+      name: "Öbür",
+      password: PASSWORD,
+    };
+    await createUser(prisma, KEY, other, SETUP);
+    const open = async () => {
+      await login();
+      await attempt();
+      await attempt({ email: other.email });
+      expect(await prisma.pendingSignIn.count()).toBeGreaterThan(1);
+    };
+    const left = () =>
+      prisma.pendingSignIn.findMany({ select: { user: true } });
+
+    await open();
+    await changePassword(prisma, { email: EMAIL, password: PASSWORD });
+    expect(await left()).toMatchObject([{ user: { email: other.email } }]);
+    expect(await prisma.session.count()).toBe(0);
+
+    await open();
+    await resetTwoFactor(prisma, KEY, EMAIL, SETUP);
+    for (const { user } of await left()) expect(user.email).toBe(other.email);
     expect(await prisma.session.count()).toBe(0);
   });
 });
 
 describe("deneme kilidi (spec 0102, AC-3)", () => {
   it("5 hatadan sonra doğru şifre de aynı yanıtla reddedilir; başka IP ve başka hesap girer", async () => {
-    await createUser(prisma, {
-      email: "obur@example.com",
-      name: "Öbür",
-      password: PASSWORD,
-    });
+    await createUser(
+      prisma,
+      KEY,
+      { email: "obur@example.com", name: "Öbür", password: PASSWORD },
+      SETUP,
+    );
     await fail(4, {});
     await fail(1, { email: EMAIL.toUpperCase() });
     expect(await attempt()).toEqual(REJECTED);
@@ -192,16 +246,32 @@ describe("saklama ve günlük (spec 0102, AC-5, AC-11)", () => {
 
   it("tablolarda şifre ve jeton okunmaz; saklanan özet jeton yerine geçmez", async () => {
     await fail(1, {});
-    const result = await attempt({ ip: "203.0.113.8" });
-    if (!result.ok) throw new Error("giriş reddedildi");
-    const [users, sessions, attempts] = await Promise.all([
+    const unused = backupCodes.slice(0, 5);
+    const token = await login({ ip: "203.0.113.8" });
+    const pending = await attempt({ ip: "203.0.113.8" });
+    if (!pending.ok) throw new Error("giriş reddedildi");
+    const [users, sessions, attempts, codes, pendings] = await Promise.all([
       prisma.user.findMany(),
       prisma.session.findMany(),
       prisma.loginAttempt.findMany(),
+      prisma.backupCode.findMany(),
+      prisma.pendingSignIn.findMany(),
     ]);
-    const stored = inspect([users, sessions, attempts], { depth: null });
+    expect([codes.length, pendings.length]).toEqual([9, 1]);
+    const stored = inspect([users, sessions, attempts, codes, pendings], {
+      depth: null,
+      maxArrayLength: null,
+    });
     expect(stored).toContain("$argon2id$");
-    for (const secret of [PASSWORD, WRONG, result.value.token]) {
+    for (const secret of [
+      PASSWORD,
+      WRONG,
+      token,
+      pending.value.token,
+      SECRET,
+      ...unused,
+      ...unused.map((code) => code.replace("-", "")),
+    ]) {
       expect(stored).not.toContain(secret);
     }
     expect(inspect(attempts)).not.toContain(EMAIL);
@@ -213,8 +283,15 @@ describe("saklama ve günlük (spec 0102, AC-5, AC-11)", () => {
 
   it("günlüğe ve hata nesnesine şifre, jeton, e-posta ya da IP yazılmaz", async () => {
     const written: unknown[] = [];
-    for (const method of ["log", "info", "warn", "error", "debug"] as const) {
-      vi.spyOn(console, method).mockImplementation((...args) => {
+    for (const method of [
+      "log",
+      "info",
+      "warn",
+      "error",
+      "debug",
+      "dir",
+    ] as const) {
+      vi.spyOn(console, method).mockImplementation((...args: unknown[]) => {
         written.push(args);
       });
     }
@@ -225,9 +302,12 @@ describe("saklama ve günlük (spec 0102, AC-5, AC-11)", () => {
       });
     }
     await fail(1, {});
-    const result = await attempt();
-    if (!result.ok) throw new Error("giriş reddedildi");
-    const { token } = result.value;
+    const usedCode = backupCodes.at(-1)!;
+    const token = await login();
+    const pending = await attempt();
+    if (!pending.ok) throw new Error("giriş reddedildi");
+    const step = { token: pending.value.token, code: "123456" };
+    await verifyCode(prisma, KEY, step, { ip: IP, userAgent: "x" }, NOW);
     await deleteSession(prisma, token);
     expect(await findSessionUser(prisma, token, NOW)).toBeNull();
 
@@ -236,6 +316,8 @@ describe("saklama ve günlük (spec 0102, AC-5, AC-11)", () => {
     const input = { email: EMAIL, password: PASSWORD, remember: true };
     for (const action of [
       () => signIn(offline, input, info, NOW),
+      () => verifyCode(offline, KEY, step, info, NOW),
+      () => verifyCode(prisma, WRONG_KEY, step, info, NOW),
       () => findSessionUser(offline, token, NOW),
       () => deleteSession(offline, token),
       () => offline.user.findUnique({ where: { email: EMAIL } }),
@@ -249,10 +331,20 @@ describe("saklama ve günlük (spec 0102, AC-5, AC-11)", () => {
     }
     const all = inspect(written, { depth: null, maxStringLength: null });
     vi.restoreAllMocks();
-    for (const secret of [...SECRETS, token]) expect(all).not.toContain(secret);
+    for (const secret of [
+      ...SECRETS,
+      token,
+      step.token,
+      step.code,
+      usedCode,
+      SECRET,
+      WRONG_KEY_VALUE,
+    ]) {
+      expect(all).not.toContain(secret);
+    }
   });
 
-  it("başarılı giriş 90 günden eski oturum ve denemeleri siler, yenileri bırakır", async () => {
+  it("başarılı giriş 90 günden eski oturum ve denemeleri, süresi geçmiş kod adımlarını siler, yenileri bırakır (spec 0110, AC-11)", async () => {
     const user = await prisma.user.findFirstOrThrow();
     const row = (name: string, createdAt: Date) => ({
       userId: user.id,
@@ -267,6 +359,16 @@ describe("saklama ve günlük (spec 0102, AC-5, AC-11)", () => {
     await prisma.session.createMany({
       data: [row("eski", old), row("yeni", recent)],
     });
+    const step = (tokenHash: string, expiresAt: Date) => ({
+      userId: user.id,
+      tokenHash,
+      remember: false,
+      createdAt: old,
+      expiresAt,
+    });
+    await prisma.pendingSignIn.createMany({
+      data: [step("geçmiş", NOW), step("geçerli", at(1))],
+    });
     await prisma.loginAttempt.createMany({
       data: [
         { key: "eski", attemptedAt: old },
@@ -280,7 +382,12 @@ describe("saklama ve günlük (spec 0102, AC-5, AC-11)", () => {
 
     await fail(1, {});
     expect((await names())[0]).toEqual(["eski", "yeni"]);
-    expect((await attempt()).ok).toBe(true);
+    await attempt();
+    expect((await names())[0]).toEqual(["eski", "yeni"]);
+    await login();
+    const pendings = await prisma.pendingSignIn.findMany();
+    expect(pendings.map((p) => p.tokenHash)).not.toContain("geçmiş");
+    expect(pendings.map((p) => p.tokenHash)).toContain("geçerli");
     const [sessions, attempts] = await names();
     expect(sessions).toHaveLength(2);
     expect(sessions).toContain("yeni");

@@ -1,4 +1,4 @@
-// Kaba kuvvet kilidi (docs/security.md; spec 0102, R-3, D-9).
+// Kaba kuvvet kilidi (docs/security.md; spec 0102, R-3, D-9; spec 0110, R-6).
 import { createHash } from "node:crypto";
 import type { PrismaClient, Prisma } from "../db";
 import { lockoutAddress } from "./client-ip";
@@ -13,7 +13,14 @@ export function attemptKey(email: string, ip: string): string {
     .digest("hex");
 }
 
-// Denemeyi şifre denetlenmeden önce sayar; böylece aynı anda gelen istekler sınırı aşamaz.
+// Kod adımının kilidi hesabın tamamınadır: buraya yalnız şifreyi bilen gelir, adres değiştirmesi işe yaramasın.
+export function codeAttemptKey(userId: string): string {
+  return createHash("sha256")
+    .update(JSON.stringify(["kod", userId]))
+    .digest("hex");
+}
+
+// Denemeyi şifre ya da kod denetlenmeden önce sayar; böylece aynı anda gelen istekler sınırı aşamaz.
 // Kilitliyse `false` döner ve kayıt yazmaz (kilit uzamaz).
 export function reserveAttempt(
   prisma: PrismaClient,

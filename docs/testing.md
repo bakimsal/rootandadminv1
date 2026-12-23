@@ -55,6 +55,7 @@ Durum (2026-12-08, spec 0004): tip kontrolü, lint, biçim denetimi, mimari sın
 
 ## Şerit A — Baki
 
+- Girişin iki adımı (spec 0110): entegrasyon testleri kodu `otplib`'in `generate`'iyle, komut testleri ekranda görünen anahtardan üretir. Aynı 30 saniyelik kod ikinci kez geçmediği için art arda giriş yapan test yedek kod ya da ileri bir an kullanır. Ana anahtar her testte rastgele üretilir; CI'a değer gerekmez.
 - Oturum isteyen uçtan uca test (spec 0102): Playwright'ın `addCookies`'i `__Host-` çerezini yazamaz; `e2e/giris.spec.ts` çerezi `localhost`'un başka portundaki küçük bir sunucudan yazdırır. Giriş ekranı gelince testler `girisYap`'ı kullanır (B-39).
 - Playwright, Chromium'u geri/ileri önbelleği (bfcache) kapalı açar; "geri tuşu paneli göstermez" testi o yolu ölçmez. İnceleyici Edge'de elle denedi, panel geri gelmedi (spec 0102 review I-2). Oturum ya da çıkış değişirse elle yeniden denenir.
 - Yeni testler kodun yanında durur (`src/**`, `app/**`); ortak yapılandırma değişmez.

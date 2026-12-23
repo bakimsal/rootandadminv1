@@ -17,7 +17,7 @@ const open = (remember = false) =>
   );
 
 beforeEach(async () => {
-  await prisma.$executeRaw`TRUNCATE TABLE users, sessions, login_attempts`;
+  await prisma.$executeRaw`TRUNCATE TABLE users, sessions, login_attempts CASCADE`;
   const user = await prisma.user.create({
     data: { email: "a@example.com", name: "A", passwordHash: "x" },
   });

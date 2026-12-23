@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { createUser } from "../src/modules/auth/accounts";
 import {
   createSession,
   deleteSession,
@@ -25,13 +24,9 @@ test.beforeAll(async () => {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL yok; `npm run test:e2e` kullan.");
   prisma = createPrismaClient(url);
-  await createUser(prisma, {
-    email: EPOSTA,
-    name: AD,
-    password: "uçtan uca şifre",
-  });
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { email: EPOSTA },
+  // Bu testler giriş yapmaz; oturum doğrudan açılır.
+  const user = await prisma.user.create({
+    data: { email: EPOSTA, name: AD, passwordHash: "-" },
   });
   kullaniciId = user.id;
 });
