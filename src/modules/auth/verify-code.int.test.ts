@@ -1,5 +1,6 @@
 // Girişin ikinci adımı (spec 0110).
 import { generate } from "otplib";
+import { setTimeout as sleep } from "node:timers/promises";
 import { afterAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { createPrismaClient, type PrismaClient } from "../db";
 import {
@@ -9,12 +10,14 @@ import {
   signIn,
   verifyCode,
 } from "./accounts";
+import * as sessions from "./sessions";
 import { findSessionUser } from "./sessions";
 import * as twoFactor from "./two-factor";
 import { generateTwoFactorKey, readTwoFactorKey } from "./two-factor-key";
 
 // Gerçek fonksiyonlar çalışır; yalnız çağrıları sayılır ya da araya girilir.
 vi.mock("./two-factor", { spy: true });
+vi.mock("./sessions", { spy: true });
 
 const prisma: PrismaClient = createPrismaClient(inject("databaseUrl"));
 const KEY = readTwoFactorKey(generateTwoFactorKey());
@@ -333,6 +336,28 @@ describe("denetim sürerken yenileme (AC-10)", () => {
       return step;
     });
     expect(await check(token, await totp())).toEqual(EXPIRED);
+    expect(await prisma.session.count()).toBe(0);
+  });
+
+  it("oturum açılırken başlayan yenileme o oturumu da kapatır", async () => {
+    const token = await firstStep();
+    const real = (await vi.importActual<typeof sessions>("./sessions"))
+      .createSession;
+    let renewal: Promise<unknown> | undefined;
+    vi.mocked(sessions.createSession).mockImplementationOnce(
+      async (...args) => {
+        renewal = resetTwoFactor(prisma, KEY, EMAIL, {
+          secret: OTHER_SECRET,
+          lastStep: 0,
+        });
+        // Yenileme veritabanında bu işlemi beklemeye başlasın.
+        await sleep(300);
+        return real(...args);
+      },
+    );
+    const result = await check(token, backupCodes[0]);
+    await renewal;
+    expect(result.ok).toBe(true);
     expect(await prisma.session.count()).toBe(0);
   });
 });

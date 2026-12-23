@@ -116,12 +116,10 @@ export async function verifyCode(
 
   try {
     return await prisma.$transaction(async (tx) => {
-      // Aynı anda gelen kodlar ile şifre ve kurulum yenileme bu satırda sıraya girer.
-      const unchanged = await tx.$queryRaw<unknown[]>`
-        SELECT id FROM users
-        WHERE id = ${user.id}::uuid AND totp_secret = ${totpSecret}
-        FOR UPDATE`;
-      if (unchanged.length === 0) throw new Rejection(STEP_EXPIRED);
+      // Aynı anda gelen kodlar ile şifre ve kurulum yenileme bu satırda sıraya girer: yenileme önce biterse
+      // kod adımı silinmiştir, sonra başlarsa burada açılan oturumu da görüp kapatır.
+      await tx.$queryRaw`
+        SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`;
 
       const used =
         step === null
