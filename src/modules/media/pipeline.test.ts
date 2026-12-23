@@ -371,6 +371,36 @@ describe("SVG temizliği ve doğrulaması (AC-4, AC-5)", () => {
       expect(res.ok, badSvg).toBe(false);
     }
   });
+
+  it("iç içe üstel <use> genişleme bombasını (10x9 kat) ve döngüsel #kimlik başvurularını reddeder, makul tekrar kullanımına izin verir (SA-3, review M-2)", () => {
+    const layers: string[] = [
+      '<g id="kat0">' + '<circle cx="1" cy="1" r="1"/>'.repeat(10) + "</g>",
+    ];
+    for (let i = 1; i <= 9; i++) {
+      layers.push(
+        `<g id="kat${i}">` + `<use href="#kat${i - 1}"/>`.repeat(10) + "</g>",
+      );
+    }
+    const useBombSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>${layers.join("")}</defs><use href="#kat9"/></svg>`;
+    expect(encoder.encode(useBombSvg).byteLength).toBeLessThan(3_000);
+    expect(sanitizeSvg(encoder.encode(useBombSvg)).ok).toBe(false);
+
+    const cyclicCases = [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="kendi"><use href="#kendi"/></g></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><g id="bir"><use href="#iki"/></g><g id="iki"><use href="#bir"/></g></defs><use href="#bir"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><mask id="maske"><rect width="10" height="10" mask="url(#maske)"/></mask></defs><rect width="10" height="10" mask="url(#maske)"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><g id="ayni"><rect width="1" height="1"/></g><g id="ayni"><circle r="1"/></g></defs><use href="#ayni"/></svg>',
+    ];
+    for (const cyclic of cyclicCases) {
+      expect(sanitizeSvg(encoder.encode(cyclic)).ok, cyclic).toBe(false);
+    }
+
+    const reasonableReuseSvg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><g id="ikon"><circle cx="5" cy="5" r="4"/><rect width="2" height="2"/></g></defs>' +
+      '<use href="#ikon"/>'.repeat(25) +
+      "</svg>";
+    expect(sanitizeSvg(encoder.encode(reasonableReuseSvg)).ok).toBe(true);
+  });
 });
 
 describe("görünen ad, alternatif metin ve medya adresi doğrulaması (AC-6, AC-7, AC-10)", () => {

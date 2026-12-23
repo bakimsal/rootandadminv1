@@ -8,6 +8,7 @@ import { MEDIA_EXTENSION_BY_TYPE, MEDIA_MIME_BY_TYPE } from "./sniff-type";
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const MAX_SVG_DEPTH = 64;
 const MAX_SVG_NODES = 10_000;
+const MAX_SVG_EXPANDED_NODES = 10_000;
 const MAX_SVG_DIMENSION = 100_000;
 
 const INVALID_SVG_MESSAGE = "SVG dosyası geçersiz veya bozuk yapıda.";
@@ -645,6 +646,102 @@ function serializeXml(node: XmlNode): string {
   return `<${node.name}${attrStr}>${inner}</${node.name}>`;
 }
 
+const INTERNAL_URL_REF_SCAN = /url\(\s*['"]?#([A-Za-z0-9_.-]+)['"]?\s*\)/gi;
+
+type ElementNode = Extract<XmlNode, { kind: "element" }>;
+
+function collectReferencedIds(attrs: Map<string, string>): string[] {
+  const refs: string[] = [];
+  const href = attrs.get("href");
+  if (href && href.startsWith("#") && href.length > 1) {
+    refs.push(href.slice(1));
+  }
+  for (const [name, val] of attrs) {
+    if (name === "id" || name === "href") continue;
+    for (const match of val.matchAll(INTERNAL_URL_REF_SCAN)) {
+      if (match[1]) refs.push(match[1]);
+    }
+  }
+  return refs;
+}
+
+// İç içe <use> ve url(#kimlik) başvurularında döngüleri, mükerrer id gölgelemelerini
+// ve üstel genişleme bombalarını (SVG billion laughs) reddeder (SA-3, review M-2).
+function validateExpandedSvgGraph(root: ElementNode): boolean {
+  const elementsById = new Map<string, ElementNode>();
+
+  const indexIds = (node: ElementNode): boolean => {
+    const rawId = node.attrs.get("id");
+    if (rawId !== undefined) {
+      const trimmedId = rawId.trim();
+      if (trimmedId.length === 0 || elementsById.has(trimmedId)) {
+        return false;
+      }
+      elementsById.set(trimmedId, node);
+    }
+    for (const child of node.children) {
+      if (child.kind === "element" && !indexIds(child)) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  if (!indexIds(root)) return false;
+
+  const visiting = new Set<ElementNode>();
+  const memo = new Map<ElementNode, { count: number; height: number }>();
+
+  const measure = (
+    node: ElementNode,
+    callDepth: number,
+  ): { count: number; height: number } | null => {
+    if (callDepth > MAX_SVG_DEPTH || visiting.has(node)) {
+      return null;
+    }
+
+    const cached = memo.get(node);
+    if (cached !== undefined) {
+      if (callDepth + cached.height - 1 > MAX_SVG_DEPTH) {
+        return null;
+      }
+      return cached;
+    }
+
+    visiting.add(node);
+    let total = 1;
+    let maxChildHeight = 0;
+
+    for (const child of node.children) {
+      if (child.kind !== "element") continue;
+      const sub = measure(child, callDepth + 1);
+      if (sub === null) return null;
+      total += sub.count;
+      if (total > MAX_SVG_EXPANDED_NODES) return null;
+      if (sub.height > maxChildHeight) maxChildHeight = sub.height;
+    }
+
+    for (const refId of collectReferencedIds(node.attrs)) {
+      const target = elementsById.get(refId);
+      if (!target) continue;
+      const sub = measure(target, callDepth + 1);
+      if (sub === null) return null;
+      total += sub.count;
+      if (total > MAX_SVG_EXPANDED_NODES) return null;
+      if (sub.height > maxChildHeight) maxChildHeight = sub.height;
+    }
+
+    visiting.delete(node);
+    const result = { count: total, height: maxChildHeight + 1 };
+    if (result.height > MAX_SVG_DEPTH) return null;
+
+    memo.set(node, result);
+    return result;
+  };
+
+  return measure(root, 1) !== null;
+}
+
 export function sanitizeSvg(bytes: Uint8Array): Result<ProcessedMedia> {
   let source: string;
   try {
@@ -674,6 +771,10 @@ export function sanitizeSvg(bytes: Uint8Array): Result<ProcessedMedia> {
 
   if (sanitizedRoot.children.length === 0) {
     return err("VALIDATION", EMPTY_SVG_MESSAGE);
+  }
+
+  if (!validateExpandedSvgGraph(sanitizedRoot)) {
+    return err("VALIDATION", INVALID_SVG_MESSAGE);
   }
 
   const dimensions = extractSvgDimensions(sanitizedRoot);
