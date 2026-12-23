@@ -84,7 +84,7 @@ Kararın gerekçesi: [0004](decisions/0004-barindirma.md).
 
 **Gizli anahtarlar**
 - Yerelde `.env.local` (git'e girmez); değersiz `.env.example` depoda.
-- Vercel'de ortam başına ortam değişkenleri. `DATABASE_URL` (havuzlu) ve `DATABASE_URL_UNPOOLED` (havuzsuz) Neon entegrasyonunca yazılır: Production ve Development'a kalıcı, ön izlemeye her dağıtımda kendi dalının adresi. Elle değişken girilmez.
+- Vercel'de ortam başına ortam değişkenleri. `DATABASE_URL` (havuzlu) ve `DATABASE_URL_UNPOOLED` (havuzsuz) Neon entegrasyonunca yazılır: Production ve Development'a kalıcı, ön izlemeye her dağıtımda kendi dalının adresi. Bunların dışında elle girilen tek değişken `TWO_FACTOR_KEY`'dir ve **yalnız Production** ortamına eklenir: ön izleme, canlı veritabanının kopyasıyla birleşmemiş dal kodunu çalıştırır, anahtar oraya konursa telefon anahtarları açılabilir. Bu yüzden ön izlemede giriş yapılamaz (spec 0110 review L-4).
 - Ön izleme denetimi için Vercel "Protection Bypass for Automation" anahtarı; yalnız geliştiricinin terminalinde `VERCEL_AUTOMATION_BYPASS_SECRET` olarak kullanılır, depoya ve CI'a girmez.
 - GitHub Actions'ta yedek işi için repository secrets (P-9). CI (`.github/workflows/ci.yml`) hiçbir secret kullanmaz; testlerin veritabanı makinede açılıp silinir.
 - Depo herkese açık olduğu için hiçbir anahtar, örnek veri ya da günlük çıktısı depoya girmez ([security.md](security.md)).
@@ -103,8 +103,8 @@ Kararın gerekçesi: [0004](decisions/0004-barindirma.md).
 
 **Yazar hesapları** (spec 0102; geliştirici, kendi terminalinde)
 - `npx tsx scripts/hesap-olustur.ts` hesap açar; `npx tsx scripts/hesap-olustur.ts sifre-yenile` şifre yeniler ve o hesabın bütün oturumlarını kapatır; `npx tsx scripts/hesap-olustur.ts kurtar` telefonunu ve yedek kodlarını kaybeden yazarın kurulumunu yeniler. Hesap açma ve `kurtar`, telefondaki doğrulama uygulamasını kurdurur ve sonda 10 yedek kodu bir kez gösterir (spec 0110). Şifre sorulur, ekranda görünmez, parametreyle verilmez. Komut önce yazacağı yeri ("yerel" ya da "uzak" ve veritabanının adı) gösterir ve onay ister.
-- Yerelde `.env.local`'deki veritabanına yazar. Canlı için adres, örnek veri adımındaki gibi `Read-Host` ile geçici verilir; `TWO_FACTOR_KEY` de aynı biçimde verilir ve Vercel'dekiyle aynı olmalıdır.
-- Ana anahtar: `npx tsx scripts/hesap-olustur.ts anahtar-uret` bir anahtar gösterir, hiçbir yere yazmaz. Yerelde `.env.local`'e, canlı için ayrı bir tanesi Vercel ortam değişkenlerine eklenir. Değiştirilirse bütün hesaplar `kurtar` ile yeniden kurulana kadar giriş yapılamaz.
+- Yerelde `.env.local`'deki veritabanına yazar. Canlı için adres, örnek veri adımındaki gibi `Read-Host` ile geçici verilir; `TWO_FACTOR_KEY` de aynı biçimde verilir ve Vercel'dekiyle aynı olmalıdır; verilmezse komut durur, `.env.local`'deki yerel anahtarı kullanmaz.
+- Ana anahtar: `npx tsx scripts/hesap-olustur.ts anahtar-uret` bir anahtar gösterir, hiçbir yere yazmaz. Yerelde `.env.local`'e, canlı için ayrı bir tanesi Vercel'in yalnız Production ortam değişkenlerine eklenir. Değiştirilirse bütün hesaplar `kurtar` ile yeniden kurulana kadar giriş yapılamaz.
 
 **Günlük ve izleme**
 - Sunucu günlükleri JSON satırları olarak standart çıktıya yazılır ve Vercel'in çalışma zamanı günlüklerinde görünür. Şifre, jeton, kod ve oturum çerezi hiçbir zaman günlüğe yazılmaz.
