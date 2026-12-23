@@ -14,7 +14,9 @@ const PASSWORD = "doğru şifre 1234";
 const NEW_PASSWORD = "yepyeni şifre 99";
 
 // Her soru göründükçe sıradaki yanıtı "yazar"; terminal gibi davranır (yazılanı readline yankılar).
-async function run(answers: string[], args: string[] = [], url = databaseUrl) {
+// `raw` yanıtın sonuna Enter eklenmez (yapıştırma).
+type Answer = string | { raw: string };
+async function run(answers: Answer[], args: string[] = [], url = databaseUrl) {
   const input = Object.assign(new PassThrough(), {
     isTTY: true,
     setRawMode: () => {},
@@ -27,7 +29,11 @@ async function run(answers: string[], args: string[] = [], url = databaseUrl) {
     if (/: $/.test(chunk.toString())) {
       const answer = left.shift();
       setImmediate(() =>
-        answer === undefined ? input.end() : input.write(`${answer}\r`),
+        answer === undefined
+          ? input.end()
+          : input.write(
+              typeof answer === "string" ? `${answer}\r` : answer.raw,
+            ),
       );
     }
   });
@@ -99,6 +105,31 @@ describe("hesap açma komutu (spec 0102, AC-6)", () => {
     expect(text).not.toContain(PASSWORD);
     expect(await login(EMAIL, PASSWORD)).not.toBeNull();
   });
+
+  it.each([
+    ["hesap açma", [EMAIL, "Yazar", "evet", PASSWORD], [], "\r"],
+    ["hesap açma, CRLF", [EMAIL, "Yazar", "evet", PASSWORD], [], "\r\n"],
+    ["şifre yenileme", [EMAIL, "evet", PASSWORD], ["sifre-yenile"], "\r"],
+  ])(
+    "sonunda Enter olmayan yapıştırmada şifre görünmez: %s (review R2-L-1)",
+    async (_ad, lines, args, separator) => {
+      if (args.length > 0) {
+        await createUser(prisma, {
+          email: EMAIL,
+          name: "Yazar",
+          password: NEW_PASSWORD,
+        });
+      }
+      const { code, text } = await run(
+        [{ raw: lines.join(separator) }, "", PASSWORD],
+        args,
+      );
+      expect(code).toBe(0);
+      expect(text).toContain(EMAIL);
+      expect(text).not.toContain(PASSWORD);
+      expect(await login(EMAIL, PASSWORD)).not.toBeNull();
+    },
+  );
 
   it("silinen şifre Ctrl+Y ile görünür bir soruya geri gelmez (review L-2)", async () => {
     const [CTRL_U, CTRL_Y] = ["\x15", "\x19"];

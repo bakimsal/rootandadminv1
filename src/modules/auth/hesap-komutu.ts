@@ -7,6 +7,7 @@ import { changePassword, createUser } from "./accounts";
 import { emailSchema, passwordSchema } from "./password";
 
 const MAX_NAME = 100;
+const CANCELLED_MESSAGE = "Vazgeçildi; hiçbir şey değişmedi.";
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 
 type Io = {
@@ -40,13 +41,34 @@ function createPrompter({ input, output }: Io) {
     // Yukarı ok önceki satırı, yani şifreyi gösterirdi.
     historySize: 0,
   });
-  // Topluca yapıştırılan yanıtlarda sıradaki satır, sorusu sorulmadan gelir; şifre olabilir.
-  lines.on("line", () => {
+  // Topluca yapıştırılan yanıtlar, soruları sorulmadan gelir ve burada bekler. Aralarında şifre olabilir:
+  // satır bitince yankı kapanır, bekleyen yanıtı olan soru yankıyı açmaz.
+  const waiting: string[] = [];
+  let resolveAnswer: ((answer: string | null) => void) | null = null;
+  let closed = false;
+  lines.on("line", (line) => {
     hidden = true;
+    // Aynı anda gelen sonraki satır bu sorunun değil, sıradakinin yanıtıdır.
+    const resolve = resolveAnswer;
+    resolveAnswer = null;
+    if (resolve) resolve(line);
+    else waiting.push(line);
   });
-  const reader = lines[Symbol.asyncIterator]();
+  lines.on("close", () => {
+    closed = true;
+    resolveAnswer?.(null);
+  });
 
   async function ask(question: string, secret = false): Promise<string> {
+    const ready = waiting.shift();
+    if (ready !== undefined) {
+      output.write(`${question}\n`);
+      return ready;
+    }
+    if (closed) throw new CommandError(CANCELLED_MESSAGE);
+    const answered = new Promise<string | null>((resolve) => {
+      resolveAnswer = resolve;
+    });
     if (secret) {
       output.write(question);
     } else {
@@ -54,10 +76,10 @@ function createPrompter({ input, output }: Io) {
       lines.setPrompt(question);
       lines.prompt();
     }
-    const { value, done } = await reader.next();
+    const answer = await answered;
     if (secret) output.write("\n");
-    if (done) throw new CommandError("Vazgeçildi; hiçbir şey değişmedi.");
-    return value;
+    if (answer === null) throw new CommandError(CANCELLED_MESSAGE);
+    return answer;
   }
   return { ask, close: () => lines.close() };
 }
