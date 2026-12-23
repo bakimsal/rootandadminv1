@@ -84,6 +84,30 @@ describe("korumasız kodu yakalar", () => {
       `${IMPORT}export async function generateMetadata() { return {}; }\nexport default async function P() { ${GUARD} }`,
       "generateMetadata",
     ],
+    [
+      "(admin) klasörü unutulmuş panel sayfası",
+      "app/yonetim/raporlar/page.tsx",
+      `export default function P() {}`,
+      "default",
+    ],
+    [
+      "başka gruptaki panel sayfası",
+      "app/(site)/@yan/(.)yonetim/page.tsx",
+      `export default function P() {}`,
+      "default",
+    ],
+    [
+      "paylaşım görseli",
+      "app/(admin)/yonetim/(panel)/bloglar/[id]/opengraph-image.tsx",
+      `export default async function G() { return oku(); }`,
+      "default",
+    ],
+    [
+      "denetimden önce çalışan varsayılan parametre",
+      PAGE,
+      `${IMPORT}export default async function P({ a = oku() }) { ${GUARD} }`,
+      "default",
+    ],
     ["yeniden dışa açma", PAGE, `export { default } from "./x";`, "default"],
     [
       "sarmalanmış sayfa",
@@ -140,6 +164,16 @@ describe("korumasız kodu yakalar", () => {
       "panel dışı sayfa",
       "app/(site)/blog/page.tsx",
       `export default function P() {}`,
+    ],
+    [
+      "adı benzeyen sayfa",
+      "app/(site)/yonetimler/page.tsx",
+      `export default function P() {}`,
+    ],
+    [
+      "sabit varsayılan parametre",
+      PAGE,
+      `${IMPORT}export default async function P({ sayfa = 1 }) { ${GUARD} }`,
     ],
     ["işlem olmayan dosya", ACTION, `export function a() {}`],
   ])("doğru kodu işaretlemez: %s", (_ad, file, source) => {
