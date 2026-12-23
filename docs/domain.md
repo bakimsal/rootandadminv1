@@ -31,7 +31,7 @@
 - BR-6 — Bir kategori silinirse içerikleri silinmez, "Kategorisiz" olur; bir etiket silinirse yalnız içeriklerden kaldırılır.
 - BR-7 — Kullanımdaki bir medya dosyası silinmeden önce kaç içerikte kullanıldığı gösterilir; silinirse o içeriklerin kapak görseli boş kalır.
 - BR-8 — Medya olarak yalnız PNG, JPG, WEBP ve SVG kabul edilir; dosya başına en fazla 5 MB.
-- BR-9 — İki adımlı doğrulaması açık bir yazar, girişte şifreden sonra 6 haneli kodu ya da kullanılmamış bir yedek kodu girer.
+- BR-9 — İki adımlı doğrulama her yazar için zorunludur: yazar, girişte şifreden sonra 6 haneli kodu ya da kullanılmamış bir yedek kodu girer.
 - BR-10 — Şifre sıfırlama bağlantısı 30 dakika geçerlidir ve tek kullanımlıktır.
 - BR-11 — Her iki yazar da her içeriği, kategoriyi, etiketi, medyayı ve ayarı düzenleyebilir; ilk sürümde tek rol vardır: Yönetici.
 - BR-12 — İçerik, kategori, etiket ve medya silmek kullanıcıdan onay ister; silme kalıcıdır.
