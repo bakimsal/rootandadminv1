@@ -103,8 +103,8 @@ Kararın gerekçesi: [0004](decisions/0004-barindirma.md).
 
 **Yazar hesapları** (spec 0102; geliştirici, kendi terminalinde)
 - `npx tsx scripts/hesap-olustur.ts` hesap açar; `npx tsx scripts/hesap-olustur.ts sifre-yenile` şifre yeniler ve o hesabın bütün oturumlarını kapatır; `npx tsx scripts/hesap-olustur.ts kurtar` telefonunu ve yedek kodlarını kaybeden yazarın kurulumunu yeniler. Hesap açma ve `kurtar`, telefondaki doğrulama uygulamasını kurdurur ve sonda 10 yedek kodu bir kez gösterir (spec 0110). Şifre sorulur, ekranda görünmez, parametreyle verilmez. Komut önce yazacağı yeri ("yerel" ya da "uzak" ve veritabanının adı) gösterir ve onay ister.
-- Yerelde `.env.local`'deki veritabanına yazar. Canlı için adres, örnek veri adımındaki gibi `Read-Host` ile geçici verilir; `TWO_FACTOR_KEY` de aynı biçimde verilir ve Vercel'dekiyle aynı olmalıdır; verilmezse komut durur, `.env.local`'deki yerel anahtarı kullanmaz.
-- Ana anahtar: `npx tsx scripts/hesap-olustur.ts anahtar-uret` bir anahtar gösterir, hiçbir yere yazmaz. Yerelde `.env.local`'e, canlı için ayrı bir tanesi Vercel'in yalnız Production ortam değişkenlerine eklenir. Değiştirilirse bütün hesaplar `kurtar` ile yeniden kurulana kadar giriş yapılamaz.
+- Yerelde `.env.local`'deki veritabanına yazar. Canlı için adres, örnek veri adımındaki gibi `Read-Host` ile geçici verilir; `TWO_FACTOR_KEY` de aynı biçimde verilir ve Vercel'dekiyle aynı olmalıdır; veritabanı uzaksa komut anahtarı yalnız terminalden kabul eder, `.env.local`'deki yerel anahtarı kullanmaz.
+- Ana anahtar: `npx tsx scripts/hesap-olustur.ts anahtar-uret` bir anahtar gösterir, hiçbir yere yazmaz. Yerelde `.env.local`'e, canlı için ayrı bir tanesi Vercel'in yalnız Production ortam değişkenlerine ve Abdulbaki Imsal'ın şifre yöneticisine konur. Değiştirilirse bütün hesaplar `kurtar` ile yeniden kurulana kadar giriş yapılamaz.
 
 **Günlük ve izleme**
 - Sunucu günlükleri JSON satırları olarak standart çıktıya yazılır ve Vercel'in çalışma zamanı günlüklerinde görünür. Şifre, jeton, kod ve oturum çerezi hiçbir zaman günlüğe yazılmaz.
