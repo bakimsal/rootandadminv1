@@ -103,6 +103,18 @@ describe("korumasız kodu yakalar", () => {
       "default",
     ],
     [
+      "veri okuyan bulunamadı ekranı",
+      "app/(admin)/yonetim/(panel)/bloglar/not-found.tsx",
+      `export default async function N() { return oku(); }`,
+      "default",
+    ],
+    [
+      "modülden veri alan yükleniyor ekranı",
+      "app/(admin)/yonetim/(panel)/bloglar/loading.tsx",
+      `import { x } from "@/src/modules/content";\nexport default function L() { return x; }`,
+      "default",
+    ],
+    [
       "denetimden önce çalışan varsayılan parametre",
       PAGE,
       `${IMPORT}export default async function P({ a = oku() }) { ${GUARD} }`,
@@ -164,6 +176,21 @@ describe("korumasız kodu yakalar", () => {
       "panel dışı sayfa",
       "app/(site)/blog/page.tsx",
       `export default function P() {}`,
+    ],
+    [
+      "sabit yazılı bulunamadı ekranı",
+      "app/(admin)/yonetim/(panel)/not-found.tsx",
+      `import { Dugme } from "@/src/ui/etkilesim";\nexport default function N() { return "Bulunamadı"; }`,
+    ],
+    [
+      "yalnız tip alan yükleniyor ekranı",
+      "app/(admin)/yonetim/(panel)/loading.tsx",
+      `import type { X } from "@/src/modules/content";\nexport default function L() { return "Yükleniyor"; }`,
+    ],
+    [
+      "sitenin bulunamadı ekranı",
+      "app/not-found.tsx",
+      `export default async function N() { return oku(); }`,
     ],
     [
       "adı benzeyen sayfa",
