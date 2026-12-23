@@ -46,7 +46,7 @@ Biten işlerin özeti (ayrıntılar her spec'in planındaki "Build evidence" bö
 | Figma `eJ6XcbR6YJzbzIbxjsI79S` | Baki | **Düzenleme ya da görüntüleme erişimi** — Baki paylaşır | Değişken değişikliği koda kendi spec'iyle girer |
 | Yapay zekâ aracı | Baki: Claude Code; Buğra: Google AI Pro (Gemini) | Kendi hesabı; kurulum bölüm 5 | Bkz. bölüm 8 |
 
-Gizli bilgiler: depo herkese açık. Hiçbir şifre, bağlantı adresi, anahtar ya da günlük çıktısı depoya, PR açıklamasına ya da sohbete girmez ([security.md](security.md)). Canlı anahtarlar yalnız Vercel'de; yereldekiler yalnız `.env.local`'de (git dışı).
+Gizli bilgiler: depo herkese açık. Hiçbir şifre, bağlantı adresi, anahtar ya da günlük çıktısı depoya, PR açıklamasına ya da sohbete girmez ([security.md](security.md)). Canlı anahtarlar yalnız Vercel'de; tek istisna, iki adımlı doğrulamanın ana anahtarıdır (`TWO_FACTOR_KEY`): Baki'nin şifre yöneticisinde de durur (spec 0110); yereldekiler yalnız `.env.local`'de (git dışı).
 
 ## 4. Depo haritası
 
