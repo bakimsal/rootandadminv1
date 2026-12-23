@@ -32,7 +32,7 @@ describe("depodaki kod", () => {
       .filter(
         ([file, source]) =>
           !file.startsWith("src/modules/auth/") &&
-          /\bgirisYap\b|modules\/auth\/accounts/.test(source),
+          /\b(?:girisYap|koduDogrula)\b|modules\/auth\/accounts/.test(source),
       )
       .map(([file]) => file);
     expect(callers).toEqual([]);

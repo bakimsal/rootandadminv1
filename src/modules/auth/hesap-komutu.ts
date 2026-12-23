@@ -1,12 +1,22 @@
-// Hesap açma ve şifre yenileme komutu (spec 0102, R-1, R-7). Çalıştıran: scripts/hesap-olustur.ts.
+// Hesap açma, şifre yenileme ve kurtarma komutu (spec 0102, R-1, R-7; spec 0110, R-7, R-8).
+// Çalıştıran: scripts/hesap-olustur.ts.
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import type { Result } from "../../lib/result";
 import type { PrismaClient } from "../db";
-import { changePassword, createUser } from "./accounts";
+import {
+  changePassword,
+  createUser,
+  resetTwoFactor,
+  type TwoFactorSetup,
+} from "./accounts";
 import { emailSchema, passwordSchema } from "./password";
+import { createTotpSecret, verifyTotp } from "./two-factor";
+import { generateTwoFactorKey, readTwoFactorKey } from "./two-factor-key";
 
 const MAX_NAME = 100;
+const MAX_CODE_TRIES = 3;
+const APP_NAME = "rootandadmin";
 const CANCELLED_MESSAGE = "Vazgeçildi; hiçbir şey değişmedi.";
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 
@@ -85,32 +95,129 @@ function createPrompter({ input, output }: Io) {
   return { ask, close: () => lines.close() };
 }
 
+type Prompter = ReturnType<typeof createPrompter>;
+type Say = (text: string) => void;
+
+// Telefonu kurar ve ilk kodu doğrular; veritabanına yazmaz. Kod gizli sorulur: önceden yapıştırılmış bir
+// şifre bu soruya denk gelse de ekrana çıkmaz.
+async function setUpPhone(
+  { ask }: Prompter,
+  say: Say,
+  email: string,
+  now: () => Date,
+): Promise<TwoFactorSetup> {
+  const secret = createTotpSecret();
+  say("");
+  say("Telefonundaki doğrulama uygulamasında elle yeni hesap ekle:");
+  say(`  Hesap adı: ${APP_NAME} (${email})`);
+  say(`  Anahtar:   ${secret.match(/.{4}/g)!.join(" ")}`);
+  say("  Tür:       zamana dayalı, 6 hane");
+  for (let left = MAX_CODE_TRIES; left > 0; left--) {
+    const code = await ask("Uygulamadaki kod (yazarken görünmez): ", true);
+    const lastStep = await verifyTotp(secret, code, null, now());
+    if (lastStep !== null) return { secret, lastStep };
+    if (left > 1) say("Kod tutmadı; uygulamada o an görünen kodu yaz.");
+  }
+  throw new CommandError(
+    "Kod üç kez tutmadı; hiçbir şey değişmedi. Telefonun saatini denetleyip komutu yeniden çalıştır.",
+  );
+}
+
+async function askNewPassword({ ask }: Prompter): Promise<string> {
+  const password = passwordSchema.safeParse(
+    await ask("Şifre (yazarken görünmez): ", true),
+  );
+  if (!password.success) {
+    throw new CommandError("Şifre 12–128 karakter olmalı.");
+  }
+  const again = passwordSchema.safeParse(
+    await ask("Şifre, bir kez daha: ", true),
+  );
+  if (again.data !== password.data) {
+    throw new CommandError("İki şifre aynı değil; komutu yeniden çalıştır.");
+  }
+  return password.data;
+}
+
+function valueOf<T>(result: Result<T>): T {
+  if (!result.ok) throw new CommandError(result.error.message);
+  return result.value;
+}
+
+function showBackupCodes(say: Say, codes: string[]) {
+  say("Yedek kodlar (her biri bir kez, telefonun yokken):");
+  for (const code of codes) say(`  ${code}`);
+  say(
+    "Bunlar bir daha gösterilmez: şifre yöneticine kaydet, telefonda tutma ve bu pencereyi kapat.",
+  );
+}
+
+export const NEW_KEY_COMMAND = "anahtar-uret";
+const COMMANDS = {
+  create: "Yeni yazar hesabı",
+  "sifre-yenile": "Şifre yenileme",
+  kurtar: "Telefon kurulumunu yenileme",
+};
+
+// Veritabanına bağlanmaz, dosya yazmaz (spec 0110, AC-11).
+export function printNewTwoFactorKey(output: NodeJS.WritableStream): void {
+  output.write(
+    [
+      "Yeni ana anahtar (sohbete ve depoya yazma, şifre yöneticine kaydet):",
+      `TWO_FACTOR_KEY=${generateTwoFactorKey()}`,
+      "Yerelde .env.local dosyasına bu satırı ekle. Canlı için komutu yeniden çalıştır ve",
+      "o anahtarı Vercel'in ortam değişkenlerine ekle; ikisi ayrı olmalı.",
+      "Kullanımdaki bir anahtarı değiştirirsen hesaplar yeniden kurulana kadar (kurtar) giriş yapılamaz.",
+      "",
+    ].join("\n"),
+  );
+}
+
+type Environment = {
+  prisma: PrismaClient;
+  databaseUrl: string;
+  // TWO_FACTOR_KEY'in değeri.
+  twoFactorKey: string | undefined;
+  now?: () => Date;
+};
+
 // Çıkış kodunu döndürür. Bütün sorular bitmeden veritabanına yazılmaz.
 export async function runAccountCommand(
   args: string[],
-  prisma: PrismaClient,
-  databaseUrl: string,
+  { prisma, databaseUrl, twoFactorKey, now = () => new Date() }: Environment,
   io: Io,
 ): Promise<number> {
-  const say = (text: string) => io.output.write(`${text}\n`);
+  const say: Say = (text) => void io.output.write(`${text}\n`);
   const prompter = createPrompter(io);
   try {
-    const renew = args[0] === "sifre-yenile";
+    const command = args[0] === undefined ? "create" : args[0];
     // Parametreler komut geçmişinde kalır; verileni ekrana da yazma.
-    if (args.length > (renew ? 1 : 0)) {
+    if (
+      args.length > 1 ||
+      (args.length === 1 && command !== "sifre-yenile" && command !== "kurtar")
+    ) {
       throw new CommandError(
-        'Bilgiler parametreyle verilmez; komut sorar. Şifre yenilemek için yalnız "sifre-yenile" ekle.',
+        'Bilgiler parametreyle verilmez; komut sorar. Yalnız "sifre-yenile", "kurtar" ya da "anahtar-uret" eklenebilir.',
       );
     }
-    say(renew ? "Şifre yenileme" : "Yeni yazar hesabı");
+    say(COMMANDS[command as keyof typeof COMMANDS]);
     say(`Yazılacak yer: ${describeDatabase(databaseUrl)}`);
+    const readKey = () => {
+      try {
+        return readTwoFactorKey(twoFactorKey);
+      } catch (error) {
+        throw new CommandError((error as Error).message);
+      }
+    };
+    const key = command === "sifre-yenile" ? null : readKey();
 
-    const email = emailSchema.safeParse(await prompter.ask("E-posta: "));
-    if (!email.success) {
+    const parsed = emailSchema.safeParse(await prompter.ask("E-posta: "));
+    if (!parsed.success) {
       throw new CommandError("E-posta geçersiz; ad@alan.com gibi yaz.");
     }
+    const email = parsed.data;
     let name = "";
-    if (!renew) {
+    if (command === "create") {
       name = (await prompter.ask("Ad Soyad: ")).trim();
       if (!name || name.length > MAX_NAME) {
         throw new CommandError(`Ad 1–${MAX_NAME} karakter olmalı.`);
@@ -120,29 +227,38 @@ export async function runAccountCommand(
     if ((await prompter.ask('Onaylamak için "evet" yaz: ')).trim() !== "evet") {
       throw new CommandError("Onaylanmadı; hiçbir şey değişmedi.");
     }
-    const password = passwordSchema.safeParse(
-      await prompter.ask("Şifre (yazarken görünmez): ", true),
-    );
-    if (!password.success) {
-      throw new CommandError("Şifre 12–128 karakter olmalı.");
-    }
-    const again = passwordSchema.safeParse(
-      await prompter.ask("Şifre, bir kez daha: ", true),
-    );
-    if (again.data !== password.data) {
-      throw new CommandError("İki şifre aynı değil; komutu yeniden çalıştır.");
+
+    if (!key) {
+      const password = await askNewPassword(prompter);
+      valueOf(await changePassword(prisma, { email, password }));
+      say(
+        "Şifre yenilendi; bu hesabın bütün oturumları kapandı. Az önce çok sayıda hatalı deneme yaptıysan giriş için 15 dakika bekle.",
+      );
+      return 0;
     }
 
-    const credentials = { email: email.data, password: password.data };
-    const result: Result<null> = renew
-      ? await changePassword(prisma, credentials)
-      : await createUser(prisma, { ...credentials, name });
-    if (!result.ok) throw new CommandError(result.error.message);
-    say(
-      renew
-        ? "Şifre yenilendi; bu hesabın bütün oturumları kapandı. Az önce çok sayıda hatalı deneme yaptıysan giriş için 15 dakika bekle."
-        : "Hesap açıldı.",
-    );
+    // Telefon boşuna kurulmasın.
+    const exists = (await prisma.user.count({ where: { email } })) > 0;
+    if (command === "create" && exists) {
+      throw new CommandError("Bu e-postayla bir hesap var.");
+    }
+    if (command === "kurtar" && !exists) {
+      throw new CommandError("Bu e-postayla kayıtlı hesap yok.");
+    }
+    const setup = await setUpPhone(prompter, say, email, now);
+    if (command === "kurtar") {
+      const codes = valueOf(await resetTwoFactor(prisma, key, email, setup));
+      say(
+        "Kurulum yenilendi; eski telefon ve yedek kodlar geçersiz, bütün oturumlar kapandı.",
+      );
+      showBackupCodes(say, codes);
+    } else {
+      const password = await askNewPassword(prompter);
+      const account = { email, name, password };
+      const codes = valueOf(await createUser(prisma, key, account, setup));
+      say("Hesap açıldı.");
+      showBackupCodes(say, codes);
+    }
     return 0;
   } catch (error) {
     // Beklenmeyen hatanın metni bağlantı bilgisi taşıyabilir; gösterilmez.
