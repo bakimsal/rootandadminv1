@@ -165,8 +165,8 @@ export function printNewTwoFactorKey(output: NodeJS.WritableStream): void {
     [
       "Yeni ana anahtar (sohbete ve depoya yazma, şifre yöneticine kaydet):",
       `TWO_FACTOR_KEY=${generateTwoFactorKey()}`,
-      "Yerelde .env.local dosyasına bu satırı ekle. Canlı için komutu yeniden çalıştır ve",
-      "o anahtarı Vercel'in ortam değişkenlerine ekle; ikisi ayrı olmalı.",
+      "Yerelde .env.local dosyasına bu satırı ekle. Canlı için komutu yeniden çalıştır ve o anahtarı",
+      "Vercel'in yalnız Production ortam değişkenlerine ekle; ikisi ayrı olmalı.",
       "Kullanımdaki bir anahtarı değiştirirsen hesaplar yeniden kurulana kadar (kurtar) giriş yapılamaz.",
       "",
     ].join("\n"),
@@ -206,7 +206,9 @@ export async function runAccountCommand(
       try {
         return readTwoFactorKey(twoFactorKey);
       } catch (error) {
-        throw new CommandError((error as Error).message);
+        throw new CommandError(
+          `${(error as Error).message} DATABASE_URL'i terminalde verdiysen TWO_FACTOR_KEY'i de orada ver.`,
+        );
       }
     };
     const key = command === "sifre-yenile" ? null : readKey();
@@ -249,7 +251,7 @@ export async function runAccountCommand(
     if (command === "kurtar") {
       const codes = valueOf(await resetTwoFactor(prisma, key, email, setup));
       say(
-        "Kurulum yenilendi; eski telefon ve yedek kodlar geçersiz, bütün oturumlar kapandı.",
+        "Kurulum yenilendi; eski telefon ve yedek kodlar geçersiz, bütün oturumlar kapandı. Az önce çok sayıda hatalı kod denendiyse giriş için 15 dakika bekle.",
       );
       showBackupCodes(say, codes);
     } else {

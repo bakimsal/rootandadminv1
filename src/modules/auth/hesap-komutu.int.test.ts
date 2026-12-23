@@ -1,5 +1,5 @@
 import { execFile, spawn } from "node:child_process";
-import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -365,6 +365,56 @@ describe("hesap açma komutu (spec 0102, AC-6)", () => {
   });
 });
 
+describe("ana anahtarın kaynağı (spec 0110, review L-1)", () => {
+  // Betiği, içinde `.env.local` olan boş bir klasörde çalıştırır; hiçbir soruyu yanıtlamaz.
+  async function start(file: string[], given: Record<string, string>) {
+    const folder = await mkdtemp(join(tmpdir(), "ayar-"));
+    await writeFile(join(folder, ".env.local"), file.join("\n"));
+    const env: NodeJS.ProcessEnv = { ...process.env, ...given };
+    for (const name of ["DATABASE_URL", "TWO_FACTOR_KEY"]) {
+      if (!(name in given)) delete env[name];
+    }
+    try {
+      const child = spawn(
+        process.execPath,
+        [
+          createRequire(import.meta.url).resolve("tsx/cli"),
+          resolve("scripts/hesap-olustur.ts"),
+        ],
+        { cwd: folder, env },
+      );
+      let text = "";
+      child.stdout.on("data", (chunk: Buffer) => (text += chunk.toString()));
+      child.stdin.end();
+      const code = await new Promise((done) => child.on("close", done));
+      return { code, text };
+    } finally {
+      await rm(folder, { recursive: true });
+    }
+  }
+  const URL_LINE = `DATABASE_URL=${databaseUrl}`;
+  const KEY_LINE = `TWO_FACTOR_KEY=${KEY_VALUE}`;
+
+  it("adres terminalde verilip anahtar unutulursa yerel anahtarı kullanmaz, soru sormadan durur", async () => {
+    const { code, text } = await start([URL_LINE, KEY_LINE], {
+      DATABASE_URL: databaseUrl,
+    });
+    expect(code).toBe(1);
+    expect(text).toContain("TWO_FACTOR_KEY'i de orada ver");
+    expect(text).not.toContain("E-posta:");
+    expect(text).not.toContain(KEY_VALUE);
+  });
+
+  it("ikisi de .env.local'den ya da ikisi de terminalden gelince soruya geçer", async () => {
+    for (const [file, given] of [
+      [[URL_LINE, KEY_LINE], {}],
+      [[], { DATABASE_URL: databaseUrl, TWO_FACTOR_KEY: KEY_VALUE }],
+    ] as [string[], Record<string, string>][]) {
+      expect((await start(file, given)).text).toContain("E-posta:");
+    }
+  });
+});
+
 describe("şifre yenileme komutu (spec 0102, AC-7)", () => {
   const ANSWERS = [EMAIL, "evet", NEW_PASSWORD, NEW_PASSWORD];
 
@@ -412,6 +462,7 @@ describe("kurtarma komutu (spec 0110, AC-9)", () => {
 
     const { code, text } = await run(ANSWERS, ["kurtar"]);
     expect(code).toBe(0);
+    expect(text).toContain("15 dakika bekle"); // review L-2
 
     const now = new Date();
     expect(await findSessionUser(prisma, session!, now)).toBeNull();

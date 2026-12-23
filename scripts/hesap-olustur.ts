@@ -17,6 +17,10 @@ if (args.length === 1 && args[0] === NEW_KEY_COMMAND) {
   process.exit(0);
 }
 
+// Adres terminalde verildiyse (canlı) ana anahtar da oradan gelmeli: `.env.local`'deki yerel anahtarla yazılan
+// canlı hesapla giriş yapılamaz (spec 0110 review L-1).
+const urlFromTerminal = Boolean(process.env.DATABASE_URL);
+const keyFromTerminal = process.env.TWO_FACTOR_KEY;
 config({ path: ".env.local", quiet: true });
 
 const url = process.env.DATABASE_URL;
@@ -29,7 +33,13 @@ const prisma = createPrismaClient(url);
 try {
   process.exitCode = await runAccountCommand(
     args,
-    { prisma, databaseUrl: url, twoFactorKey: process.env.TWO_FACTOR_KEY },
+    {
+      prisma,
+      databaseUrl: url,
+      twoFactorKey: urlFromTerminal
+        ? keyFromTerminal
+        : process.env.TWO_FACTOR_KEY,
+    },
     { input: process.stdin, output: process.stdout },
   );
 } finally {
