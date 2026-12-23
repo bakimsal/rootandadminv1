@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import { beforeEach, expect, it, vi } from "vitest";
 import { cikisYap, girisYap, requireSession } from "./index";
 
@@ -81,4 +82,48 @@ it("reddedilen giriş çerez yazmaz", async () => {
 it("oturumsuz çıkış isteği hiçbir şey silmeden girişe gider (spec 0102, AC-8)", async () => {
   await expect(cikisYap()).rejects.toMatchObject(GIRISE);
   expect(db.session.deleteMany).not.toHaveBeenCalled();
+});
+
+it("çıkış oturumu ve çerezi siler; giriş ve çıkış günlüğe hiçbir şey yazmaz (spec 0102, AC-5, AC-8, doğrulama V-2)", async () => {
+  const written: unknown[] = [];
+  const spies = [
+    ...(["log", "info", "warn", "error", "debug"] as const).map((method) =>
+      vi.spyOn(console, method).mockImplementation((...args) => {
+        written.push(args);
+      }),
+    ),
+    ...[process.stdout, process.stderr].map((stream) =>
+      vi.spyOn(stream, "write").mockImplementation((chunk) => {
+        written.push(chunk.toString());
+        return true;
+      }),
+    ),
+  ];
+  try {
+    accounts.signIn.mockResolvedValueOnce({
+      ok: true,
+      value: { token: TOKEN, expiresAt: new Date() },
+    });
+    await girisYap({
+      email: "a@example.com",
+      password: "gizli şifre 1234",
+      remember: false,
+    });
+    jar.get.mockReturnValue({ value: TOKEN });
+    db.session.findFirst.mockResolvedValue({
+      user: { id: "1", email: "a@example.com", name: "Yazar" },
+    });
+    await cikisYap();
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
+  expect(inspect(written, { depth: null })).toBe("[]");
+  expect(db.session.deleteMany).toHaveBeenCalledTimes(1);
+  expect(jar.set).toHaveBeenLastCalledWith("__Host-oturum", "", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
 });
