@@ -62,7 +62,7 @@ Bileşen sayfası `/gelistirme/bilesenler` (`app/gelistirme/bilesenler/page.tsx`
 - Olay ya da kuyruk yok; ilk sürümde gerekmiyor ([Out of scope](#out-of-scope)).
 - `content` iki ayrı giriş sunar: ziyaretçiye açık, yalnız yayımlanmış içeriği döndüren fonksiyonlar (`content/public`) ve panel fonksiyonları. Ziyaretçi sayfaları yalnız ilkini kullanır (FD-1).
 - Görünürlük kuralının tek yeri `content/visibility.ts`'tir; `content/public.ts` onu uygulamanın Prisma istemcisi ve gerçek saatle çağırır ve `server-only` içe aktarır. `server-only` `react-server` koşulu dışında hata verdiği için testler ve `prisma/seed.ts` `public.ts`'i değil `visibility.ts`'i ve `db`'yi kullanır (B-24). `/blog/[slug]` önbelleksizdir (`force-dynamic`); önbellek P-8'de. Ziyaretçi sorguları `content/ziyaretci-sorgulari.ts`'tedir (Şerit B) ve `visibility.ts`'in `gorunurKosulu`'nu `AND` içinde kullanır (spec 0007).
-- Şeritlerin birbirinden beklediği fonksiyon ve bileşenler (K-4…K-13) taslak olarak açıktır; imzaları `test/sozlesme/sozlesmeler.test.ts` korur. `requireSession` giriş sistemi gelene kadar herkesi `/yonetim/giris`'e yönlendirir. Paylaşılan bileşenler `src/ui/<alan>/`, editör `src/editor/` altındadır ([ekip-plani.md](ekip-plani.md)).
+- Şeritlerin birbirinden beklediği fonksiyon ve bileşenler (K-4…K-13) taslak olarak açıktır; imzaları `test/sozlesme/sozlesmeler.test.ts` korur. `requireSession` geçerli oturumu olmayan herkesi `/yonetim/giris`'e yönlendirir (spec 0102); giriş ekranı B-39'da gelene kadar siteden oturum açılamaz. Paylaşılan bileşenler `src/ui/<alan>/`, editör `src/editor/` altındadır ([ekip-plani.md](ekip-plani.md)).
 
 ## Forbidden dependencies
 
@@ -101,6 +101,10 @@ Kararın gerekçesi: [0004](decisions/0004-barindirma.md).
 4. G (ya da onayıyla A, `gh api`) — `main` koruması ve "Automatically delete head branches".
 5. A — `npm run smoke -- <canlı adres>`; ön izlemede G aynı komutu otomasyon anahtarıyla çalıştırır.
 
+**Yazar hesapları** (spec 0102; geliştirici, kendi terminalinde)
+- `npx tsx scripts/hesap-olustur.ts` hesap açar; `npx tsx scripts/hesap-olustur.ts sifre-yenile` şifre yeniler ve o hesabın bütün oturumlarını kapatır. Şifre sorulur, ekranda görünmez, parametreyle verilmez. Komut önce yazacağı yeri ("yerel" ya da "uzak" ve veritabanının adı) gösterir ve onay ister.
+- Yerelde `.env.local`'deki veritabanına yazar. Canlı için adres, örnek veri adımındaki gibi `Read-Host` ile geçici verilir; ilk canlı hesap B-105'ten sonra açılır.
+
 **Günlük ve izleme**
 - Sunucu günlükleri JSON satırları olarak standart çıktıya yazılır ve Vercel'in çalışma zamanı günlüklerinde görünür. Şifre, jeton, kod ve oturum çerezi hiçbir zaman günlüğe yazılmaz.
 - Erişilebilirlik (uptime) izleme servisi P-9'da seçilir ([B-16](../specs/backlog.md)).
@@ -108,7 +112,7 @@ Kararın gerekçesi: [0004](decisions/0004-barindirma.md).
 **Yedek, geri yükleme, saklama ve silme**
 - Neon ücretsiz planında anlık geri dönüş geçmişi 6 saattir. Ek olarak her gece GitHub Actions `pg_dump` alır, şifreler ve ayrı, gizli bir R2 kovasına koyar; yaşam döngüsü kuralıyla 30 gün saklanır.
 - Gerçek veri girmeden önce bir yedekten boş bir veritabanına geri yükleme bir kez denenir (P-9).
-- İçerik, kategori, etiket ve medya silme kalıcıdır (BR-12); silinen medyanın dosyası R2'den de silinir. Oturumlardaki IP ve tarayıcı bilgisi 90 gün sonra silinir.
+- İçerik, kategori, etiket ve medya silme kalıcıdır (BR-12); silinen medyanın dosyası R2'den de silinir. 90 günü geçen oturum kayıtları (IP ve tarayıcı bilgisi) bir sonraki başarılı girişte silinir.
 
 **Yük ve performans hedefleri**
 - Beklenen yük küçük: iki yazar, günde birkaç bin ziyaret varsayımı (ölçülmüş bir sayı değil).

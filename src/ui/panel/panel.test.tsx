@@ -9,7 +9,8 @@ import { PanelCercevesi } from "./panel-cercevesi.client";
 const requireSession = vi.hoisted(() => vi.fn());
 const usePathname = vi.hoisted(() => vi.fn(() => "/yonetim"));
 vi.mock("next/navigation", () => ({ usePathname }));
-vi.mock("@/src/modules/auth", () => ({ requireSession }));
+const cikisYap = vi.hoisted(() => async () => {});
+vi.mock("@/src/modules/auth", () => ({ requireSession, cikisYap }));
 // Vitest `@/` kısaltmasını tanımaz; gerçek bileşene yönlendirilir.
 vi.mock("@/src/ui/panel", () => import("./index"));
 
@@ -56,6 +57,7 @@ describe("gerçek panel yerleşimi oturuma bağlı (AC-2, SA-1)", () => {
     requireSession.mockResolvedValue(OTURUM);
     expect((await yerlesim()).props).toEqual({
       kullanici: { ad: "Ayşe Örnek" },
+      cikisYap,
       children: "sayfa içeriği",
     });
   });
@@ -96,7 +98,11 @@ describe("bölümler (AC-4)", () => {
 
   it("bilinmeyen adreste hiçbir bağlantı belirgin değil, üst çubukta Yönetim yazar", () => {
     const html = renderToStaticMarkup(
-      <PanelCercevesi yol="/yonetim/bilinmeyen" kullanici={{ ad: "A B" }}>
+      <PanelCercevesi
+        yol="/yonetim/bilinmeyen"
+        kullanici={{ ad: "A B" }}
+        cikisYap={cikisYap}
+      >
         x
       </PanelCercevesi>,
     );

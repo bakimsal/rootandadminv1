@@ -10,19 +10,19 @@
 
 Kararın gerekçesi: [0003](decisions/0003-kimlik-ve-oturum.md). Bu bölümün tamamı SA-1'dir.
 
-- **Kimlik:** e-posta ve şifre. Şifreler argon2id ile özetlenir; en az 12 karakter. Herkese açık kayıt yoktur; yazar hesapları bir komut satırı betiğiyle oluşturulur.
+- **Kimlik:** e-posta ve şifre. Şifreler argon2id ile özetlenir; 12–128 karakter, kırpılmaz, Unicode NFC'ye çevrilir. Herkese açık kayıt yoktur; yazar hesapları `scripts/hesap-olustur.ts` ile açılır ve şifreleri yenilenir ([architecture.md](architecture.md), Operations). İki adımlı doğrulama (B-105) gelmeden canlıda hesap açılmaz (spec 0102, D-7).
 - **İki adımlı doğrulama (BR-9):** TOTP (30 saniyelik, 6 haneli). TOTP sırrı veritabanında uygulama anahtarıyla şifrelenmiş saklanır. Açılırken 10 adet tek kullanımlık yedek kod verilir; yalnız özetleri saklanır.
-- **Oturumlar:** 32 baytlık rastgele jeton; veritabanında yalnız SHA-256 özeti. Çerez `httpOnly`, `Secure`, `SameSite=Lax`, yol `/`. "Beni hatırla" işaretliyse 30 gün, değilse 12 saat. Şifre değişince ve şifre sıfırlanınca diğer oturumlar kapanır; Ayarlar'dan tek tek kapatılabilir. Girişten sonra yeni bir oturum kimliği verilir.
-- **Kaba kuvvet:** bir hesap ve IP için 15 dakikada 5 hatalı şifre ya da kod denemesinden sonra 15 dakikalık kilit. Hata mesajı her durumda aynıdır: "E-posta veya şifre hatalı".
+- **Oturumlar:** 32 baytlık rastgele jeton; veritabanında yalnız SHA-256 özeti. Çerez `__Host-oturum`: `httpOnly`, `Secure`, `SameSite=Lax`, yol `/`; `__Host-` öneki alt alan adlarının (ileride medya) bu çerezi yazmasını engeller. "Beni hatırla" işaretliyse 30 gün, değilse 12 saat; süre girişten sayılır, kullandıkça uzamaz. Şifre değişince ve şifre sıfırlanınca diğer oturumlar kapanır; Ayarlar'dan tek tek kapatılabilir. Girişten sonra yeni bir oturum kimliği verilir. "Çıkış Yap" yalnız o cihazdaki oturumu siler.
+- **Kaba kuvvet:** 15 dakikada 5 hatalı şifreden sonra o hesap ve IP çiftine 15 dakikalık kilit; 6 haneli kodda kilit hesabın tamamınadır (B-105). Deneme, şifre denetlenmeden önce sayılır (aynı anda gelen istekler sınırı aşamaz); kilitliyken doğru şifre de reddedilir ve süre uzamaz; IPv6'da `/64` ağı tek adrestir. IP, Vercel'in yazdığı `x-vercel-forwarded-for` başlığından okunur; sahte başlıkla denemesi B-39'dadır (plan 0102, P-2). Hata mesajı her durumda aynıdır: "E-posta veya şifre hatalı"; kayıtsız e-postada da bir argon2 denetimi yapılır, süre hesabın varlığını belli etmez.
 - **Şifre sıfırlama (BR-10):** 32 baytlık tek kullanımlık jeton, yalnız özeti saklanır, 30 dakika geçerli. Kayıtlı olsun olmasın her e-posta için aynı yanıt verilir; hesabın varlığı belli edilmez.
-- **Yetki:** varsayılan cevap reddetmektir. Her Server Action, rota işleyicisi ve panel sayfası, sunucu tarafında ve ilk iş olarak `requireSession()` çağırır; middleware yalnız kolaylık içindir, güvenlik sınırı değildir ([conventions.md](conventions.md), Known traps). İlk sürümde tek rol vardır (BR-11).
+- **Yetki:** varsayılan cevap reddetmektir. Her Server Action, rota işleyicisi ve panel sayfası, sunucu tarafında ve ilk iş olarak `requireSession()` çağırır; middleware yalnız kolaylık içindir, güvenlik sınırı değildir ([conventions.md](conventions.md), Known traps). `src/modules/auth/koruma.test.ts` bunu yapmayan kodu dosya adıyla kırmızı yapar; bilerek herkese açık olan, gerekçesiyle oradaki `HERKESE_ACIK` listesine yazılır. İlk sürümde tek rol vardır (BR-11).
 - **Panel çerçevesi (spec 0101):** yerleşim `requireSession()`'ın sonucundan tarayıcıya yalnız yazarın adını geçirir; e-posta ve kullanıcı kimliği istemci bileşenine verilmez.
 - **Taslak gizliliği (SA-2):** ziyaretçi sayfaları yalnız `content/public` girişini kullanır (FD-1); panel sayfaları önbelleğe alınmaz; önizleme bağlantısı oturum ister.
 
 ## Input and output
 
 - Her sınırda (Server Action, rota işleyicisi, URL parametresi, yüklenen dosya) girdi zod şemasıyla doğrulanır; şemadan geçmeyen girdi işlenmez.
-  - Geçici istisna (spec 0003): zod spec 0007'de kuruldu ama henüz kullanılmıyor; `/blog/[slug]`'daki slug, INV-3 biçimine birebir uyan bir düzenli ifade ve 200 karakter sınırıyla veritabanına gitmeden doğrulanıyor (`src/modules/content/visibility.ts`). zod P-3'te eklenince bu doğrulama şemaya taşınır.
+  - Geçici istisna (spec 0003): zod'u ilk kullanan `auth` modülüdür (spec 0102); `/blog/[slug]`'daki slug, INV-3 biçimine birebir uyan bir düzenli ifade ve 200 karakter sınırıyla veritabanına gitmeden doğrulanıyor (`src/modules/content/visibility.ts`). Bu doğrulama ziyaretçi sayfaları genişlerken (P-8) şemaya taşınır.
 - Çıktı React'in otomatik kaçışıyla basılır. Editör içeriği yapılandırılmış JSON olarak saklanır ve yalnız izin verilen düğüm türlerini tanıyan bir dönüştürücüyle gösterilir; kullanıcıdan gelen ham HTML `dangerouslySetInnerHTML` ile basılmaz.
 - CSRF: Server Action'lar Next.js'in kaynak (Origin) denetimine dayanır; rota işleyicileri durum değiştiren isteklerde `Origin` başlığını kendileri denetler.
 - Başlıklar: Content-Security-Policy, Strict-Transport-Security, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`; panelde `frame-ancestors 'none'`.
@@ -39,6 +39,6 @@ Kararın gerekçesi: [0003](decisions/0003-kimlik-ve-oturum.md). Bu bölümün t
 ## Data
 
 - **Kişisel veri:** yalnız iki yazarınki — ad, e-posta, profil fotoğrafı, ünvan, biyografi, sosyal bağlantılar (herkese açık profil alanları dahil). Şifre özeti, şifrelenmiş TOTP sırrı ve yedek kod özetleri hassas veridir; hiçbir zaman günlüğe ya da arayüze çıkmaz.
-- **Oturum verisi:** IP ve tarayıcı bilgisi oturumla birlikte saklanır, 90 gün sonra silinir.
+- **Oturum verisi:** IP ve tarayıcı bilgisi oturumla birlikte saklanır; 90 günü geçen oturum ve deneme kayıtları bir sonraki başarılı girişte silinir (zamanlanmış iş yok). Deneme kaydında e-posta ve IP yalnız birlikte özetlenmiş hâlde durur.
 - **Okurlar:** okurlardan kişisel veri toplanmaz; analitik ve izleme çerezi yoktur.
 - **Yedekler:** şifrelenmiş olarak ayrı, gizli bir R2 kovasında 30 gün saklanır ([architecture.md](architecture.md), Operations).

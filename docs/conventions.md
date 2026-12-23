@@ -72,6 +72,10 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 - `<dialog>` (`showModal`) odağı içeride tutar ve Esc'yi karşılar ama arkadaki sayfanın kaymasını durdurmaz; ekran genişleyince gizlenen bir düğmeyle açılmış diyalog da açık kalır — çekmece açıkken belgenin `overflow`'u kapatılır, 1024 px'e geçince diyalog kapanır — spec 0101.
 - Yapışkan üst çubuk, klavyeyle odaklanan öğeyi örtebilir (WCAG 2.4.11): tarayıcı öğeyi pencerenin başına kaydırır, çubuğu hesaba katmaz — çerçeve, içerikteki her öğeye 72 px `scroll-margin-top` verir; sayfa kendi `scroll-mt-*` sınıfıyla değiştirebilir. İçerikteki yapışkan bir çubuğun ve alçak (yaklaşık 100 px) kaydırmalı kutuların içindeki öğeler `scroll-mt-0` almalıdır, yoksa klavyeyle gezinince sayfa kayar. Aynı pay `<html>`'e `scroll-padding-top` olarak verilmez: üst çubuktaki ve çekmecedeki öğeler odaklanınca arkadaki sayfa sıçrar — spec 0101 review M-1.
 
+- Next.js'in `cookies().delete()`'i `Secure` yazmaz ve tarayıcı `__Host-` önekli çerezi öyle silmez — çerez, yazılırken kullanılan seçeneklerle ve `maxAge: 0` ile boş yazılır — spec 0102.
+- Sunucu işlemi `redirect()` ederse tarayıcıdaki çağrı hata (`NEXT_REDIRECT`) fırlatır ve geçiş yumuşaktır: tarayıcının tuttuğu panel sayfaları geri tuşuyla görünebilir — çıkışta bu hata ayrılır ve `window.location.replace` ile tam sayfa geçişi yapılır — spec 0102.
+- Yeni panel sayfası, sunucu işlemi ya da rota işleyicisi `await requireSession()`'ı ilk satırda çağırmazsa `koruma.test.ts` kırmızı olur; sarmalayıcı ve yeniden dışa açma da tanınmaz, fonksiyon dosyanın kendisinde yazılır — spec 0102 (B-100), iki şeridi de bağlar.
+
 ## Known traps — Şerit B (Buğra)
 
 - Henüz yok.

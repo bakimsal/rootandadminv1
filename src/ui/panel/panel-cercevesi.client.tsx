@@ -9,17 +9,20 @@ import { YeniIcerik } from "./yeni-icerik.client";
 
 // Tarayıcıya oturumdan yalnız ad gelir (spec 0101, SA-1).
 export type PanelKullanicisi = { ad: string };
+// Oturumu kapatıp sayfadan ayrılır; olmazsa hata fırlatır.
+export type CikisYap = () => Promise<void>;
 
 type Props = {
   yol: string;
   kullanici: PanelKullanicisi;
+  cikisYap: CikisYap;
   children: ReactNode;
 };
 
 const GENIS = "(min-width: 1024px)"; // Tailwind `lg`; D-6.
 
 // Sayfa kendi <main>'ini ve tek ana başlığını yazar; üst çubuktaki ad başlık değildir (D-7).
-export function PanelCercevesi({ yol, kullanici, children }: Props) {
+export function PanelCercevesi({ yol, kullanici, cikisYap, children }: Props) {
   const aktif = aktifBolum(yol);
   const icerikRef = useRef<HTMLDivElement>(null);
 
@@ -45,14 +48,14 @@ export function PanelCercevesi({ yol, kullanici, children }: Props) {
         </div>
         <Gezinme aktif={aktif} />
         <div className="mt-auto">
-          <OturumKutusu kullanici={kullanici} />
+          <OturumKutusu kullanici={kullanici} cikisYap={cikisYap} />
         </div>
       </aside>
 
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-10 flex h-16 items-center gap-2.5 border-b border-border-default bg-bg-surface px-3 lg:gap-4 lg:px-7">
           <div className="lg:hidden">
-            <Cekmece aktif={aktif} kullanici={kullanici} />
+            <Cekmece aktif={aktif} kullanici={kullanici} cikisYap={cikisYap} />
           </div>
           <p className="min-w-0 flex-1 truncate text-body lg:font-semibold">
             {aktif?.ad ?? "Yönetim"}
@@ -114,7 +117,26 @@ function Gezinme({
   );
 }
 
-function OturumKutusu({ kullanici }: { kullanici: PanelKullanicisi }) {
+function OturumKutusu({
+  kullanici,
+  cikisYap,
+}: {
+  kullanici: PanelKullanicisi;
+  cikisYap: CikisYap;
+}) {
+  const [cikis, setCikis] = useState<"hazir" | "suruyor" | "hata">("hazir");
+  const suruyor = cikis === "suruyor";
+
+  async function cik() {
+    if (suruyor) return;
+    setCikis("suruyor");
+    try {
+      await cikisYap();
+    } catch {
+      setCikis("hata");
+    }
+  }
+
   return (
     <div className="flex flex-col gap-3 border-t border-border-default pt-3 lg:gap-[18px] lg:pt-[18px]">
       <div className="flex items-center gap-2.5 px-2">
@@ -136,14 +158,21 @@ function OturumKutusu({ kullanici }: { kullanici: PanelKullanicisi }) {
           </p>
         </div>
       </div>
-      {/* Yalnız görünüm; oturumu kapatması B-38'de bağlanır (spec 0101, D-4). */}
+      {/* `disabled` değil: hata olursa klavye odağı düğmede kalır (spec 0102, AC-9). */}
       <button
         type="button"
-        className="flex min-h-6 cursor-pointer items-center gap-2.5 self-start rounded-small px-3 text-small text-text-secondary outline-offset-2 outline-accent-primary hover:text-accent-primary focus-visible:outline-2 pointer-coarse:min-h-11"
+        onClick={cik}
+        aria-disabled={suruyor}
+        className="flex min-h-6 cursor-pointer aria-disabled:cursor-not-allowed aria-disabled:opacity-35 items-center gap-2.5 self-start rounded-small px-3 text-small text-text-secondary outline-offset-2 outline-accent-primary hover:text-accent-primary focus-visible:outline-2 pointer-coarse:min-h-11"
       >
         <Simge ad="log-out" />
         Çıkış Yap
       </button>
+      {cikis === "hata" && (
+        <p role="alert" className="px-3 text-small text-status-danger">
+          Çıkış yapılamadı. Tekrar dene.
+        </p>
+      )}
     </div>
   );
 }
@@ -152,9 +181,11 @@ function OturumKutusu({ kullanici }: { kullanici: PanelKullanicisi }) {
 function Cekmece({
   aktif,
   kullanici,
+  cikisYap,
 }: {
   aktif: PanelBolumu | undefined;
   kullanici: PanelKullanicisi;
+  cikisYap: CikisYap;
 }) {
   const [acik, setAcik] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -214,7 +245,7 @@ function Cekmece({
             />
           </div>
           <Gezinme aktif={aktif} secilince={kapat} />
-          <OturumKutusu kullanici={kullanici} />
+          <OturumKutusu kullanici={kullanici} cikisYap={cikisYap} />
         </div>
       </dialog>
     </>
