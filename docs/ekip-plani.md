@@ -86,7 +86,7 @@ Hedef: **yaklaşık 6 hafta** (29 iş günü + inceleme bekleme payı). Her sat�
 | S-5 | Buğra (B-53, B-52) | B-41 içerik modeli + B-40 `taxonomy/public` | Hafta 6 | B-51 yazarlar |
 | S-6 | Baki (B-42, B-43) | B-53'ün önbellek yenileme fonksiyonu (K-6) | — | T-0'da boş fonksiyon olarak var; Baki baştan çağırır, Buğra içini doldurur |
 
-**Beklenen ortak PR'lar** (dondurulmuş bir dosya gerektiği için; `chore/ortak-…`, ikinizin onayı, paketten bir gün önce açılır): B-38 — `playwright.config.ts` ve `test/e2e/run.ts` (giriş testlerinin ayarları); B-49 — `next.config.ts` (medya adresleri); B-45 — `next.config.ts` (güvenlik başlıkları); B-43 ve B-52'den önce — eksik sözleşmeler (B-102); B-53'ten önce — FD-1'in genişlemesi (B-101).
+**Beklenen ortak PR'lar** (dondurulmuş bir dosya gerektiği için; `chore/ortak-…`, ikinizin onayı, paketten bir gün önce açılır): B-39 — `playwright.config.ts` ve `test/e2e/run.ts` (giriş testlerinin ayarları, gerekirse); B-49 — `next.config.ts` (medya adresleri); B-45 — `next.config.ts` (güvenlik başlıkları); B-43 ve B-52'den önce — eksik sözleşmeler (B-102); B-53'ten önce — FD-1'in genişlemesi (B-101).
 
 Bir bekleme noktası kayarsa: bekleyen kişi sıradaki bağımsız paketine geçer (her şeritte en az bir bağımsız paket sırada durur); sıra değişikliği bu tabloya yazılır.
 
@@ -214,7 +214,7 @@ Günlük düzen:
 | Prisma 7 çok dosyalı şema beklenmedik davranır | Orta | T-0'ın ilk adımı; `verify` + `prisma validate` + bir deneme migration'ı ile kanıtlanır; olmazsa tek dosyada şerit bölümleri + "yalnız kendi bölümün" kuralına dönülür ve bu plan güncellenir |
 | İki şeritten migration'lar aynı gün birleşir | Orta | K-1 kuralı (birleşmeden önce `main`'e göre yeniden üret); migration'lar farklı tablolara dokunduğu için sıra sorun olmaz |
 | Editör kararı (B-15) gecikir, B-42 bekler | Düşük | K-5 taslağı aynı arayüzle çalışır; B-42 editörü beklemez |
-| Hassas alan paketleri (B-38, B-46) incelemede uzar | Orta | Planlarda "bilerek bozma" adımları baştan yazılır; inceleme aynı gün |
+| Hassas alan paketleri (B-38, B-105, B-46) incelemede uzar | Orta | Planlarda "bilerek bozma" adımları baştan yazılır; inceleme aynı gün |
 | Neon 10 dal sınırı (iki kişi × açık PR'lar) | Düşük | Birleşen dal otomatik silinir; aynı anda açık PR sayısı kişi başı en fazla 3 |
 | Bir kişi hastalanır/izne çıkar | — | Takvimde her şeridin son haftasındaki paketler diğerine devredilebilir; sahiplik devri `docs/sahiplik.json`'da tek satırlık ortak PR |
 | Vercel ön izlemesini Buğra göremez | Kesin | Baki "Share" bağlantısı verir ya da Buğra yerelde `npm run build && npm run start` ile bakar |
