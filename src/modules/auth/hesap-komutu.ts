@@ -74,7 +74,8 @@ function createPrompter({ input, output }: Io) {
     } else {
       hidden = false;
       lines.setPrompt(question);
-      lines.prompt();
+      // `true`: yapıştırmanın yarım gelen parçasında imleç satırın sonunda kalsın.
+      lines.prompt(true);
     }
     const answer = await answered;
     if (secret) output.write("\n");

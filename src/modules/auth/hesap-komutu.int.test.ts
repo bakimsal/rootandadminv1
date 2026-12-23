@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { setTimeout as sleep } from "node:timers/promises";
 import { createRequire } from "node:module";
 import { PassThrough } from "node:stream";
 import { afterAll, beforeEach, describe, expect, inject, it } from "vitest";
@@ -14,8 +15,8 @@ const PASSWORD = "doğru şifre 1234";
 const NEW_PASSWORD = "yepyeni şifre 99";
 
 // Her soru göründükçe sıradaki yanıtı "yazar"; terminal gibi davranır (yazılanı readline yankılar).
-// `raw` yanıtın sonuna Enter eklenmez (yapıştırma).
-type Answer = string | { raw: string };
+// `raw` yanıtın sonuna Enter eklenmez (yapıştırma); parçalar ayrı ayrı gelir.
+type Answer = string | { raw: string[] };
 async function run(answers: Answer[], args: string[] = [], url = databaseUrl) {
   const input = Object.assign(new PassThrough(), {
     isTTY: true,
@@ -24,18 +25,22 @@ async function run(answers: Answer[], args: string[] = [], url = databaseUrl) {
   const output = new PassThrough();
   const left = [...answers];
   let text = "";
+  let pasting = false;
+  const reply = async (answer: Answer | undefined) => {
+    await sleep(0);
+    if (answer === undefined) return void input.end();
+    if (typeof answer === "string") return void input.write(`${answer}\r`);
+    pasting = true;
+    for (const [i, part] of answer.raw.entries()) {
+      if (i > 0) await sleep(20);
+      if (i === answer.raw.length - 1) pasting = false;
+      input.write(part);
+    }
+  };
   output.on("data", (chunk: Buffer) => {
     text += chunk.toString();
-    if (/: $/.test(chunk.toString())) {
-      const answer = left.shift();
-      setImmediate(() =>
-        answer === undefined
-          ? input.end()
-          : input.write(
-              typeof answer === "string" ? `${answer}\r` : answer.raw,
-            ),
-      );
-    }
+    // Parçalar gelirken görünen soruların yanıtı zaten yoldadır.
+    if (/: $/.test(chunk.toString()) && !pasting) void reply(left.shift());
   });
   const code = await runAccountCommand(args, prisma, url, { input, output });
   return { code, text, unused: left.length };
@@ -121,13 +126,33 @@ describe("hesap açma komutu (spec 0102, AC-6)", () => {
         });
       }
       const { code, text } = await run(
-        [{ raw: lines.join(separator) }, "", PASSWORD],
+        [{ raw: [lines.join(separator)] }, "", PASSWORD],
         args,
       );
       expect(code).toBe(0);
       expect(text).toContain(EMAIL);
       expect(text).not.toContain(PASSWORD);
       expect(await login(EMAIL, PASSWORD)).not.toBeNull();
+    },
+  );
+
+  it.each([
+    ["e-postanın", 5],
+    ["adın", EMAIL.length + 6],
+    ["onayın", EMAIL.length + 15],
+  ])(
+    "yapıştırma %s ortasından bölünse de yanıtlar karışmaz (review R3-L-1)",
+    async (_ad, split) => {
+      const pasted = `${EMAIL}\rAyşe Yılmaz\revet\r`;
+      const { code } = await run([
+        { raw: [pasted.slice(0, split), pasted.slice(split)] },
+        PASSWORD,
+        PASSWORD,
+      ]);
+      expect(code).toBe(0);
+      expect(await prisma.user.findMany()).toMatchObject([
+        { email: EMAIL, name: "Ayşe Yılmaz" },
+      ]);
     },
   );
 
