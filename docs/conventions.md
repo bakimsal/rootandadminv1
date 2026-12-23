@@ -74,7 +74,7 @@ Her biri `npm run verify` içinde bir adımdır ([testing.md](testing.md)).
 
 - Next.js'in `cookies().delete()`'i `Secure` yazmaz ve tarayıcı `__Host-` önekli çerezi öyle silmez — çerez, yazılırken kullanılan seçeneklerle ve `maxAge: 0` ile boş yazılır — spec 0102.
 - Sunucu işlemi `redirect()` ederse tarayıcıdaki çağrı hata (`NEXT_REDIRECT`) fırlatır ve geçiş yumuşaktır: tarayıcının tuttuğu panel sayfaları geri tuşuyla görünebilir — çıkışta bu hata ayrılır ve `window.location.replace` ile tam sayfa geçişi yapılır — spec 0102.
-- Yeni panel sayfası, sunucu işlemi ya da rota işleyicisi `await requireSession()`'ı ilk satırda çağırmazsa `koruma.test.ts` kırmızı olur; sarmalayıcı ve yeniden dışa açma da tanınmaz, fonksiyon dosyanın kendisinde yazılır — spec 0102 (B-100), iki şeridi de bağlar.
+- Yeni panel sayfası, sunucu işlemi ya da rota işleyicisi `await requireSession()`'ı ilk satırda çağırmazsa `koruma.test.ts` kırmızı olur; sarmalayıcı ve yeniden dışa açma da tanınmaz, fonksiyon dosyanın kendisinde yazılır. `not-found` ve `loading` ekranlarının çıktısı oturumsuz yanıta da girer: veri okumazlar (yan dosyadaki bileşenle de), tip için `import type` kullanılır; tarama bunun yalnız bir kısmını görür — spec 0102 (B-100), iki şeridi de bağlar.
 
 ## Known traps — Şerit B (Buğra)
 
