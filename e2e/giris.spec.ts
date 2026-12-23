@@ -1,5 +1,6 @@
 // Panelin oturumla açılması ve "Çıkış Yap" (spec 0102). Giriş ekranı B-39'da gelene kadar oturum doğrudan
 // veritabanında açılır.
+import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
@@ -13,7 +14,8 @@ import { createPrismaClient, type PrismaClient } from "../src/modules/db";
 
 const KAPALI = "http://localhost:3101"; // veritabanına ulaşamaz
 const AD = "Zeynep Uçtanuca";
-const EPOSTA = "zeynep@example.com";
+// Aynı anda çalışan test süreçleri birbirinin hesabını silmesin.
+const EPOSTA = `zeynep-${randomUUID()}@example.com`;
 const SAAT = 60 * 60 * 1000;
 
 let prisma: PrismaClient;
@@ -88,11 +90,15 @@ const cikis = (page: Page) =>
 const gecmisEkle = (page: Page) =>
   page.evaluate(() => window.history.pushState(null, "", "/yonetim?sayfa=2"));
 
+// Next.js ile bizim geçişimiz aynı adrese üst üste gidebilir; `waitForURL` kesilen ilkini hata sayar.
+async function giriseGitti(page: Page) {
+  await expect(page).toHaveURL(/\/yonetim\/giris$/);
+  await page.waitForLoadState("networkidle");
+}
+
 async function geriTusuPaneliGostermez(page: Page) {
   await page.goBack();
-  await page.waitForURL("**/yonetim/giris");
-  await page.waitForLoadState("networkidle");
-  expect(page.url()).toContain("/yonetim/giris");
+  await giriseGitti(page);
   await expect(page.locator("[data-panel]")).toHaveCount(0);
   await expect(page.getByText(AD)).toHaveCount(0);
 }
@@ -171,7 +177,7 @@ test.describe("Çıkış Yap", () => {
         await page.getByRole("button", { name: "Yönetim menüsünü aç" }).click();
       }
       await cikis(page).click();
-      await page.waitForURL("**/yonetim/giris");
+      await giriseGitti(page);
       expect(await cerezVar(context)).toBe(false);
 
       const ac = (jeton: string) =>
@@ -194,7 +200,7 @@ test.describe("Çıkış Yap", () => {
     await gecmisEkle(page);
     await deleteSession(prisma, token);
     await cikis(page).click();
-    await page.waitForURL("**/yonetim/giris");
+    await giriseGitti(page);
     await expect(page.locator("[data-panel]")).toHaveCount(0);
     await geriTusuPaneliGostermez(page);
   });
@@ -239,7 +245,7 @@ test.describe("Çıkış Yap", () => {
 
     await page.unroute("**/yonetim");
     await dugme.click();
-    await page.waitForURL("**/yonetim/giris");
+    await giriseGitti(page);
     expect(await cerezVar(context)).toBe(false);
   });
 });
