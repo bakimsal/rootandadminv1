@@ -1,2 +1,40 @@
-// Medya (media modülü, Şerit B). Tablolar B-46 ile gelir.
+// Medya (media modülü, Şerit B). Kurallar: docs/domain.md (BR-7, BR-8), docs/conventions.md (Data rules).
 // Başka modüle bağ Prisma ilişkisi değil, düz kimlik alanıdır (docs/ekip-plani.md, K-1).
+
+enum MediaType {
+  PNG
+  JPG
+  WEBP
+  SVG
+
+  @@map("media_type")
+}
+
+model MediaAsset {
+  id          String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storageKey  String       @unique @map("storage_key")
+  displayName String       @map("display_name")
+  altText     String       @default("") @map("alt_text")
+  mediaType   MediaType    @map("media_type")
+  mimeType    String       @map("mime_type")
+  sizeBytes   Int          @map("size_bytes")
+  width       Int
+  height      Int
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  usages      MediaUsage[]
+
+  @@index([createdAt(sort: Desc)])
+  @@map("media_assets")
+}
+
+model MediaUsage {
+  mediaId   String     @map("media_id") @db.Uuid
+  contentId String     @map("content_id") @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  media     MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([mediaId, contentId])
+  @@index([contentId])
+  @@map("media_usages")
+}
