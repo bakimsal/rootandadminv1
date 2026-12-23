@@ -1,6 +1,6 @@
 # Spec 0110 — İki adımlı doğrulama ve yedek kodlar
 
-Status: Approved
+Status: In progress
 Mode: lite
 Plan: specs/plans/0110-plan.md
 Sensitive area: SA-1
